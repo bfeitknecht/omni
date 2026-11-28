@@ -244,6 +244,10 @@ so inside the vm: clone omni, `nh os switch .#vm`. Iterate on the host,
 nix build .#devil
 cp -L result/tarball/nixos-system-x86_64-linux.tar.xz .private/devil.tar.xz   # result points into the build host's nix store — dereference it
 docker import --platform linux/amd64 .private/devil.tar.xz ghcr.io/bfeitknecht/devil:latest   # run where the docker daemon lives (OrbStack: on the mac)
+# Stop signal: systemd (PID 1) halts on SIGRTMIN+3 and ignores SIGTERM. Without
+# it a pod stop hangs (the preStop exec cannot enter the Kata guest). `docker
+# import --change` does not take STOPSIGNAL, so one build step adds it.
+"FROM ghcr.io/bfeitknecht/devil:latest\nSTOPSIGNAL SIGRTMIN+3\n" | docker build --platform linux/amd64 -t ghcr.io/bfeitknecht/devil:latest -
 docker push ghcr.io/bfeitknecht/devil:latest
 ```
 
