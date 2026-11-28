@@ -156,7 +156,7 @@ modules/                  import-tree root; every .nix here is a flake-parts mod
 │   ├── secrets.nix       sops-nix HM module + age key location
 │   ├── containers.nix    nixos.containers: rootless podman, `docker` as its alias, podman-compose
 │   ├── macos.nix         darwin.macos: Dock, empty desktop, lock screen, Finder Quit, hushlogin
-│   └── rice.nix          darwin.rice: dinky (one app per workspace), sketchybar, kindaVim, Tuna, small corners
+│   └── rice.nix          darwin.rice: dinky (one app per workspace), sketchybar, kindaVim, Tuna
 ├── packages/             perSystem packages, `nix build .#<name>`
 │   ├── opencode.nix      opencode (x86_64-linux): opencode v2 (npm @opencode/cli; nixpkgs lags)
 │   └── sandbox.nix       sandbox (linux): bubblewrap, no sudo, no keys, no way out to Rex, systemd, tailnet
