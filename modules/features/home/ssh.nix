@@ -57,6 +57,15 @@
           identityFile = "~/.ssh/forgejo";
         };
 
+        # The SSH TUI mux (sshpiper on 2222): user bf gets the owner route
+        # with a key it trusts (infra sshmux pipes.yaml: the keys of
+        # github.com/bfeitknecht.keys). Without an identity here,
+        # IdentitiesOnly offers none and the mux asks for a password.
+        settings."0xbf.ch" = {
+          port = 2222;
+          identityFile = "~/.ssh/github";
+        };
+
         settings."tangled.org" = {
           user = "git";
           identityFile = "~/.ssh/tangled";
