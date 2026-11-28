@@ -22,7 +22,7 @@ let
           config.flake.modules.nixos.agents
         ];
       }
-      ({ ... }: {
+      ({ pkgs, ... }: {
         imports = [
           "${inputs.nixpkgs}/nixos/modules/profiles/docker-container.nix"
           inputs.sops-nix.nixosModules.sops
@@ -79,7 +79,49 @@ let
             "--accept-dns=false"
           ];
         };
-        systemd.tmpfiles.rules = [ "d /nix/var/lib/tailscale 0700 root root -" ];
+        systemd.tmpfiles.rules = [
+          "d /nix/var/lib/tailscale 0700 root root -"
+          # podman (features/containers.nix) in the Kata container: /dev has
+          # no device nodes beyond the basics. tun for rootless networking
+          # (pasta), loop for the storage image below. The kernel has both.
+          "d /dev/net 0755 root root -"
+          "c /dev/net/tun 0666 root root - 10:200"
+          "c /dev/loop-control 0660 root disk - 10:237"
+        ]
+        ++ map (i: "b /dev/loop${toString i} 0660 root disk - 7:${toString i}") (lib.range 0 7);
+
+        # Container images do not unpack on virtiofs (/ and /home): the
+        # rootless extract gets "permission denied". So the images live in
+        # an ext4 file on the PVC (sparse, 64G), loop-mounted at boot. Each
+        # user gets a directory (features: storage.conf below).
+        systemd.services.containers-storage = {
+          description = "ext4 image for container storage";
+          wantedBy = [ "multi-user.target" ];
+          after = [ "systemd-tmpfiles-setup.service" ];
+          unitConfig.RequiresMountsFor = [ "/home" ];
+          path = [
+            pkgs.coreutils
+            pkgs.e2fsprogs
+            pkgs.util-linux
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          script = ''
+            img=/home/.containers.img
+            mnt=/var/lib/containers-storage
+            if [ ! -e "$img" ]; then
+              truncate -s 64G "$img"
+              mkfs.ext4 -q "$img"
+            fi
+            mkdir -p "$mnt"
+            mountpoint -q "$mnt" || mount -o loop "$img" "$mnt"
+            install -d -o ${config.flake.username} -g users -m 0700 "$mnt/${config.flake.username}"
+            # rootless podman warns when / is not a shared mount
+            mount --make-rshared /
+          '';
+        };
 
         users.users.${config.flake.username} = {
           hashedPasswordFile = "/run/secrets-for-users/login/devil";
@@ -93,6 +135,13 @@ let
           # (`deviler` is gone since 2026-11-27).
           services.rex.enable = true;
 
+          # rootless podman stores its images on the ext4 image
+          # (containers-storage above), not on virtiofs
+          xdg.configFile."containers/storage.conf".text = ''
+            [storage]
+            driver = "overlay"
+            graphroot = "/var/lib/containers-storage/${config.flake.username}"
+          '';
         };
         # declarative password
         users.mutableUsers = false;
