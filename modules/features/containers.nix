@@ -16,6 +16,9 @@
         # weekly `podman system prune`: old images and stopped containers
         autoPrune.enable = true;
       };
+      # short image names (`alpine`, `user/app:tag`) come from Docker Hub,
+      # as with docker; without this podman refuses them
+      virtualisation.containers.registries.settings.unqualified-search-registries = [ "docker.io" ];
       environment.systemPackages = [ pkgs.podman-compose ];
     };
 }
