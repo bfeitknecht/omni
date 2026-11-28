@@ -16,6 +16,47 @@ in
       workspaces = 5;
       barHeight = 28;
 
+      # dinky [[rules]]: the app (bundle id, or name for Rex) and its
+      # workspace. 1 terminal, 2 editor, 3 browser, 4 free, 5 chat and music.
+      appWorkspaces = [
+        {
+          match = "app-id = 'com.mitchellh.ghostty'";
+          workspace = 1;
+        }
+        {
+          match = "app-name = '^Rex$'";
+          workspace = 1;
+        }
+        {
+          match = "app-id = 'dev.zed.Zed'";
+          workspace = 2;
+        }
+        {
+          match = "app-id = 'com.apple.Safari'";
+          workspace = 3;
+        }
+        {
+          match = "app-id = 'org.mozilla.firefox'";
+          workspace = 3;
+        }
+        {
+          match = "app-id = 'net.whatsapp.WhatsApp'";
+          workspace = 5;
+        }
+        {
+          match = "app-id = 'org.whispersystems.signal-desktop'";
+          workspace = 5;
+        }
+        {
+          match = "app-id = 'com.hnc.Discord'";
+          workspace = 5;
+        }
+        {
+          match = "app-id = 'com.spotify.client'";
+          workspace = 5;
+        }
+      ];
+
       # one item per dinky workspace: the focused one is reversed (white
       # on black becomes black on white); a click switches to it
       workspacePlugin = pkgs.writeShellScript "sketchybar-workspace" ''
@@ -109,17 +150,25 @@ in
         [modifiers]
         alt = 'left'
 
+        # one app per workspace, edge to edge: a lone window fills it, like
+        # full screen, but on dinky's own Spaces
         [gaps]
-        inner = 8
-        outer = 8
+        inner = 0
+        outer = 0
 
         # room for sketchybar on the built-in display
         [display.main]
-        gaps.outer.top = ${toString (barHeight + 8)}
+        gaps.outer.top = ${toString barHeight}
 
         [hooks]
         workspace-changed = ['exec-and-forget ${sketchybar} --trigger dinky_workspace_change WORKSPACE=$DINKY_WORKSPACE']
         focus-changed = ['exec-and-forget ${sketchybar} --trigger dinky_workspace_change']
-      '';
+      ''
+      + lib.concatMapStrings (r: ''
+
+        [[rules]]
+        ${r.match}
+        run = 'move-window-to-workspace ${toString r.workspace}'
+      '') appWorkspaces;
     };
 }
