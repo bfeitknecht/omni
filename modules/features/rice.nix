@@ -148,7 +148,7 @@ in
         # only the left Option key drives dinky; the right one still types
         # the Swiss German characters (@, [, ], {, }, |)
         [modifiers]
-        alt = 'left'
+        alt = 'right'
 
         # one app per workspace, edge to edge: a lone window fills it, like
         # full screen, but on dinky's own Spaces
