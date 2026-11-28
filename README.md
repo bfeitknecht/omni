@@ -7,7 +7,7 @@ dendritic nix flake for three hosts: a microvm test bed, the macbook via nix-dar
 
 nixos only
 
-- podman
+- podman (done: features/containers.nix)
 
 ## Starship
 
@@ -135,7 +135,7 @@ modules/                  import-tree root; every .nix here is a flake-parts mod
 │   └── homes.nix         standalone homeConfigurations (bf@host) — derived from the OS hosts, for `nh home switch`
 ├── system/               the classes: what every host of a kind gets, and the identity
 │   ├── user.nix          flake.username
-│   ├── linux.nix         flake.modules.nixos.default — hm wiring, lix, zsh gotchas, no channels
+│   ├── linux.nix         flake.modules.nixos.default — hm wiring, lix, zsh gotchas, no channels, podman
 │   ├── darwin.nix        flake.modules.darwin.default — hm wiring, imports the macos feature
 │   └── home.nix          flake.modules.homeManager.default — imports every home feature, stateVersion
 ├── features/             one file per feature; a feature sets flake.modules.<class>.<name> for
@@ -154,6 +154,7 @@ modules/                  import-tree root; every .nix here is a flake-parts mod
 │   ├── agents.md         the agent instructions (CLAUDE.md, AGENTS.md)
 │   ├── xdg.nix           tools moved out of ~ (kube, npm, vibe, atuin logs, nix profile links)
 │   ├── secrets.nix       sops-nix HM module + age key location
+│   ├── containers.nix    nixos.containers: rootless podman, `docker` as its alias, podman-compose
 │   ├── macos.nix         darwin.macos: Dock, empty desktop, lock screen, Finder Quit, hushlogin
 │   └── rice.nix          darwin.rice: dinky (one app per workspace), sketchybar, kindaVim, Tuna, small corners
 ├── packages/             perSystem packages, `nix build .#<name>`
@@ -270,4 +271,4 @@ ghostty-web page was removed 2026-11-20.
 
 - starship prompt (spec above) — both shells, two TOML documents under
   `~/.config/starship/`
-- podman (nixos only), openvpn/tailscale — undecided
+- openvpn — undecided

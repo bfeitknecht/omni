@@ -3,7 +3,11 @@
   # hosts (modules/hosts/) add only host-specific bits on top. No platform
   # here — each host declares its own nixpkgs.hostPlatform.
   flake.modules.nixos.default = { pkgs, ... }: {
-    imports = [ inputs.home-manager.nixosModules.home-manager ];
+    imports = [
+      inputs.home-manager.nixosModules.home-manager
+      # podman (docker) on every NixOS host
+      config.flake.modules.nixos.containers
+    ];
 
     nixpkgs.overlays = [ config.flake.overlays.lix ];
 

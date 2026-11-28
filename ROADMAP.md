@@ -36,7 +36,7 @@ Status as of 2026-11-27. omni is the nix lane: one dendritic flake for the MacBo
 
 ## SOMEDAY
 
-podman on devil (undecided), starship polish.
+starship polish.
 
 ## Conventions
 
