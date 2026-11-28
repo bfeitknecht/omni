@@ -20,7 +20,6 @@ Status as of 2026-11-27. omni is the nix lane: one dendritic flake for the MacBo
 
 - [x] **Tiling:** dinky (`system/rice.nix`, 5 workspaces, left Option only). Check after the switch: `dinky doctor`.
 - [x] **Bar:** sketchybar (workspaces, front app, battery, clock; black and white), menu bar hidden (`_HIHideMenuBar`).
-- [ ] **Borders:** jankyborders (`services.jankyborders`).
 - [x] **Launcher:** Tuna (cask; hotkey in its settings).
 - [ ] **Keys:** kindaVim done (cask); karabiner into nix (`karabiner.json` via `xdg.configFile`), ukulele (layout), hammerspoon (cask).
 - [ ] **Look:** dark mode, Liquid Glass (`NSGlassDiffusionSetting`), window animations off, a dynamic (light/dark) wallpaper, stats (cask) or not.
