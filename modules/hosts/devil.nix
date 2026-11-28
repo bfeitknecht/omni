@@ -79,25 +79,19 @@ let
             "--accept-dns=false"
           ];
         };
-        systemd.tmpfiles.rules = [
-          "d /nix/var/lib/tailscale 0700 root root -"
-          # podman (features/containers.nix) in the Kata container: /dev has
-          # no device nodes beyond the basics. tun for rootless networking
-          # (pasta), loop for the storage image below. The kernel has both.
-          "d /dev/net 0755 root root -"
-          "c /dev/net/tun 0666 root root - 10:200"
-          "c /dev/loop-control 0660 root disk - 10:237"
-        ]
-        ++ map (i: "b /dev/loop${toString i} 0660 root disk - 7:${toString i}") (lib.range 0 7);
+        systemd.tmpfiles.rules = [ "d /nix/var/lib/tailscale 0700 root root -" ];
 
-        # Container images do not unpack on virtiofs (/ and /home): the
-        # rootless extract gets "permission denied". So the images live in
-        # an ext4 file on the PVC (sparse, 64G), loop-mounted at boot. Each
-        # user gets a directory (features: storage.conf below).
+        # podman (features/containers.nix) in the Kata container. Two gaps:
+        #  - /dev has only the basic nodes. The kernel has tun (rootless
+        #    networking, pasta) and loop, so the service makes their nodes
+        #    (tmpfiles skips /dev on a switch, so it cannot).
+        #  - images do not unpack on virtiofs (/ and /home: "permission
+        #    denied"), so they live in an ext4 file on the PVC (sparse,
+        #    64G), loop-mounted here. Each user gets a directory
+        #    (storage.conf below).
         systemd.services.containers-storage = {
-          description = "ext4 image for container storage";
+          description = "device nodes and ext4 image for podman";
           wantedBy = [ "multi-user.target" ];
-          after = [ "systemd-tmpfiles-setup.service" ];
           unitConfig.RequiresMountsFor = [ "/home" ];
           path = [
             pkgs.coreutils
@@ -109,6 +103,12 @@ let
             RemainAfterExit = true;
           };
           script = ''
+            node() { [ -e "$1" ] || mknod -m "$2" "$1" "$3" "$4" "$5"; }
+            mkdir -p /dev/net
+            node /dev/net/tun 0666 c 10 200
+            node /dev/loop-control 0660 c 10 237
+            for i in 0 1 2 3 4 5 6 7; do node "/dev/loop$i" 0660 b 7 "$i"; done
+
             img=/home/.containers.img
             mnt=/var/lib/containers-storage
             if [ ! -e "$img" ]; then
