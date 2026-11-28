@@ -18,11 +18,11 @@ Status as of 2026-11-27. omni is the nix lane: one dendritic flake for the MacBo
 
 ## NEXT — rice on anti (one piece per `nh darwin switch`)
 
-- [ ] **Tiling:** dinky (`mikker/tap/dinky` cask: `homebrew.taps` + `casks`; no SIP change) or AeroSpace (`services.aerospace`).
-- [ ] **Bar:** sketchybar (`services.sketchybar`), menu bar auto-hide (`AutoHideMenuBarOption`).
+- [x] **Tiling:** dinky (`system/rice.nix`, 5 workspaces, left Option only). Check after the switch: `dinky doctor`.
+- [x] **Bar:** sketchybar (workspaces, front app, battery, clock; black and white), menu bar hidden (`_HIHideMenuBar`).
 - [ ] **Borders:** jankyborders (`services.jankyborders`).
-- [ ] **Launcher:** tuna or Raycast (cask).
-- [ ] **Keys:** kindavim (cask), karabiner into nix (`karabiner.json` via `xdg.configFile`), ukulele (layout), hammerspoon (cask).
+- [x] **Launcher:** Tuna (cask; hotkey in its settings).
+- [ ] **Keys:** kindaVim done (cask); karabiner into nix (`karabiner.json` via `xdg.configFile`), ukulele (layout), hammerspoon (cask).
 - [ ] **Look:** dark mode, Liquid Glass (`NSGlassDiffusionSetting`), window animations off, a dynamic (light/dark) wallpaper, stats (cask) or not.
 - [ ] **Dock:** position, size, hot corners (`wvous-*-corner`).
 - [ ] **App Store apps** (`homebrew.masApps`; needs the App Store login).
