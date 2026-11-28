@@ -15,8 +15,14 @@ let
   nixos = inputs.nixpkgs.lib.nixosSystem {
     modules = [
       { nixpkgs.hostPlatform = system; }
-      { imports = [ config.flake.modules.nixos.default ]; }
-      ({ pkgs, ... }: {
+      {
+        imports = [
+          config.flake.modules.nixos.default
+          # opencode and Claude Code, sandboxed
+          config.flake.modules.nixos.agents
+        ];
+      }
+      ({ ... }: {
         imports = [
           "${inputs.nixpkgs}/nixos/modules/profiles/docker-container.nix"
           inputs.sops-nix.nixosModules.sops
@@ -81,37 +87,12 @@ let
           linger = true;
         };
 
-        # Prebuilt Linux binaries (the opencode npm package ships one) expect
-        # the standard glibc loader; nix-ld provides it.
-        programs.nix-ld.enable = true;
-
-        # claude-code is the only unfree package: opencode's Claude Agent
-        # provider runs `claude` from PATH (subscription login: `claude`, /login)
-        nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "claude-code";
-
         home-manager.users.${config.flake.username} = {
           # Rex personal server for bf (systemd user service). Clients come in
           # over Tailscale SSH only (ssh://devil): no own Rex tailnet node
           # (`deviler` is gone since 2026-11-27).
           services.rex.enable = true;
 
-          # The agents run here as bf, each inside agent-sandbox
-          # (_sandbox.nix): no sudo, no keys, no way out to bf's Rex or
-          # systemd. opencode (its background service holds the sessions;
-          # Zed remote, Rex and the TUI all reach the same ones; providers
-          # from features/home/agents.nix) and Claude Code. From the phone:
-          # Rex into devil.
-          home.packages =
-            let
-              sandbox = pkgs.callPackage ./_sandbox.nix { };
-              sandboxed =
-                name: pkg: pkgs.writeShellScriptBin name ''exec ${lib.getExe sandbox} ${lib.getExe pkg} "$@"'';
-            in
-            [
-              sandbox
-              (sandboxed "claude" pkgs.claude-code)
-              (sandboxed "opencode" (pkgs.callPackage ./_opencode.nix { }))
-            ];
         };
         # declarative password
         users.mutableUsers = false;

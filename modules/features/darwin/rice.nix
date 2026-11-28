@@ -102,6 +102,9 @@ in
       # sketchybar takes the menu bar's place: the menu bar shows only when
       # the pointer touches the top edge
       system.defaults.NSGlobalDomain._HIHideMenuBar = true;
+      # small window corners (macOS 26 rounds them at about 26 pt): an
+      # undocumented AppKit default, so apps read it when they start
+      system.defaults.CustomUserPreferences.NSGlobalDomain.NSConvolutionOverride1 = 4.0;
 
       services.sketchybar = {
         enable = true;
