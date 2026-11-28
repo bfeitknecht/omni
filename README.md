@@ -137,7 +137,8 @@ modules/                  import-tree root; every .nix here is a flake-parts mod
 │   ├── user.nix          user identity (flake.username)
 │   ├── linux.nix         flake.modules.nixos.default — the shared NixOS class (hm wiring, lix, zsh gotchas, no channels)
 │   ├── darwin.nix        flake.modules.darwin.default — the shared darwin class
-│   └── macos.nix         macOS settings: Dock, empty desktop, lock screen, Finder Quit, hushlogin
+│   ├── macos.nix         macOS settings: Dock, empty desktop, lock screen, Finder Quit, hushlogin
+│   └── rice.nix          anti rice: dinky (tiling), sketchybar (the bar), kindaVim, Tuna
 ├── features/
 │   └── home/             the home-manager class tree, exported as flake.modules.homeManager.*
 │       ├── default.nix   aggregator: imports all classes, home.stateVersion lives here

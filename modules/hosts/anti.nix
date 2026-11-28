@@ -6,7 +6,12 @@ in
   flake.darwinConfigurations.anti = inputs.nix-darwin.lib.darwinSystem {
     modules = [
       { nixpkgs.hostPlatform = system; }
-      { imports = [ config.flake.modules.darwin.default ]; }
+      {
+        imports = [
+          config.flake.modules.darwin.default
+          config.flake.modules.darwin.rice
+        ];
+      }
       inputs.nix-homebrew.darwinModules.nix-homebrew
       {
         # all three macOS names (HostName sets LocalHostName too);
@@ -54,12 +59,6 @@ in
             "whatsapp"
             "signal"
             "discord"
-            ## rice
-            # "mikker/tap/dinky" # tiling wm, no SIP change; cask in the tap mikker/tap (homebrew.taps)
-            # "tuna"
-            # "kindavim"
-            # sketchybar: no tap, no cask: services.sketchybar (nix-darwin); also
-            # services.jankyborders and services.aerospace
             # "ukulele"
             # "hammerspoon"
             # "stats" # ?
