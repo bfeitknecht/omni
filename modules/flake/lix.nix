@@ -7,7 +7,7 @@
   # defaults, nil in home.packages) — infinite recursion. nixos-rebuild-ng is re-bound to the
   # system lix by the base installer-tools module anyway.
   flake.overlays.lix =
-    final: prev:
+    _final: prev:
     lib.genAttrs [
       "colmena"
       "nix-du"

@@ -6,7 +6,6 @@
   flake.modules.homeManager.rex =
     {
       config,
-      lib,
       pkgs,
       ...
     }:
