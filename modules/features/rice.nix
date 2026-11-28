@@ -6,7 +6,7 @@ in
   # The rice on anti: dinky (tiling on native Spaces), sketchybar (the bar in
   # place of the menu bar), kindaVim (vim motions in every text field), Tuna
   # (the launcher). Monochrome like the terminal: black bar, white text,
-  # CommitMono Nerd Font (features/home/ghostty.nix installs it).
+  # CommitMono Nerd Font (features/ghostty.nix installs it).
   flake.modules.darwin.rice =
     { lib, pkgs, ... }:
     let

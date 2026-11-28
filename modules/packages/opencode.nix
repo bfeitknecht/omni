@@ -1,5 +1,5 @@
 # packages.opencode (x86_64-linux): OpenCode v2 (npm @opencode/cli;
-# opencode-ai stays on 1.x), for devil (features/nixos/agents.nix).
+# opencode-ai stays on 1.x), for devil (features/agents.nix).
 # nixpkgs lags behind; bump version and hash here.
 # The prebuilt Bun binary needs only glibc. It is not patched: patchelf would
 # break the bundle Bun appends to the file; nix-ld on devil provides the

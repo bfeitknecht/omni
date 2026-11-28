@@ -82,7 +82,7 @@ in
 
       # GUI apps (Zed and its agent servers, the Claude app) start from
       # launchd, not from a shell: give them the XDG locations of
-      # features/home/xdg.nix and agents.nix too.
+      # features/xdg.nix and agents.nix too.
       launchd.user.envVariables = lib.getAttrs [
         "CLAUDE_CONFIG_DIR"
         "VIBE_HOME"

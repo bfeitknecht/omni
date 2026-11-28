@@ -11,7 +11,7 @@
 
       sops.age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
 
-      sops.defaultSopsFile = ../../../secrets/secrets.sops.yaml;
+      sops.defaultSopsFile = ../../secrets/secrets.sops.yaml;
 
       # sops-nix's own activation entry has no order. It must run after the
       # new launchd agent or systemd unit is in place: else, on a first

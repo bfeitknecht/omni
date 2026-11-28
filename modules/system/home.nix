@@ -1,4 +1,5 @@
 { config, ... }: {
+  # the home class: every host and every standalone home starts here
   flake.modules.homeManager.default = { ... }: {
     imports = with config.flake.modules.homeManager; [
       shell

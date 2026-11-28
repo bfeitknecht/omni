@@ -27,7 +27,7 @@
       "flakes"
     ];
     # flakes only: no channels (no ~/.nix-defexpr), and the per-user nix
-    # links under ~/.local/state/nix, not in ~ (features/home/xdg.nix)
+    # links under ~/.local/state/nix, not in ~ (features/xdg.nix)
     nix.channel.enable = false;
     nix.settings.use-xdg-base-directories = true;
 

@@ -125,52 +125,50 @@ am_or_rebase = "AM/REBASE"
 ```
 flake.nix                 inputs + mkFlake + import-tree, nothing else
 .sops.yaml                sops rules; encrypted files carry the .sops. pre-extension
-secrets/                  data, not a module — consumed by features/home/secrets.nix + hosts/devil.nix (system-side sops)
+secrets/                  data, not a module — consumed by features/secrets.nix + hosts/devil.nix (system-side sops)
 .zed/settings.json        project settings: direnv-loaded devshell env (nil from the devshell), nixfmt on save
-modules/                  import-tree root; every .nix here is a flake-parts module
-├── flake/                flake-specific config (flake outputs only)
+modules/                  import-tree root; every .nix here is a flake-parts module, the path means nothing to nix
+├── flake/                the flake itself: systems, dev shell, overlay, standalone homes
 │   ├── parts.nix         systems
 │   ├── devshell.nix      devShells.default (lix-built nil + nixfmt), formatter
 │   ├── lix.nix           flake.overlays.lix — binds the nix tool ecosystem to lixPackageSets.stable
 │   └── homes.nix         standalone homeConfigurations (bf@host) — derived from the OS hosts, for `nh home switch`
-├── system/               the OS classes and the identity, nothing else
-│   ├── user.nix          user identity (flake.username)
-│   ├── linux.nix         flake.modules.nixos.default — the shared NixOS class (hm wiring, lix, zsh gotchas, no channels)
-│   └── darwin.nix        flake.modules.darwin.default — the shared darwin class (imports features/darwin/macos.nix)
-├── packages/             perSystem packages (flake outputs, `nix build .#<name>`)
-│   ├── opencode.nix      packages.opencode (x86_64-linux): the opencode v2 build (npm @opencode/cli; nixpkgs lags)
-│   └── agent-sandbox.nix packages.agent-sandbox (linux): bubblewrap, no sudo, no keys, no way out to Rex, systemd, tailnet
-├── features/             one aspect per file, exported as flake.modules.<class>.<name>
-│   ├── darwin/
-│   │   ├── macos.nix     flake.modules.darwin.macos: Dock, empty desktop, lock screen, Finder Quit, hushlogin
-│   │   └── rice.nix      flake.modules.darwin.rice: dinky (one app per workspace), sketchybar, kindaVim, Tuna, small corners
-│   ├── nixos/
-│   │   └── agents.nix    flake.modules.nixos.agents: opencode and Claude Code inside agent-sandbox
-│   └── home/             the home-manager class tree, exported as flake.modules.homeManager.*
-│       ├── default.nix   aggregator: imports all classes, home.stateVersion lives here
-│       ├── shell.nix     zsh (zimfw), nushell (`use user *`), starship, bat as pager, zoxide, direnv, atuin
-│       ├── tools.nix     rg fd bat eza bottom television uv carapace yazi lazygit + dust yq tlrc age sops lua
-│       ├── theme.nix     ANSI colours only (bat, delta, LS_COLORS, both command lines)
-│       ├── git.nix       git delta tea glab gh
-│       ├── editor.nix    neovim (nvf); Zed user settings (vim mode, editor, layout, format on save via LSP); Zed as plain-text app (darwin)
-│       ├── nix.nix       nh comma nom any-nix-shell, nil and nixfmt everywhere, nix.settings, lix as nix.package
-│       ├── gpg.nix       gpg identity (sops) + commit/tag signing
-│       ├── ghostty.nix   ghostty (macOS: HM owns the config, the app comes from the cask)
-│       ├── ssh.nix       ssh keys (public in-tree, private via sops), host entries (git :22, devil and anti over Tailscale SSH via tailscale nc), no agent forwarding
-│       ├── rex.nix       Rex CLI everywhere (the flake's package, macOS too); init.lua lists the other host (ssh://devil or ssh://anti)
-│       ├── agents.nix    agents.md for opencode and Claude Code (~/.config/claude), model keys from sops
-│       ├── xdg.nix       tools moved out of ~ (kube, npm, vibe, atuin logs, nix profile links)
-│       └── secrets.nix   sops-nix HM module + age key location
-└── hosts/                self-contained host files; they call nixosSystem/darwinSystem themselves
+├── system/               the classes: what every host of a kind gets, and the identity
+│   ├── user.nix          flake.username
+│   ├── linux.nix         flake.modules.nixos.default — hm wiring, lix, zsh gotchas, no channels
+│   ├── darwin.nix        flake.modules.darwin.default — hm wiring, imports the macos feature
+│   └── home.nix          flake.modules.homeManager.default — imports every home feature, stateVersion
+├── features/             one file per feature; a feature sets flake.modules.<class>.<name> for
+│   │                     every class it touches (homeManager, nixos, darwin) in the same file
+│   ├── shell.nix         zsh (zimfw), nushell (`use user *`), starship, bat as pager, zoxide, direnv, atuin
+│   ├── tools.nix         rg fd bat eza bottom television uv carapace yazi lazygit + dust yq tlrc age sops lua
+│   ├── theme.nix         ANSI colours only (bat, delta, LS_COLORS, both command lines)
+│   ├── git.nix           git delta tea glab gh
+│   ├── editor.nix        neovim (nvf); Zed user settings; Zed as plain-text app (darwin)
+│   ├── nix.nix           nh comma nom any-nix-shell, nil and nixfmt everywhere, nix.settings
+│   ├── gpg.nix           gpg identity (sops) + commit/tag signing
+│   ├── ghostty.nix       ghostty (macOS: HM owns the config, the app comes from the cask)
+│   ├── ssh.nix           ssh keys (sops), host entries, Tailscale SSH to devil and anti, no agent forwarding
+│   ├── rex.nix           Rex CLI everywhere; init.lua lists the other host (ssh://devil or ssh://anti)
+│   ├── agents.nix        homeManager.agents (agents.md, model keys) + nixos.agents (sandboxed opencode, Claude Code)
+│   ├── agents.md         the agent instructions (CLAUDE.md, AGENTS.md)
+│   ├── xdg.nix           tools moved out of ~ (kube, npm, vibe, atuin logs, nix profile links)
+│   ├── secrets.nix       sops-nix HM module + age key location
+│   ├── macos.nix         darwin.macos: Dock, empty desktop, lock screen, Finder Quit, hushlogin
+│   └── rice.nix          darwin.rice: dinky (one app per workspace), sketchybar, kindaVim, Tuna, small corners
+├── packages/             perSystem packages, `nix build .#<name>`
+│   ├── opencode.nix      opencode (x86_64-linux): opencode v2 (npm @opencode/cli; nixpkgs lags)
+│   └── sandbox.nix       sandbox (linux): bubblewrap, no sudo, no keys, no way out to Rex, systemd, tailnet
+└── hosts/                one file per host: class + features + host facts; calls nixosSystem/darwinSystem
     ├── vm.nix            nixosConfigurations.vm + packages.vm (microvm runner)
-    ├── devil.nix         nixosConfigurations.devil + packages.devil (rootfs tarball); imports features/nixos/agents.nix
-    └── anti.nix          darwinConfigurations.anti; imports features/darwin/rice.nix
+    ├── devil.nix         nixosConfigurations.devil + packages.devil (rootfs tarball); nixos.agents
+    └── anti.nix          darwinConfigurations.anti; darwin.rice
 ```
 
 ## XDG: what stays in ~
 
 Everything that can move lives under `~/.config`, `~/.cache`, `~/.local`
-(`features/home/xdg.nix`). These stay, because the tool has no setting for it
+(`features/xdg.nix`). These stay, because the tool has no setting for it
 or must find them before any config is read:
 
 | Path                   | Why                                                                     |
