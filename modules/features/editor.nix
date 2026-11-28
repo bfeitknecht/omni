@@ -47,7 +47,7 @@
         enable = true;
         package = null;
         # always there: Nix syntax and the nil language server (nil and
-        # nixfmt come from features/home/nix.nix, a dev shell can override)
+        # nixfmt come from features/nix.nix, a dev shell can override)
         extensions = [ "nix" ];
         # Cmd-K in the terminal: Zed clears its buffer behind the shell's back,
         # so nushell (reedline) still has its old prompt row and jumps back

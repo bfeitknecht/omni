@@ -1,4 +1,4 @@
-# packages.agent-sandbox (linux): run a coding agent on devil as bf, but
+# packages.sandbox (linux): run a coding agent on devil as bf, but
 # without bf's power.
 # bubblewrap (user namespace, no root) keeps the file system and the
 # network, and takes away:
@@ -24,7 +24,7 @@ let
       coreutils,
     }:
     writeShellApplication {
-      name = "agent-sandbox";
+      name = "sandbox";
       runtimeInputs = [
         bubblewrap
         coreutils
@@ -90,7 +90,7 @@ in
     { pkgs, ... }:
     {
       packages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        agent-sandbox = pkgs.callPackage package { };
+        sandbox = pkgs.callPackage package { };
       };
     };
 }
