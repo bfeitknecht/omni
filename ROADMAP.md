@@ -34,10 +34,6 @@ Status as of 2026-11-27. omni is the nix lane: one dendritic flake for the MacBo
 - [ ] **Expose apps/tools from the flake** — `packages`/`apps` outputs (nvim, home) runnable without a host switch.
 - [ ] vm stays the nixos iteration loop: stage devil changes in the microvm before the real VM.
 
-## SOMEDAY
-
-starship polish.
-
 ## Conventions
 
 - As little global config as possible; per-project overrides (`.zed/settings.json`, direnv) beat global knobs.
