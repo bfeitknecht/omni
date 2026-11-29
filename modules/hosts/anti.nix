@@ -38,6 +38,7 @@ in
         };
 
         homebrew = {
+          taps = [ "saffsanity/sill" ];
           enable = true;
           onActivation.cleanup = "zap";
           casks = [
@@ -46,6 +47,9 @@ in
             "ghostty"
             "orbstack"
             "utm"
+            # Sill: Mac windows on the iPhone (Remote Access over Tailscale: on
+            # in its Settings; the tailnet policy lets the phone reach anti)
+            "saffsanity/sill/sill"
             ## security
             "proton-mail"
             "proton-pass"

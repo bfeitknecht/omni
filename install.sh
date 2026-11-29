@@ -12,7 +12,7 @@
 #   6. clone omni to ~/Projects/omni
 #   7. the internal CA (certs/internal-ca.crt) into the System keychain, trusted
 #   8. the first switch: nix-darwin, home-manager, Homebrew and the casks
-#   9. the wallpaper (apex NULL, light or dark as the appearance is now)
+#   9. the wallpaper (apex NULL, one light/dark HEIC)
 #
 # Options: --dry-run (print the commands, change nothing), --yes (no
 # confirmation prompt), --help. Env: OMNI_REPO (clone URL), OMNI_PUSH (push
@@ -312,14 +312,10 @@ first_switch() {
 
 wallpaper() {
   step "Wallpaper"
-  # The switch links the NULL wallpapers (apex) into ~/Pictures/Wallpapers.
-  # macOS has no plain setting for the desktop picture: System Events sets
-  # it. The light or dark one, as the appearance is now.
-  mode=light
-  if defaults read -g AppleInterfaceStyle 2>/dev/null | grep -q Dark; then
-    mode=dark
-  fi
-  file="$HOME/Pictures/Wallpapers/NULL-$mode.png"
+  # The switch links the NULL wallpaper (apex, one light/dark HEIC) into
+  # ~/Pictures/Wallpapers; macOS swaps the two images with the appearance.
+  # macOS has no plain setting for the desktop picture: System Events sets it.
+  file="$HOME/Pictures/Wallpapers/NULL.heic"
   if [ "$DRY_RUN" -eq 0 ] && [ ! -e "$file" ]; then
     warn "$file is missing (did the switch run?): skipped."
     return 0
@@ -329,7 +325,7 @@ wallpaper() {
   real="$file"
   [ "$DRY_RUN" -eq 1 ] || real="$(readlink -f "$file")"
   run /usr/bin/osascript -e "tell application \"System Events\" to tell every desktop to set picture to POSIX file \"$real\""
-  [ "$DRY_RUN" -eq 1 ] || ok "wallpaper: NULL-$mode"
+  [ "$DRY_RUN" -eq 1 ] || ok "wallpaper: NULL (light and dark)"
 }
 
 done_notice() {

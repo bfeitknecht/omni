@@ -7,7 +7,12 @@ in
   # bar, appearance, Liquid Glass, window behaviour) is worked out one piece
   # at a time (ROADMAP, rice).
   flake.modules.darwin.macos =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       # sudo with Touch ID (also inside tmux and zellij: reattach)
       security.pam.services.sudo_local = {
@@ -92,12 +97,13 @@ in
         "NPM_CONFIG_USERCONFIG"
       ] config.home-manager.users.${user}.home.sessionVariables;
 
-      # The NULL wallpaper from apex brand/ (wallpaper.typ), light and dark,
-      # in ~/Pictures/Wallpapers. install.sh sets it once (macOS has no
+      # The NULL wallpaper from apex brand/ (wallpaper.typ): one light/dark
+      # HEIC (packages/wallpaper.nix), so macOS swaps it with the appearance.
+      # install.sh sets it once (macOS has no
       # plain setting for it).
       home-manager.users.${user}.home.file = {
-        "Pictures/Wallpapers/NULL-dark.png".source = "${inputs.apex}/brand/png/wallpaper-dark.png";
-        "Pictures/Wallpapers/NULL-light.png".source = "${inputs.apex}/brand/png/wallpaper-light.png";
+        "Pictures/Wallpapers/NULL.heic".source =
+          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.wallpaper;
         "Pictures/Screenshots/.keep".text = "";
         # no "Last login: ..." line when a terminal opens (login(1) reads it)
         ".hushlogin".text = "";
