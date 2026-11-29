@@ -57,32 +57,90 @@ in
         }
       ];
 
-      # one item per dinky workspace: the focused one is reversed (white
-      # on black becomes black on white); a click switches to it
-      workspacePlugin = pkgs.writeShellScript "sketchybar-workspace" ''
-        # $NAME is workspace.N; $WORKSPACE comes with the dinky trigger, on
-        # other events ask dinky
+      # sketchybar items. Each plugin prints one short monospace label.
+      set = "${sketchybar} --set \"$NAME\"";
+      plugin = name: text: pkgs.writeShellScript "sketchybar-${name}" text;
+
+      # the focused workspace is inverted: black on white, the full bar
+      # height; the others white on black
+      workspacePlugin = plugin "workspace" ''
+        # $WORKSPACE comes with the dinky trigger; on other events ask dinky
         focused="''${WORKSPACE:-$(${dinky} list-workspaces --focused 2>/dev/null)}"
         if [ "''${NAME#workspace.}" = "$focused" ]; then
-          ${sketchybar} --set "$NAME" background.drawing=on label.color=0xff000000
+          ${set} background.drawing=on label.color=0xff000000
         else
-          ${sketchybar} --set "$NAME" background.drawing=off label.color=0xffffffff
+          ${set} background.drawing=off label.color=0xffffffff
         fi
       '';
-      frontAppPlugin = pkgs.writeShellScript "sketchybar-front-app" ''
-        [ "$SENDER" = front_app_switched ] && ${sketchybar} --set "$NAME" label="$INFO"
+      frontAppPlugin = plugin "front-app" ''
+        [ "$SENDER" = front_app_switched ] && ${set} label="$INFO"
       '';
-      clockPlugin = pkgs.writeShellScript "sketchybar-clock" ''
-        ${sketchybar} --set "$NAME" label="$(date '+%a %d %b %H:%M')"
+      # 2026-11-29 14:03:07
+      clockPlugin = plugin "clock" ''
+        ${set} label="$(date '+%Y-%m-%d %H:%M:%S')"
       '';
-      batteryPlugin = pkgs.writeShellScript "sketchybar-battery" ''
+      batteryPlugin = plugin "battery" ''
         batt="$(pmset -g batt)"
         percent="$(printf '%s' "$batt" | grep -Eo '[0-9]+%' | head -n1)"
         case "$batt" in
           *"AC Power"*) state="+" ;;
           *) state="" ;;
         esac
-        ${sketchybar} --set "$NAME" label="''${state}''${percent:-?}"
+        ${set} label="bat ''${state}''${percent:-?}"
+      '';
+      # total CPU use over all cores
+      cpuPlugin = plugin "cpu" ''
+        cores="$(sysctl -n hw.ncpu)"
+        use="$(ps -A -o %cpu= | awk -v c="$cores" '{ s += $1 } END { printf "%d", s / c }')"
+        ${set} label="cpu ''${use}%"
+      '';
+      # used memory as Activity Monitor counts it: app + wired + compressed
+      ramPlugin = plugin "ram" ''
+        page="$(sysctl -n hw.pagesize)"
+        total="$(sysctl -n hw.memsize)"
+        used="$(vm_stat | awk -v p="$page" '
+          /Anonymous pages/ { a = $3 } /Pages wired down/ { w = $4 }
+          /occupied by compressor/ { c = $5 }
+          END { printf "%d", (a + w + c) * p }')"
+        ${set} label="ram $((used * 100 / total))%"
+      '';
+      # throughput of the default route's interface since the last run
+      netPlugin = plugin "net" ''
+        iface="$(route -n get default 2>/dev/null | awk '/interface:/ { print $2 }')"
+        [ -n "$iface" ] || { ${set} label="net off"; exit 0; }
+        # shellcheck disable=SC2046
+        set -- $(netstat -ibn -I "$iface" | awk 'NR == 2 { print $7, $10 }')
+        rx="''${1:-0}" tx="''${2:-0}"
+        now="$(date +%s)"
+        state="''${TMPDIR:-/tmp}/sketchybar-net"
+        if read -r prx ptx pnow < "$state" 2>/dev/null && [ "$now" -gt "$pnow" ]; then
+          dt=$((now - pnow))
+          human() { awk -v b="$1" 'BEGIN { u = "BKMG"; i = 1; while (b >= 1000 && i < 4) { b /= 1000; i++ }; printf "%.0f%s", b, substr(u, i, 1) }'; }
+          ${set} label="dn $(human $(((rx - prx) / dt))) up $(human $(((tx - ptx) / dt)))"
+        fi
+        echo "$rx $tx $now" > "$state"
+      '';
+      # private address of the default interface, public address (asked
+      # at most every 10 min from icanhazip.com)
+      ipPlugin = plugin "ip" ''
+        iface="$(route -n get default 2>/dev/null | awk '/interface:/ { print $2 }')"
+        private="$(ipconfig getifaddr "''${iface:-en0}" 2>/dev/null)"
+        cache="''${TMPDIR:-/tmp}/sketchybar-public-ip"
+        if [ -z "$(find "$cache" -mmin -10 2>/dev/null)" ]; then
+          curl -fsS --max-time 3 https://icanhazip.com > "$cache" 2>/dev/null || : > "$cache"
+        fi
+        public="$(cat "$cache")"
+        ${set} label="''${private:--} ''${public:--}"
+      '';
+      tailscalePlugin = plugin "tailscale" ''
+        state="$(${lib.getExe pkgs.tailscale} status --json 2>/dev/null | ${lib.getExe pkgs.jq} -r .BackendState)"
+        case "$state" in
+          Running) ${set} label="ts on" ;;
+          *) ${set} label="ts off" ;;
+        esac
+      '';
+      volumePlugin = plugin "volume" ''
+        [ "$SENDER" = volume_change ] && ${set} label="vol ''${INFO}%"
       '';
     in
     {
@@ -102,41 +160,67 @@ in
       # sketchybar takes the menu bar's place: the menu bar shows only when
       # the pointer touches the top edge
       system.defaults.NSGlobalDomain._HIHideMenuBar = true;
+      # the menu bar when it shows: battery in percent, Bluetooth, no Siri
+      system.defaults.controlcenter = {
+        BatteryShowPercentage = true;
+        Bluetooth = true;
+      };
+      system.defaults.CustomUserPreferences."com.apple.Siri".StatusMenuVisible = false;
+      # small window corners (macOS 26 rounds them at about 26 pt): an
+      # undocumented AppKit default; apps read it at login
+      system.defaults.CustomUserPreferences.NSGlobalDomain.NSConvolutionOverride1 = 4.0;
 
       services.sketchybar = {
         enable = true;
         config = ''
           ${sketchybar} --bar position=top height=${toString barHeight} \
-            color=0xff000000 padding_left=8 padding_right=8 \
+            color=0xff000000 padding_left=0 padding_right=8 \
             sticky=on topmost=window
 
           ${sketchybar} --default \
             icon.drawing=off \
             label.font="${font}:Regular:13.0" label.color=0xffffffff \
-            label.padding_left=6 label.padding_right=6 \
+            label.padding_left=8 label.padding_right=8 \
             background.color=0xffffffff background.corner_radius=0 \
-            background.height=${toString (barHeight - 8)} background.drawing=off
+            background.height=${toString barHeight} background.drawing=off
 
-          # dinky sends dinky_workspace_change (see dinky.toml, [hooks])
+          # left: workspaces (dinky sends dinky_workspace_change, see
+          # dinky.toml [hooks]), then the front app
           ${sketchybar} --add event dinky_workspace_change
           for n in $(seq 1 ${toString workspaces}); do
             ${sketchybar} --add item "workspace.$n" left \
               --set "workspace.$n" label="$n" script="${workspacePlugin}" \
                 click_script="${dinky} workspace $n" \
-              --subscribe "workspace.$n" dinky_workspace_change front_app_switched
+              --subscribe "workspace.$n" dinky_workspace_change front_app_switched system_woke
           done
-
           ${sketchybar} --add item front_app left \
-            --set front_app label.padding_left=14 script="${frontAppPlugin}" \
+            --set front_app label.padding_left=16 script="${frontAppPlugin}" \
             --subscribe front_app front_app_switched
 
+          # right, from the edge inwards: clock, battery, volume, tailscale,
+          # addresses, throughput, ram, cpu
           ${sketchybar} --add item clock right \
-            --set clock update_freq=30 script="${clockPlugin}"
+            --set clock update_freq=1 script="${clockPlugin}"
           ${sketchybar} --add item battery right \
             --set battery update_freq=120 script="${batteryPlugin}" \
             --subscribe battery power_source_change system_woke
+          ${sketchybar} --add item volume right \
+            --set volume script="${volumePlugin}" \
+            --subscribe volume volume_change
+          ${sketchybar} --add item tailscale right \
+            --set tailscale update_freq=15 script="${tailscalePlugin}"
+          ${sketchybar} --add item ip right \
+            --set ip update_freq=60 script="${ipPlugin}" \
+            --subscribe ip system_woke
+          ${sketchybar} --add item net right \
+            --set net update_freq=2 script="${netPlugin}"
+          ${sketchybar} --add item ram right \
+            --set ram update_freq=5 script="${ramPlugin}"
+          ${sketchybar} --add item cpu right \
+            --set cpu update_freq=2 script="${cpuPlugin}"
 
           ${sketchybar} --update
+          ${sketchybar} --trigger dinky_workspace_change
         '';
       };
 
@@ -145,7 +229,7 @@ in
       home-manager.users.${user}.xdg.configFile."dinky/dinky.toml".text = ''
         workspaces = ${toString workspaces}
 
-        # only the left Option key drives dinky; the right one still types
+        # only the right Option key drives dinky; the left one still types
         # the Swiss German characters (@, [, ], {, }, |)
         [modifiers]
         alt = 'right'
