@@ -159,7 +159,8 @@ modules/                  import-tree root; every .nix here is a flake-parts mod
 │   └── rice.nix          darwin.rice: dinky (one app per workspace), sketchybar, kindaVim, Tuna
 ├── packages/             perSystem packages, `nix build .#<name>`
 │   ├── opencode.nix      opencode (x86_64-linux): opencode v2 (npm @opencode/cli; nixpkgs lags)
-│   └── sandbox.nix       sandbox (linux): bubblewrap, no sudo, no keys, no way out to Rex, systemd, tailnet
+│   ├── sandbox.nix       sandbox (linux): bubblewrap, no sudo, no keys, no way out to Rex, systemd, tailnet
+│   └── wallpaper.nix     wallpaper: the NULL light/dark HEIC from apex brand/ (macOS swaps it with the appearance)
 └── hosts/                one file per host: class + features + host facts; calls nixosSystem/darwinSystem
     ├── vm.nix            nixosConfigurations.vm + packages.vm (microvm runner)
     ├── devil.nix         nixosConfigurations.devil + packages.devil (rootfs tarball); nixos.agents
