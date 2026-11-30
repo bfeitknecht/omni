@@ -2,9 +2,10 @@
 {
   # packages.wallpaper: the NULL wallpaper (apex brand/) as one macOS
   # light/dark HEIC. macOS swaps the two images itself when the appearance
-  # changes; nothing runs, so nothing lags. Method: two images in one HEIC,
-  # and the XMP property apple_desktop:apr (a binary plist: l = light image,
-  # d = dark image, by index) on the first one.
+  # changes; nothing runs, so nothing lags. Method: two images in one HEIC
+  # (light first, dark second), and on the first one the XMP property
+  # apple_desktop:apr: a binary plist { l = 0; d = 1; }, the image index for
+  # the light and the dark appearance.
   perSystem =
     { pkgs, ... }:
     {
@@ -14,11 +15,13 @@
             nativeBuildInputs = [
               pkgs.libheif
               pkgs.exiv2
+              pkgs.python3
             ];
-            # plistlib: {"l": 1, "d": 0}, binary
-            apr = "YnBsaXN0MDDSAQIDBFFsUWQQARAACA0PERMAAAAAAAABAQAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAFQ==";
           }
           ''
+            # apple_desktop:apr: the image index for the light and the dark
+            # appearance, as a binary plist, base64 for the XMP.
+            apr=$(python3 -c 'import base64, plistlib; print(base64.b64encode(plistlib.dumps({"l": 0, "d": 1}, fmt=plistlib.FMT_BINARY)).decode())')
             cp ${inputs.apex}/brand/png/wallpaper-light.png light.png
             chmod u+w light.png
             cat > light.xmp <<EOF
