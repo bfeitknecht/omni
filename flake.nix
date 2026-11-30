@@ -32,7 +32,7 @@
       url = "github:notashelf/nvf";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # apex brand/: the wallpapers (features/macos.nix)
+    # apex brand/: the wallpapers (features/apple.nix)
     apex = {
       url = "github:bfeitknecht/apex";
       flake = false;

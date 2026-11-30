@@ -8,6 +8,13 @@
     programs.television.enable = true;
     programs.uv.enable = true;
 
+    # nix-search-tv: a prebuilt index over nixpkgs, home-manager, NixOS,
+    # darwin and NUR; feeds television's `tv nix` channel
+    programs.nix-search-tv = {
+      enable = true;
+      enableTelevisionIntegration = true;
+    };
+
     # TUIs for git, containers and databases
     programs.lazygit.enable = true;
     programs.lazydocker.enable = true;
@@ -49,9 +56,11 @@
     };
 
     home.packages = with pkgs; [
+      aichat
       dust
       yq
-      # GNU-compatible coreutils in Rust, under the plain names (ls, cp, ...)
+      sd
+      dysk
       uutils-coreutils-noprefix
       age
       sops
