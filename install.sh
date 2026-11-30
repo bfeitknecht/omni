@@ -1,8 +1,5 @@
-#!/bin/sh
-# omni installer: a factory-fresh Mac to a configured host in one command.
-#
+#!/bin/sh omni installer: a factory-fresh Mac to a configured host in one command. 
 #   curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/master/install.sh | sh -s -- anti
-#
 # Steps (each is skipped when it is already done, so a re-run is safe):
 #   1. checks: macOS on Apple silicon, not root, a known host, network
 #   2. the Mac's names (ComputerName, HostName, LocalHostName) to the host
@@ -12,14 +9,11 @@
 #   6. clone omni to ~/Projects/omni
 #   7. the internal CA (certs/internal-ca.crt) into the System keychain, trusted
 #   8. the first switch: nix-darwin, home-manager, Homebrew and the casks
-#   9. the wallpaper (apex NULL, one light/dark HEIC)
-#
+#   9. the wallpaper (apex NULL, one light/dark HEIC) 
 # Options: --dry-run (print the commands, change nothing), --yes (no
 # confirmation prompt), --help. Env: OMNI_REPO (clone URL), OMNI_PUSH (push
-# URL), OMNI_DIR (path).
-#
-# Everything is in main(), called on the last line: a download cut short
-# runs nothing.
+# URL), OMNI_DIR (path). 
+# Everything is in main(), called on the last line: a download cut short runs nothing.
 
 set -eu
 
@@ -62,8 +56,6 @@ ok() { printf '    %s✓%s %s\n' "$GREEN" "$RESET" "$*"; }
 warn() { printf '    %s!%s %s\n' "$YELLOW" "$RESET" "$*"; }
 die() { printf '\n%serror:%s %s\n' "$BOLD$RED" "$RESET" "$*" >&2; exit 1; }
 
-# Print a command, then run it (or only print it with --dry-run). Its own
-# output goes straight to the terminal.
 run() {
   printf '    %s$ %s%s\n' "$DIM" "$*" "$RESET"
   [ "$DRY_RUN" -eq 1 ] && return 0

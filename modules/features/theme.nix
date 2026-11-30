@@ -3,13 +3,11 @@
   # ANSI colours only, never hex. The frontend (Ghostty, Rex, Zed's terminal)
   # maps the 16 to its theme, light or dark, so everything follows the
   # system appearance from one place.
-  #
   # Ghostty and Rex use their built-in themes; Zed uses its default theme.
   flake.modules.homeManager.theme =
     { lib, pkgs, ... }:
     {
-      # Syntax highlighting in ANSI: bat (cat, man, previews in yazi and
-      # television) and delta (git diffs).
+      # bat (cat, man, yazi/television previews) and delta (git diffs) highlight in ANSI.
       programs.bat.config.theme = "ansi";
       programs.delta.options.syntax-theme = "ansi";
 
@@ -22,14 +20,10 @@
         $env.LS_COLORS = (^${pkgs.vivid}/bin/vivid generate ansi)
       '';
 
-      # The command line in both shells: zsh-syntax-highlighting's own
-      # defaults, as ANSI indices (never hex), and nushell set to look the
-      # same. A command shows red and bold (1) while it is unknown or
-      # incomplete, and green (2) as soon as it exists. Keywords, strings
-      # and redirections yellow (3), globs blue (4), variables in strings
-      # cyan (6), paths underlined, comments and hints bright black (8),
-      # the rest the terminal's foreground.
-      #
+      # Command line in both shells: ANSI indices only, never hex. Unknown/incomplete
+      # command red bold (1), existing command green (2), keywords/strings/redirs yellow (3),
+      # globs blue (4), variables in strings cyan (6), paths underlined, comments/hints
+      # bright black (8), rest foreground.
       # zsh: zsh-syntax-highlighting and zsh-autosuggestions (zimfw). Set
       # after zimfw's init (order 1500 > the default 1000 in shell.nix).
       programs.zsh.initContent = lib.mkOrder 1500 ''

@@ -23,7 +23,6 @@
           window-padding-y = 8;
           window-padding-balance = true;
 
-          # The focused split is clear: the others fade to half.
           unfocused-split-opacity = 0.5;
 
           # A steady block cursor, also at the prompt (no-cursor: the shell
@@ -32,7 +31,6 @@
           cursor-style-blink = false;
           mouse-hide-while-typing = true;
 
-          # a selection goes to the system clipboard at once
           copy-on-select = "clipboard";
 
           # ssh: install xterm-ghostty's terminfo on the remote host when it
@@ -42,7 +40,7 @@
       };
 
       # HM's darwin fonts module rsyncs /share/fonts from home.packages into
-      # ~/Library/Fonts (coretext ignores nix profiles — and symlinked
+      # ~/Library/Fonts (coretext ignores nix profiles -- and symlinked
       # fonts). Filtered copy: base family only, the Mono/Propo variants
       # stay out of the font picker.
       home.packages = [

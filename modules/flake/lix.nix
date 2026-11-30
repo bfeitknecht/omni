@@ -1,11 +1,7 @@
 { lib, ... }: {
-  # binds the nix-ecosystem tools nixpkgs builds against lix to the
-  # lixPackageSets.stable variants.
-  #
-  # nixos-rebuild-ng, nix-direnv and nil must stay out: binding them makes the lix
-  # scope force itself during config eval (installer-tools / HM direnv
-  # defaults, nil in home.packages) — infinite recursion. nixos-rebuild-ng is re-bound to the
-  # system lix by the base installer-tools module anyway.
+  # Bind the nix-ecosystem tools to lixPackageSets.stable variants. nixos-rebuild-ng,
+  # nix-direnv and nil must stay out: binding them forces the lix scope during config
+  # eval -- infinite recursion. (nixos-rebuild-ng is re-bound by installer-tools anyway.)
   flake.overlays.lix =
     _final: prev:
     lib.genAttrs [

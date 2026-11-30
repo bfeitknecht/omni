@@ -18,7 +18,7 @@ let
       {
         imports = [
           config.flake.modules.nixos.default
-          # opencode and Claude Code, sandboxed
+          # opencode, sandboxed
           config.flake.modules.nixos.agents
         ];
       }
@@ -46,7 +46,7 @@ let
           man.enable = true;
         };
 
-        # kubelet bind-mounts /etc/hostname and /etc/hosts into container —
+        # kubelet bind-mounts /etc/hostname and /etc/hosts into container --
         # NixOS's etc activation cannot replace bind mounts and warns on every switch
         environment.etc."hostname".enable = false;
         environment.etc."hosts".enable = false;
@@ -58,14 +58,11 @@ let
 
         # inside kata VM build sandbox cannot resolve DNS
         nix.settings.sandbox = false;
-        # Tailscale SSH is the only way in (no sshd since 2026-11-24): devil's
-        # own tailnet node `devil`, tagged tag:devil; the tailnet policy lets
-        # bf's own devices ssh in as bf (`ssh bf@devil`). Userspace
-        # networking: the Kata VM has no /dev/net/tun. State on the PVC
-        # (/nix is the PVC; --state/--statedir after the unit's own flags
-        # win) so a pod restart keeps the node. First start: `sudo tailscale
-        # up --ssh --accept-dns=false --hostname=devil --advertise-tags=tag:devil`
-        # (from `kubectl exec`), open the link. Break-glass: kubectl exec.
+        # Tailscale SSH is the only way in (no sshd since 2026-11-24): node `devil`, tag:devil.
+        # No /dev/net/tun in the Kata VM, so userspace networking; state on the PVC (/nix)
+        # so a pod restart keeps the node. First start (from `kubectl exec`, open the
+        # link): `sudo tailscale up --ssh --accept-dns=false --hostname=devil
+        # --advertise-tags=tag:devil`. Break-glass: kubectl exec.
         services.tailscale = {
           enable = true;
           interfaceName = "userspace-networking";
@@ -87,8 +84,7 @@ let
         #    (tmpfiles skips /dev on a switch, so it cannot).
         #  - images do not unpack on virtiofs (/ and /home: "permission
         #    denied"), so they live in an ext4 file on the PVC (sparse,
-        #    64G), loop-mounted here. Each user gets a directory
-        #    (storage.conf below).
+        #    64G), loop-mounted here. Each user gets a directory (storage.conf below).
         systemd.services.containers-storage = {
           description = "device nodes and ext4 image for podman";
           wantedBy = [ "multi-user.target" ];

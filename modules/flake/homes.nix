@@ -1,4 +1,4 @@
-# modules/flake/homes.nix — standalone home-manager configurations, one per
+# modules/flake/homes.nix -- standalone home-manager configurations, one per
 # OS host, derived (not declared): `nh home switch` auto-detects bf@<host>.
 {
   inputs,
@@ -17,7 +17,7 @@ let
         config.flake.modules.homeManager.default
         ({ pkgs, ... }: {
           home.username = user;
-          # OS home convention, decided by the platform predicate — no string matching
+          # OS home convention, decided by the platform predicate -- no string matching
           home.homeDirectory =
             if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user}" else "/home/${user}";
         })
@@ -25,7 +25,7 @@ let
     };
 in
 {
-  # lazy on purpose — the host configs are forced at output-read time
+  # lazy on purpose -- the host configs are forced at output-read time
   # (nh, nix flake check), never during the flake-parts merge
   flake.homeConfigurations = lib.mapAttrs' (
     host: cfg: lib.nameValuePair "${user}@${host}" (mkHome cfg.pkgs.stdenv.hostPlatform.system)

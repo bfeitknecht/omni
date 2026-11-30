@@ -1,20 +1,10 @@
-# packages.sandbox (linux): run a coding agent on devil as bf, but
-# without bf's power.
-# bubblewrap (user namespace, no root) keeps the file system and the
-# network, and takes away:
-#   - root: bwrap sets no_new_privs, so sudo (setuid) cannot start;
-#   - the secrets: the age key (it decrypts every infra and omni secret),
-#     the ssh and gpg keys, the sops-nix files (the opencode model keys come
-#     back read-only), the gpg agent and a forwarded ssh agent;
-#   - the ways out of the sandbox: the systemd user manager and the D-Bus
-#     session bus (systemd-run --user), the Rex server (its sessions run
-#     outside), the Rex identity, tailscaled (its socket is the only way
-#     into the tailnet: devil has no tun; Tailscale SSH to anti trusts
-#     the node, not a key);
-#   - persistence: shell, direnv, git, systemd user and Rex config are
-#     read-only, so the agent cannot plant code that a later shell runs.
-# /tmp is private. A soft boundary against prompt injection and mistakes;
-# the hard one is the Kata VM around devil.
+# packages.sandbox (linux): run a coding agent on devil as bf, without bf's power.
+# bubblewrap (user namespace, no root) keeps the file system and network, and takes away:
+#   - root (no_new_privs: sudo cannot start)
+#   - secrets: the age key, ssh/gpg keys, sops-nix files (model keys come back read-only), gpg and ssh agents
+#   - ways out: systemd --user, D-Bus, Rex, tailscaled (no tun on devil; Tailscale SSH trusts the node)
+#   - persistence: shell, direnv, git, systemd, Rex configs are read-only
+# /tmp is private. Soft boundary against prompt injection; the hard one is the Kata VM.
 { lib, ... }:
 let
   package =
@@ -30,7 +20,7 @@ let
         coreutils
       ];
       text = ''
-        # already inside (opencode starts `claude` from PATH): run it as it is
+        # already inside (a nested agent call): run it as it is
         if [ -n "''${AGENT_SANDBOX:-}" ]; then
           exec "$@"
         fi
@@ -43,7 +33,6 @@ let
           --unsetenv SSH_AUTH_SOCK
           --unsetenv DBUS_SESSION_BUS_ADDRESS
         )
-        # a directory becomes an empty tmpfs, a file or socket becomes /dev/null
         hide() {
           local p
           for p in "$@"; do

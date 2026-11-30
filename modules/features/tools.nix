@@ -1,5 +1,5 @@
 { ... }: {
-  flake.modules.homeManager.tools = { pkgs, ... }: {
+  flake.modules.homeManager.tools = { config, pkgs, ... }: {
     programs.ripgrep.enable = true;
     programs.fd.enable = true;
     programs.bat.enable = true;
@@ -15,7 +15,6 @@
       enableTelevisionIntegration = true;
     };
 
-    # TUIs for git, containers and databases
     programs.lazygit.enable = true;
     programs.lazydocker.enable = true;
     programs.lazysql.enable = true;
@@ -68,5 +67,12 @@
       proton-pass-cli
       tailscale
     ];
+
+    # aichat loads <config-dir>/.env itself; sops renders it. Content is the
+    # Mistral Vibe sign-in key (MISTRAL_API_KEY=...), the same one opencode's
+    # mistral provider reads (agents.nix).
+    sops.secrets."aichat/env" = {
+      path = "${config.xdg.configHome}/aichat/.env";
+    };
   };
 }

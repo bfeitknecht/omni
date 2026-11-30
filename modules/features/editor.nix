@@ -7,7 +7,6 @@
 
       programs.nvf = {
         enable = true;
-        # sets EDITOR=nvim
         defaultEditor = true;
 
         settings.vim = {
@@ -20,9 +19,9 @@
         };
       };
 
-      # darwin (anti): Zed for VISUAL (git commit, crontab -e, ...); EDITOR
-      # stays nvim for terminal-only use. The cask's CLI, full path: nushell
-      # does not load Homebrew's PATH.
+      # darwin (anti): Zed for VISUAL (git commit, crontab -e, ...);
+      # EDITOR stays nvim for terminal-only use.
+      # The cask's CLI, full path: nushell does not load Homebrew's PATH.
       home.sessionVariables = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         VISUAL = "/opt/homebrew/bin/zed --wait";
       };
@@ -37,12 +36,9 @@
         ''
       );
 
-      # Zed: the app comes from the homebrew cask on darwin; HM writes only
-      # the user settings (merged into Zed's own file, so the settings UI
-      # still works; agent servers and SSH hosts stay in that file). Zed's
-      # default theme. Language servers and tasks go per project in
-      # .zed/settings.json; the one global rule for them:
-      # format on save, through the language server.
+      # Zed: app from the homebrew cask on darwin; HM writes only user settings (merged
+      # into Zed's own file; agent servers and SSH hosts stay there). LSPs/tasks go per
+      # project in .zed/settings.json. One global rule: format on save via the LSP.
       programs.zed-editor = {
         enable = true;
         package = null;
@@ -106,8 +102,6 @@
           ui_font_family = ".SystemUIFont";
           ui_font_size = 16;
 
-          # layout: tabs without icons, with git status; no tab bar buttons;
-          # git panel left; no search or collaboration button
           tabs = {
             file_icons = false;
             git_status = true;
@@ -117,20 +111,22 @@
             show_nav_history_buttons = false;
           };
           git_panel.dock = "left";
-          # nil formats with nixfmt (format on save through the language server)
           lsp.nil.initialization_options.formatting.command = [ "nixfmt" ];
-          # the bottom dock (terminal) spans the full window width
           bottom_dock_layout = "full";
           search.button = false;
           collaboration_panel.button = false;
 
           terminal = {
             font_family = "CommitMono Nerd Font";
-            # the editor has no copy on select; the terminal does
             copy_on_select = true;
             show_count_badge = false;
             toolbar.breadcrumbs = false;
             scrollbar.show = "never";
+            # Zed picks its terminal shell from the app's launchd env, which
+            # can be stale; pin it, so `nom shell` lands in the styled zsh
+            env = {
+              SHELL = "/bin/zsh";
+            };
           };
           telemetry = {
             diagnostics = false;

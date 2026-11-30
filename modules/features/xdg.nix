@@ -29,12 +29,9 @@
       # atuin: the logs (~/.atuin/logs); config and data already follow XDG
       programs.atuin.settings.logs.dir = "${stateHome}/atuin/logs";
 
-      # nix: the per-user links (~/.nix-profile, ~/.nix-defexpr) go to
-      # ~/.local/state/nix. The system nix.conf sets it (system/linux.nix);
-      # a home nix.conf must not: bf is not a trusted user, so the daemon
-      # warned on every nix command. Only a standalone home (`nh home
-      # switch`) sets it, because HM takes its profile path from it there;
-      # inside a host the profile is /etc/profiles/per-user anyway.
+      # nix: per-user links (~/.nix-profile, ~/.nix-defexpr) go to ~/.local/state/nix,
+      # set by the system nix.conf (linux.nix). A home nix.conf must not set it: bf is
+      # not a trusted user, the daemon warned on every command. Standalone homes only.
       nix.settings.use-xdg-base-directories = lib.mkIf (
         pkgs.stdenv.hostPlatform.isLinux && !config.submoduleSupport.enable
       ) (lib.mkDefault true);
