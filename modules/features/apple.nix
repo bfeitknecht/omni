@@ -14,11 +14,10 @@ in
       ...
     }:
     let
-      dinky = "/opt/homebrew/bin/dinky";
       workspaces = 5;
 
-      # dinky [[rules]]: the app (bundle id, or name for Rex) and its
-      # workspace. 1 terminal, 2 editor, 3 browser, 4 free, 5 chat and music.
+      # dinky [[rules]]: the app (bundle id, or name for Rex) and its workspace.
+      # 1 terminal, 2 editor, 3 browser, 4 communication, 5 music.
       appWorkspaces = [
         {
           match = "app-id = 'com.mitchellh.ghostty'";
@@ -42,16 +41,16 @@ in
         }
         {
           match = "app-id = 'net.whatsapp.WhatsApp'";
-          workspace = 5;
+          workspace = 4;
           float = true;
         }
         {
           match = "app-id = 'org.whispersystems.signal-desktop'";
-          workspace = 5;
+          workspace = 4;
         }
         {
           match = "app-id = 'com.hnc.Discord'";
-          workspace = 5;
+          workspace = 4;
           float = true;
         }
         {
@@ -61,7 +60,7 @@ in
       ];
     in
     {
-      # sudo with Touch ID (also inside tmux and zellij: reattach)
+      # sudo with Touch ID (also inside multiplexers)
       security.pam.services.sudo_local = {
         touchIdAuth = true;
         reattach = true;
@@ -83,7 +82,14 @@ in
             "/Applications/Spotify.app"
             "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app"
           ];
-          persistent-others = [ ];
+          persistent-others = [
+            {
+              folder = {
+                path = "/Users/${user}/Downloads";
+                displayas = "folder";
+              };
+            }
+          ];
           # workspaces are numbered Spaces in order: the Spaces must not
           # reorder themselves, and Cmd-Tab must not jump to another Space
           mru-spaces = false;

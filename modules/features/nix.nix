@@ -37,7 +37,7 @@
       # lix everywhere: HM generates ~/.config/nix/nix.conf validated against
       # this package; the daemon side is owned by the hosts (nix.package) or
       # the lix installer (darwin, nix.enable = false)
-      nix.package = lib.mkDefault (pkgs.lixPackageSets.stable.lix);
+      nix.package = lib.mkDefault pkgs.lixPackageSets.stable.lix;
       nix.settings.extra-experimental-features = "nix-command flakes";
 
       # <nixpkgs> resolves through the flake registry -- HM's default nixPath

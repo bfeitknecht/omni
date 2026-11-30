@@ -14,6 +14,7 @@
       secrets
       rex
       agents
+      keyboard
       xdg
     ];
 
