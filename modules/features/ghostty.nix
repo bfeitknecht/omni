@@ -8,6 +8,9 @@
         package = null;
 
         settings = {
+          # the cask updates Ghostty, not Ghostty itself
+          auto-update = "off";
+
           # follow the system appearance
           theme = "light:Builtin Light,dark:Builtin Dark";
           font-family = "CommitMono Nerd Font";

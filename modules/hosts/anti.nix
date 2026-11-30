@@ -24,20 +24,60 @@ in
         # ts.net: path escapes from parent"), so the DNS setup fails
         environment.etc."resolver/ts.net".enable = inputs.nixpkgs.lib.mkForce false;
 
-        # nix-darwin installs and owns Homebrew itself;
-        # the homebrew block below manages only what the Brewfile lists
+        # nix-darwin installs and owns Homebrew itself; the taps are flake
+        # inputs, so flake.lock decides the cask versions and `brew update`
+        # / `brew tap` do nothing. Upgrade: `nh darwin switch --update`.
         nix-homebrew = {
           enable = true;
           user = config.flake.username;
+          mutableTaps = false;
+          taps = {
+            "homebrew/homebrew-core" = inputs.homebrew-core;
+            "homebrew/homebrew-cask" = inputs.homebrew-cask;
+            "mikker/homebrew-tap" = inputs.homebrew-dinky;
+            "saffsanity/homebrew-sill" = inputs.homebrew-sill;
+          };
         };
 
+        # the casks' own updaters off: versions come from flake.lock. Zed,
+        # Ghostty and Karabiner have it in their configs (features/).
+        system.defaults.CustomUserPreferences =
+          inputs.nixpkgs.lib.genAttrs
+            [
+              # Sparkle
+              "com.brnbw.dinky"
+              "com.mitchellh.ghostty"
+              "dev.kdrag0n.MacVirt" # OrbStack
+              "ch.protonvpn.mac"
+              "mo.com.sleeplessmind.kindaVim"
+            ]
+            (_: {
+              SUEnableAutomaticChecks = false;
+              SUAutomaticallyUpdate = false;
+            })
+          // {
+            # their own updaters
+            "com.vorssaint.utils".autoCheckUpdates = false;
+            "me.saffer.sill.mac".updateCheck = false;
+          };
+
         homebrew = {
+          # cleanup must not untap them
           taps = [
-            "saffsanity/sill"
+            "homebrew/core"
+            "homebrew/cask"
             "mikker/tap"
+            "saffsanity/sill"
           ];
           enable = true;
-          onActivation.cleanup = "zap";
+          # bring the casks to the locked versions, self-updating ones too
+          # (greedy); never fetch a newer index
+          onActivation = {
+            cleanup = "zap";
+            autoUpdate = false;
+            upgrade = true;
+          };
+          greedyCasks = true;
           casks = [
             ## development
             "zed"
@@ -62,6 +102,7 @@ in
             "mikker/tap/dinky"
             "kindavim"
             "vorssaint"
+            "karabiner-elements"
             # "ukulele" "hammerspoon"
           ];
         };
