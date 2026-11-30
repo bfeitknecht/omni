@@ -1,6 +1,6 @@
 { inputs, config, ... }:
 let
-  # the host's platform, declared once — see devil.nix
+  # the host's platform, declared once -- see devil.nix
   system = "aarch64-linux";
 
   # let-bound so the runner package below can reference the configuration
@@ -8,7 +8,7 @@ let
   nixos = inputs.nixpkgs.lib.nixosSystem {
     modules = [
       { nixpkgs.hostPlatform = system; }
-      # wrapped in its own module — see devil.nix
+      # wrapped in its own module -- see devil.nix
       { imports = [ config.flake.modules.nixos.default ]; }
       inputs.microvm.nixosModules.microvm
       {

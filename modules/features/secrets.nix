@@ -13,11 +13,8 @@
 
       sops.defaultSopsFile = ../../secrets/secrets.sops.yaml;
 
-      # sops-nix's own activation entry has no order. It must run after the
-      # new launchd agent or systemd unit is in place: else, on a first
-      # switch, `launchctl bootstrap` fails (no plist yet), and later the
-      # old agent or unit writes the old set of secrets. This adds the
-      # order only; the script stays sops-nix's (the empty data loses).
+      # sops-nix's own entry has no order; it must run after the launchd agent/systemd
+      # unit exists, else bootstrap fails on a first switch. Order only, script stays sops-nix's.
       home.activation.sops-nix = {
         data = lib.mkOverride 1500 "";
         after = [
@@ -27,12 +24,9 @@
         before = [ ];
       };
 
-      # sops-nix decrypts in a launchd agent on darwin: its activation entry
-      # only starts the agent, the files come some seconds later. On linux the
-      # entry restarts a systemd user service and waits; at boot (no user
-      # systemd yet) the files come later. Entries that read a secret go
-      # after this one and call `waitForSecret <path>`: it waits on darwin
-      # only, and fails when the file is still missing.
+      # On darwin the launchd agent writes the secrets seconds after activation; on linux
+      # the systemd user service may not exist at boot yet. Readers of a secret go after
+      # this entry and call waitForSecret (waits on darwin only, fails if still missing).
       home.activation.sopsSecretsWait = lib.hm.dag.entryAfter [ "sops-nix" ] ''
         waitForSecret() {
           local tries=${if pkgs.stdenv.hostPlatform.isDarwin then "60" else "0"}

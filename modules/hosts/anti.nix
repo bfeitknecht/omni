@@ -16,11 +16,8 @@ in
         networking.hostName = "anti";
         networking.computerName = "anti";
 
-        # Tailscale: the open-source tailscaled (launchd daemon), not the
-        # app: only this variant runs a Tailscale SSH server on macOS, so
-        # `ssh anti` and Rex `ssh://anti` work from devil and the phone. No
-        # menu bar icon; the CLI is `tailscale`. First start, once:
-        # `sudo tailscale up --ssh --accept-routes --advertise-tags=tag:anti`.
+        # Only tailscaled (launchd daemon) runs Tailscale SSH on macOS, no menu bar icon.
+        # First start: `sudo tailscale up --ssh --accept-routes --advertise-tags=tag:anti`.
         services.tailscale.enable = true;
         # nix-darwin links /etc/resolver/ts.net into /etc/static; tailscaled
         # writes /etc/resolver itself and refuses the symlink ("openat
@@ -65,8 +62,7 @@ in
             "mikker/tap/dinky"
             "kindavim"
             "vorssaint"
-            # "ukulele"
-            # "hammerspoon"
+            # "ukulele" "hammerspoon"
           ];
         };
       }

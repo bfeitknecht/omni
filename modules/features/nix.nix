@@ -40,7 +40,7 @@
       nix.package = lib.mkDefault (pkgs.lixPackageSets.stable.lix);
       nix.settings.extra-experimental-features = "nix-command flakes";
 
-      # <nixpkgs> resolves through the flake registry — HM's default nixPath
+      # <nixpkgs> resolves through the flake registry -- HM's default nixPath
       # points at per-user channels that don't exist in flakes-land (the
       # "Nix search path entry does not exist" warnings), and nix-index needs
       # a resolvable <nixpkgs> to build its database

@@ -18,8 +18,7 @@ in
       workspaces = 5;
 
       # dinky [[rules]]: the app (bundle id, or name for Rex) and its
-      # workspace. 1 terminal, 2 editor, 3 browser, 4 free, 5 chat and
-      # music.
+      # workspace. 1 terminal, 2 editor, 3 browser, 4 free, 5 chat and music.
       appWorkspaces = [
         {
           match = "app-id = 'com.mitchellh.ghostty'";
@@ -111,7 +110,7 @@ in
           # Finder > Quit (Cmd-Q): a quit Finder leaves Cmd-Tab and the Dock
           # dot. Read at Finder start: after the first switch, log out once.
           QuitMenuItem = true;
-          CreateDesktop = false; # Finder draws no desktop (no icons)
+          CreateDesktop = false;
           ShowPathbar = true;
           FXDefaultSearchScope = "SCcf"; # search the current folder
           FXEnableExtensionChangeWarning = false;
@@ -127,13 +126,12 @@ in
         };
 
         trackpad = {
-          Clicking = true; # tap to click
+          Clicking = true;
           TrackpadRightClick = true;
         };
 
         NSGlobalDomain = {
           AppleShowAllExtensions = true;
-          # typing: no autocorrect, no smart capitals, no double-space period
           NSAutomaticCapitalizationEnabled = false;
           NSAutomaticSpellingCorrectionEnabled = false;
           NSAutomaticPeriodSubstitutionEnabled = false;
@@ -169,7 +167,6 @@ in
         "modules.keyboardbrightness" = 24;
         "modules.weather" = 24;
       };
-      # no double-click action on the window title bar
       system.defaults.CustomUserPreferences.NSGlobalDomain.AppleActionOnDoubleClick = "None";
       system.defaults.CustomUserPreferences.NSGlobalDomain.AppleMiniaturizeOnDoubleClick = 0;
       system.defaults.CustomUserPreferences."com.apple.Siri".StatusMenuVisible = false;
@@ -177,12 +174,10 @@ in
       # undocumented AppKit default; apps read it at login
       system.defaults.CustomUserPreferences.NSGlobalDomain.NSConvolutionOverride1 = 4.0;
 
-      # GUI apps (Zed and its agent servers, the Claude app) start from
-      # launchd, not from a shell: give them the XDG locations of
-      # features/xdg.nix and agents.nix too.
+      # GUI apps (Zed and its agent servers) start from launchd, not from a
+      # shell: give them the XDG locations of features/xdg.nix and agents.nix too.
       launchd.user.envVariables = lib.getAttrs [
-        "CLAUDE_CONFIG_DIR"
-        "VIBE_HOME"
+        "SHELL"
         "KUBECONFIG"
         "KUBECACHEDIR"
         "NPM_CONFIG_CACHE"
@@ -190,10 +185,8 @@ in
       ] config.home-manager.users.${user}.home.sessionVariables;
 
       home-manager.users.${user} = {
-        # The NULL wallpaper from apex brand/ (wallpaper.typ): one light/dark
-        # HEIC (packages/wallpaper.nix), so macOS swaps it with the
-        # appearance. install.sh sets it once (macOS has no plain setting
-        # for it).
+        # NULL wallpaper (apex, packages/wallpaper.nix): one light/dark HEIC, macOS swaps
+        # it with the appearance. install.sh sets it once (no plain setting exists).
         home.file = {
           "Pictures/Wallpapers/NULL.heic".source =
             inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.wallpaper;
@@ -269,8 +262,7 @@ in
           alt-f = 'fullscreen'
           alt-shift-f = 'layout floating tiling'
           # the äöü keys, close to the right hand: dinky's names follow the US
-          # layout, so the Swiss ä key is `quote`, ö is `semicolon`, ü is
-          # `left-bracket`
+          # layout, so the Swiss ä key is `quote`, ö is `semicolon`, ü is `left-bracket`
           alt-quote = 'layout accordion'
           alt-semicolon = 'layout tiles'
           alt-left-bracket = 'mode service'

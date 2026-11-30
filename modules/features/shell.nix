@@ -75,15 +75,13 @@
               conflicted = "!" + count;
               modified = "*" + count;
               staged = "+" + count;
-              # starship defaults are the symbols ✘ and »: ASCII like the rest
               deleted = "-" + count;
               renamed = "~" + count;
             };
             custom.prompt = {
               description = "The left prompt (conditional)";
               format = "$output";
-              when = ''[[ -z "$ZED_TERM" && -z "$REX_SESSION" ]]'';
-              # user at host in directory
+              when = ''[[ -z "$ZED_TERM" && -z "$REX_BLOCK" && "$TERM" != *rex* ]]'';
               command = ''printf '%s@%s:%s' "$USER" "$HOST" '' + "\"\${PWD/#$HOME/~}\""; # holy abomination
               shell = [
                 "${pkgs.zsh}/bin/zsh"
@@ -93,8 +91,7 @@
             custom.time = {
               format = "$output";
               description = "The current time (conditional)";
-              when = ''[[ -z "$ZED_TERM" && -z "$REX_SESSION" ]]'';
-              # date with ISO format string
+              when = ''[[ -z "$ZED_TERM" && -z "$REX_BLOCK" && "$TERM" != *rex* ]]'';
               command = "date +'%Y-%m-%dT%H:%M:%S%z'";
               shell = [
                 "${pkgs.zsh}/bin/zsh"
@@ -106,7 +103,6 @@
           enableNushellIntegration = false;
         };
 
-      # the root prompt (zsh): starship.toml with # as the symbol
       xdg.configFile."starship/root.toml".source = (pkgs.formats.toml { }).generate "starship-root.toml" (
         lib.recursiveUpdate config.programs.starship.settings { character.success_symbol = "#"; }
       );
@@ -143,18 +139,25 @@
           # symbol. starship's character module knows no uid.
           (( EUID == 0 )) && export STARSHIP_CONFIG="${config.xdg.configHome}/starship/root.toml"
 
-          # any-nix-shell's prompt hook is not sourced — its precmd
-          # unconditionally re-sets RPROMPT, clobbering starship's
-          # right_format. The command wrappers stay: nix-shell / nix run /
-          # nix develop drop into zsh instead of bash
-          nix-shell() { ${pkgs.any-nix-shell}/bin/.any-nix-shell-wrapper zsh "$@"; }
-          nix() {
-            if [[ "$1" == "run" || "$1" == "develop" ]]; then
-              ${pkgs.any-nix-shell}/bin/.any-nix-wrapper zsh "$@"
-            else
-              command nix "$@"
-            fi
-          }
+           # any-nix-shell's prompt hook stays off (it re-sets RPROMPT, clobbering
+           # starship); the wrappers stay: nix shell/nix-shell/run/develop drop into zsh
+           nix-shell() { ${pkgs.any-nix-shell}/bin/.any-nix-shell-wrapper zsh "$@"; }
+           nix() {
+             if [[ "$1" == "run" || "$1" == "develop" || "$1" == "shell" ]]; then
+               ${pkgs.any-nix-shell}/bin/.any-nix-wrapper zsh "$@"
+             else
+               command nix "$@"
+             fi
+           }
+
+           tv-search() {
+             local sel
+             sel=$(command tv)
+             [[ -n "$sel" ]] && BUFFER+="$sel"
+             zle redisplay
+           }
+           zle -N tv-search
+           bindkey '^F' tv-search
 
         ''
         + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
@@ -164,7 +167,7 @@
       };
 
       # bat everywhere: as cat, as the man pager, as the general pager.
-      # MANROFFOPT=-c: groff emits overstrike instead of SGR — col strips
+      # MANROFFOPT=-c: groff emits overstrike instead of SGR -- col strips
       # overstrikes cleanly but eats the "\x1b[" of SGR sequences, which
       # used to leak literal fragments (1m, 0m, 4m) into the pager input.
       # PAGER is bat --plain: piped text (tldr, git without delta, ...) gets
@@ -174,6 +177,11 @@
         MANROFFOPT = "-c";
         MANPAGER = "sh -c 'col -bx | bat -l man -p'";
         PAGER = "bat --plain";
+        # `nix shell` (also under nom, which execs the real nix and never
+        # sees the shell wrappers below) starts $SHELL when no --command is
+        # given. Without this, GUI-launched sessions have no SHELL and it
+        # drops into an unstyled bash.
+        SHELL = "/bin/zsh";
       };
 
       programs.bat = {
@@ -218,18 +226,28 @@
               mode: [emacs vi_insert vi_normal]
               event: { send: ClearScrollback }
             }]
+            def tv_search [] {
+              let sel = (^tv | str trim)
+              if ($sel | is-not-empty) {
+                commandline edit --append $sel
+              }
+            }
+            $env.config.keybindings ++= [{
+              name: tv_search
+              modifier: control
+              keycode: char_f
+              mode: [emacs vi_insert vi_normal]
+              event: { send: executehostcommand, cmd: "tv_search" }
+            }]
             $env.config.render_right_prompt_on_last_line = false
 
-            # The prompt is monochrome in both shells, red on error aside:
-            # starship sets no other style,
-            # and nushell's own prompt colours (reedline paints the prompt
-            # green, the indicators cyan) are cancelled by a reset at the start
-            # of every prompt string. Colour on the command line is theme.nix.
+            # Monochrome prompt, red on error only: nushell's own prompt colours
+            # (reedline paints green/cyan) are cancelled by a reset per prompt string.
             let reset = (ansi reset)
 
             $env.PROMPT_COMMAND = { ||
-              # compact in Zed and Rex (REX_SESSION is set in every Rex block)
-              if ('ZED_TERM' in $env or 'REX_SESSION' in $env) {
+              # compact in Zed and Rex (Rex blocks set REX_BLOCK)
+              if ('ZED_TERM' in $env or 'REX_BLOCK' in $env or ($env.TERM? | default "" | str contains "rex")) {
                 $reset
               } else {
                 $reset ++ (^${pkgs.starship}/bin/starship module custom.prompt) ++ "\n"
@@ -249,8 +267,31 @@
             $env.TRANSIENT_PROMPT_INDICATOR = $"($reset)$"
             $env.TRANSIENT_PROMPT_MULTILINE_INDICATOR = $"($reset)    "
 
+            # nix shell/develop/nix-shell drop into zsh, not $SHELL. nom execs the real
+            # nix and never sees these defs; there SHELL=/bin/zsh from sessionVariables applies.
+            def --wrapped nix-shell [...args: string] {
+              ^${pkgs.any-nix-shell}/bin/.any-nix-shell-wrapper zsh ...$args
+            }
+            def --wrapped nix [...args: string] {
+              let sub = ($args | first? | default "")
+              let passthrough = ($args | any {|a| $a in ["-c" "--command" "--run"] })
+              if (not $passthrough) and ($sub == "shell" or $sub == "develop" or $sub == "run") {
+                ^${pkgs.any-nix-shell}/bin/.any-nix-wrapper zsh ...$args
+              } else {
+                ^nix ...$args
+              }
+            }
+
             use user *
           ''
+          # pay-respects' nushell hook (HM's own integration is off above)
+          (lib.mkAfter ''
+            source ${
+              pkgs.runCommand "pay-respects-nushell-config.nu" { } ''
+                ${lib.getExe config.programs.pay-respects.package} nushell ${lib.concatStringsSep " " config.programs.pay-respects.options} >> "$out"
+              ''
+            }
+          '')
           # HM's direnv hook, with direnv's messages captured and printed instead
           (lib.mkAfter ''
             $env.config = ($env.config? | default {})
@@ -307,11 +348,12 @@
               run touch "${config.xdg.configHome}/nushell/user/mod.nu"
           '';
 
-      # f to correct the previous command
+      # f to correct the previous command. The nushell hook is wired by hand below:
+      # HM's integration writes extraConfig as a plain string, which the mkMerge drops.
       programs.pay-respects = {
         enable = true;
         enableZshIntegration = true;
-        enableNushellIntegration = true;
+        enableNushellIntegration = false;
         options = [
           "--alias"
           "--nocnf"
@@ -320,7 +362,6 @@
 
       programs.zoxide = {
         enable = true;
-        # zoxide takes over cd entirely
         options = [ "--cmd cd" ];
       };
       programs.direnv = {
@@ -341,17 +382,14 @@
           ai.enabled = false;
         };
         enableNushellIntegration = true;
-        # keep the up arrow as plain history navigation — ctrl-r is the picker
+        # keep the up arrow as plain history navigation -- ctrl-r is the picker
         flags = [ "--disable-up-arrow" ];
         # atuin rewrites config.toml itself; let HM own the file
         forceOverwriteSettings = true;
       };
 
-      # atuin sync login from sops: atuin/key is the key file
-      # (~/.local/share/atuin/key, base64), atuin/password the account
-      # password. atuin reads the key from the sops path. The session token
-      # lives in atuin's own store, so the login runs at activation; when
-      # already logged in, atuin returns at once and reads nothing.
+      # atuin login from sops (atuin/key = key file, atuin/password = account password).
+      # The session token lives in atuin's own store, so login runs at activation.
       sops.secrets."atuin/key" = { };
       sops.secrets."atuin/password" = { };
       programs.atuin.settings.key_path = config.sops.secrets."atuin/key".path;

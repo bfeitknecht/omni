@@ -1,7 +1,7 @@
 { inputs, config, ... }: {
-  # the shared NixOS class — everything every NixOS host (devil, vm) shares.
+  # the shared NixOS class -- everything every NixOS host (devil, vm) shares.
   # hosts (modules/hosts/) add only host-specific bits on top. No platform
-  # here — each host declares its own nixpkgs.hostPlatform.
+  # here -- each host declares its own nixpkgs.hostPlatform.
   flake.modules.nixos.default = { pkgs, ... }: {
     imports = [
       inputs.home-manager.nixosModules.home-manager
@@ -23,8 +23,7 @@
     system.stateVersion = "26.11";
 
     # lix is the system nix (the nixpkgs default is upstream nix);
-    # root/sudo nix (nh os switch) reads /etc/nix/nix.conf, not the HM
-    # user config
+    # root/sudo nix (nh os switch) reads /etc/nix/nix.conf, not the HM user config
     nix.package = pkgs.lixPackageSets.stable.lix;
     nix.settings.experimental-features = [
       "nix-command"
@@ -35,7 +34,7 @@
     nix.channel.enable = false;
     nix.settings.use-xdg-base-directories = true;
 
-    # no .home — NixOS derives /home/<name> for isNormalUser
+    # no .home -- NixOS derives /home/<name> for isNormalUser
     users.users.${config.flake.username} = {
       isNormalUser = true;
       extraGroups = [ "wheel" ];
@@ -47,7 +46,7 @@
     environment.systemPackages = [ pkgs.ghostty.terminfo ];
 
     programs.zsh.enable = true;
-    # zim's completion module owns compinit (shell.nix) — the NixOS
+    # zim's completion module owns compinit (shell.nix) -- the NixOS
     # /etc/zshrc must not run it first
     programs.zsh.enableCompletion = false;
 
