@@ -4,7 +4,7 @@
   flake.modules.darwin.default = { ... }: {
     imports = [
       inputs.home-manager.darwinModules.home-manager
-      config.flake.modules.darwin.macos
+      config.flake.modules.darwin.apple
     ];
 
     nixpkgs.overlays = [ config.flake.overlays.lix ];

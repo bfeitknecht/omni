@@ -76,10 +76,13 @@ am_or_rebase = "AM/REBASE"
 - spotify
 - whatsapp
 - signal
+- discord
 - orbstack
+- utm
 - prusaslicer
-- stats
-- raycast
+- obsidian
+- audacity
+- vorssaint
 - proton*
 
 ## tools
@@ -112,13 +115,14 @@ am_or_rebase = "AM/REBASE"
 - age
 - sops
 - lua
-- deno
+- ~deno~
 - dysk?
 - procs
 - sd
 - atuin
 - lazydocker
 - lazygit
+- lazysql
 
 ## layout
 
@@ -155,8 +159,7 @@ modules/                  import-tree root; every .nix here is a flake-parts mod
 │   ├── xdg.nix           tools moved out of ~ (kube, npm, vibe, atuin logs, nix profile links)
 │   ├── secrets.nix       sops-nix HM module + age key location
 │   ├── containers.nix    nixos.containers: rootless podman, `docker` as its alias, podman-compose
-│   ├── macos.nix         darwin.macos: Dock, empty desktop, lock screen, Finder Quit, hushlogin
-│   └── rice.nix          darwin.rice: dinky (one app per workspace), sketchybar, kindaVim, Tuna
+│   ├── apple.nix         darwin.apple: the macOS experience — the menu bar, the Control Center, the Dock, dinky, kindaVim
 ├── packages/             perSystem packages, `nix build .#<name>`
 │   ├── opencode.nix      opencode (x86_64-linux): opencode v2 (npm @opencode/cli; nixpkgs lags)
 │   ├── sandbox.nix       sandbox (linux): bubblewrap, no sudo, no keys, no way out to Rex, systemd, tailnet
@@ -164,8 +167,58 @@ modules/                  import-tree root; every .nix here is a flake-parts mod
 └── hosts/                one file per host: class + features + host facts; calls nixosSystem/darwinSystem
     ├── vm.nix            nixosConfigurations.vm + packages.vm (microvm runner)
     ├── devil.nix         nixosConfigurations.devil + packages.devil (rootfs tarball); nixos.agents
-    └── anti.nix          darwinConfigurations.anti; darwin.rice
+    └── anti.nix          darwinConfigurations.anti; the Homebrew apps
 ```
+
+## the rice on anti: day to day
+
+dinky tiles every new window; one workspace is one native Space. Right Option
+is dinky's modifier — the left one still types the Swiss German characters.
+The native menu bar stays: visible on the desktop, hidden only in full screen.
+
+| Keys (right ⌥) | Does                    |
+| -------------- | ----------------------- |
+| ⌥1–⌥5          | go to the workspace     |
+| ⌥⇧1–⌥5         | move the window there   |
+| ⌥h ⌥j ⌥k ⌥l   | focus left/down/up/right |
+| ⌥⇧h/j/k/l     | move the window there   |
+| ⌥f             | fill the workspace (toggle) |
+| ⌥⇧f            | float / tile the window |
+| ⌥ä             | accordion (the focused container) |
+| ⌥ö             | tiles again |
+| ⌥- / ⌥=       | shrink / grow the window |
+| ⌥ü then esc   | service mode: reload the config |
+
+- A lone window fills its workspace; a new window splits it. dinky's
+  `fullscreen` is the fill to use: macOS full screen (green button) puts the
+  window on its own Space, outside dinky.
+- Four Zed windows, one active: ⌥ä stacks the container as an accordion —
+  the focused window fills, the others peek out; ⌥h/⌥l cycles through them.
+  ⌥ö returns to side-by-side tiling.
+- WhatsApp and Discord float small (their rules run `layout floating` before
+  the move); dinky leaves floating windows alone — drag and size them by
+  hand. Focus the open one and run `dinky layout floating` once to float it
+  now.
+- The workspaces, gaps, rules and keys are in `features/apple.nix`; dinky
+  reloads the config when the switch retargets the link.
+- kindaVim: vim motions in every text field.
+- Vorssaint: the menu bar toolkit (volume mixer, system monitor, clipboard
+  history, snippets). The app reads `~/.config/vorssaint/settings.plist` at
+  every launch and never writes it, so Home Manager can own the file: set
+  the settings up in the app, export
+  (`/Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings ~/.config/vorssaint/settings.plist`),
+  trim the `settings` dictionary to what you want managed (omni is public:
+  omit snippets and anything private), then give the file to Home Manager.
+- Rex: sessions, tabs, panes over Tailscale (`rex hosts`, `rex new`, the
+  agent skill: `rex __internal skill`). Copy on selection: flip it once in
+  Rex's Settings > Terminal > Selection — an app setting, not declarable
+  (rex.set covers resume rules only in this Rex).
+- The wallpaper: the NULL HEIC from apex brand/; install.sh sets it once. To
+  re-apply by hand:
+
+  ```sh
+  osascript -e 'tell application "System Events" to tell every desktop to set picture to POSIX file "'$(readlink -f ~/Pictures/Wallpapers/NULL.heic)'"'
+  ```
 
 ## XDG: what stays in ~
 

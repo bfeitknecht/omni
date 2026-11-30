@@ -199,7 +199,9 @@
           show_banner = false;
           table.mode = "markdown";
         };
-        shellAliases.cat = "bat --paging=auto";
+        shellAliases = {
+          cat = "bat --paging=auto";
+        };
         extraEnv = ''
           $env.STARSHIP_CONFIG = ($nu.default-config-dir | path dirname | path join "starship" "starship.toml")
         '';
@@ -310,6 +312,10 @@
         enable = true;
         enableZshIntegration = true;
         enableNushellIntegration = true;
+        options = [
+          "--alias"
+          "--nocnf"
+        ];
       };
 
       programs.zoxide = {

@@ -7,10 +7,7 @@ in
     modules = [
       { nixpkgs.hostPlatform = system; }
       {
-        imports = [
-          config.flake.modules.darwin.default
-          config.flake.modules.darwin.rice
-        ];
+        imports = [ config.flake.modules.darwin.default ];
       }
       inputs.nix-homebrew.darwinModules.nix-homebrew
       {
@@ -38,7 +35,10 @@ in
         };
 
         homebrew = {
-          taps = [ "saffsanity/sill" ];
+          taps = [
+            "saffsanity/sill"
+            "mikker/tap"
+          ];
           enable = true;
           onActivation.cleanup = "zap";
           casks = [
@@ -47,8 +47,6 @@ in
             "ghostty"
             "orbstack"
             "utm"
-            # Sill: Mac windows on the iPhone (Remote Access over Tailscale: on
-            # in its Settings; the tailnet policy lets the phone reach anti)
             "saffsanity/sill/sill"
             ## security
             "proton-mail"
@@ -63,9 +61,12 @@ in
             "whatsapp"
             "signal"
             "discord"
+            ## rice: the tiler and the vim motions
+            "mikker/tap/dinky"
+            "kindavim"
+            "vorssaint"
             # "ukulele"
             # "hammerspoon"
-            # "stats" # ?
           ];
         };
       }
