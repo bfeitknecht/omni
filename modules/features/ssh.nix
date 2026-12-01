@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.ssh =
+  flake.modules.homeManager.default =
     {
       config,
       lib,
@@ -12,21 +12,29 @@
       # into services. sops-nix owns these paths after activation. Declared
       # only once that file exists (and is tracked), so machines without
       # secrets yet keep switching.
-      sops.secrets = {
-        "ssh/github".path = "${config.home.homeDirectory}/.ssh/github";
-        "ssh/github.pub".path = "${config.home.homeDirectory}/.ssh/github.pub";
-        "ssh/forgejo".path = "${config.home.homeDirectory}/.ssh/forgejo";
-        "ssh/forgejo.pub".path = "${config.home.homeDirectory}/.ssh/forgejo.pub";
-        "ssh/tangled".path = "${config.home.homeDirectory}/.ssh/tangled";
-        "ssh/tangled.pub".path = "${config.home.homeDirectory}/.ssh/tangled.pub";
-      };
-
-      # HM's built-in Host * defaults are deprecated; we declare everything
-      # we want explicitly below
-      programs.ssh.enableDefaultConfig = false;
+      sops.secrets =
+        lib.genAttrs
+          (lib.concatMap
+            (service: [
+              "ssh/${service}"
+              "ssh/${service}.pub"
+            ])
+            [
+              "github"
+              "forgejo"
+              "tangled"
+            ]
+          )
+          (name: {
+            path = "${config.home.homeDirectory}/.${name}";
+          });
 
       programs.ssh = {
         enable = true;
+
+        # HM's built-in Host * defaults are deprecated; we declare everything
+        # we want explicitly below
+        enableDefaultConfig = false;
 
         includes = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
           "~/.orbstack/ssh/config"
@@ -70,16 +78,6 @@
           user = "git";
           identityFile = "~/.ssh/tangled";
         };
-
-        # Tailscale SSH on both machines (no key, no sshd: the tailnet policy
-        # decides). Zed remote and Rex (ssh://devil, ssh://anti) use it.
-        # `tailscale nc` reaches the node through tailscaled, so no MagicDNS
-        # and no tun device are needed (devil has neither).
-        settings."devil anti" = {
-          user = config.home.username;
-          proxyCommand = "${lib.getExe pkgs.tailscale} nc %h %p";
-        };
-
       };
     };
 }

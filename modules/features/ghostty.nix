@@ -1,7 +1,7 @@
 {
   flake.modules.homeManager.ghostty =
-    { lib, pkgs, ... }:
-    lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    { pkgs, ... }:
+    {
       programs.ghostty = {
         enable = true;
         # the app comes from the homebrew cask; HM manages only the config

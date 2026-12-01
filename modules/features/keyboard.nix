@@ -1,4 +1,4 @@
-{ ... }: {
+{
   # Karabiner-Elements (cask on anti) reads ~/.config/karabiner/karabiner.json.
   # A writable copy, not a store link: Karabiner's settings window demands
   # write access, and a save replaces a link with a file. Every switch puts
@@ -15,7 +15,6 @@
       ...
     }:
     let
-      inherit (lib) map;
       deadKeys = [
         {
           key = "equal_sign"; # ^
@@ -67,7 +66,7 @@
       karabiner = pkgs.writeText "karabiner.json" (
         builtins.toJSON {
           global = {
-            # upgrades come from the switch (hosts/anti.nix)
+            # upgrades come from the switch (features/homebrew.nix)
             check_for_updates = false;
             enable_notification_window = false;
             show_in_menu_bar = false;
@@ -137,36 +136,26 @@
                 }
                 {
                   description = "alt+spacebar to spacebar (accents need option on the letter keys)";
-                  manipulators = [
-                    {
-                      type = "basic";
-                      from = {
-                        key_code = "spacebar";
-                        modifiers = {
-                          mandatory = [ "left_option" ];
-                          optional = [
-                            "left_shift"
-                            "right_shift"
-                          ];
+                  manipulators =
+                    map
+                      (option: {
+                        type = "basic";
+                        from = {
+                          key_code = "spacebar";
+                          modifiers = {
+                            mandatory = [ option ];
+                            optional = [
+                              "left_shift"
+                              "right_shift"
+                            ];
+                          };
                         };
-                      };
-                      to = [ { key_code = "spacebar"; } ];
-                    }
-                    {
-                      type = "basic";
-                      from = {
-                        key_code = "spacebar";
-                        modifiers = {
-                          mandatory = [ "right_option" ];
-                          optional = [
-                            "left_shift"
-                            "right_shift"
-                          ];
-                        };
-                      };
-                      to = [ { key_code = "spacebar"; } ];
-                    }
-                  ];
+                        to = [ { key_code = "spacebar"; } ];
+                      })
+                      [
+                        "left_option"
+                        "right_option"
+                      ];
                 }
               ];
             }
@@ -176,10 +165,8 @@
     in
     {
       # after linkGeneration: it removes the old store link
-      home.activation.karabiner = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
-        lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-          run install -D -m 600 ${karabiner} "${config.xdg.configHome}/karabiner/karabiner.json"
-        ''
-      );
+      home.activation.karabiner = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        run install -D -m 600 ${karabiner} "${config.xdg.configHome}/karabiner/karabiner.json"
+      '';
     };
 }

@@ -3,7 +3,7 @@
   # alias for scripts and READMEs that call docker. On macOS, OrbStack
   # (cask) is the docker. NixOS gives every normal user its subuid and subgid
   # range, so rootless works without more config.
-  flake.modules.nixos.containers =
+  flake.modules.nixos.default =
     { pkgs, ... }:
     {
       virtualisation.podman = {

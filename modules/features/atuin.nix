@@ -1,0 +1,48 @@
+{
+  flake.modules.homeManager.default =
+    { config, lib, ... }:
+    {
+      programs.atuin = {
+        enable = true;
+        enableZshIntegration = true;
+        settings = {
+          # enter pulls the selection into the buffer, it does not run it
+          enter_accept = false;
+          sync_address = "https://atuin.0xbf.ch";
+          ai.enabled = false;
+          key_path = config.sops.secrets."atuin/key".path;
+          # the logs (~/.atuin/logs); config and data already follow XDG
+          logs.dir = "${config.xdg.stateHome}/atuin/logs";
+        };
+        enableNushellIntegration = true;
+        # keep the up arrow as plain history navigation -- ctrl-r is the picker
+        flags = [ "--disable-up-arrow" ];
+        # atuin rewrites config.toml itself; let HM own the file
+        forceOverwriteSettings = true;
+      };
+
+      # atuin login from sops (atuin/key = key file, atuin/password = account password).
+      # The session token lives in atuin's own store, so login runs at activation.
+      sops.secrets = lib.genAttrs [ "atuin/key" "atuin/password" ] (_: { });
+
+      home.activation.atuinLogin =
+        let
+          atuin = lib.getExe config.programs.atuin.package;
+          key = config.sops.secrets."atuin/key".path;
+          password = config.sops.secrets."atuin/password".path;
+        in
+        lib.hm.dag.entryAfter [ "sopsSecretsWait" "linkGeneration" ] ''
+          if waitForSecret ${key} && waitForSecret ${password}; then
+            if [[ -v DRY_RUN ]]; then
+              echo "${atuin} login --username ${config.home.username} --password - --key \"\" < ${password}"
+            elif ! atuinOut=$(${atuin} login --username ${config.home.username} --password - --key "" < ${password} 2>&1); then
+              warnEcho "atuin: login failed (no network?). Switch again, or: atuin login"
+              warnEcho "$atuinOut"
+            fi
+            unset atuinOut
+          else
+            warnEcho "atuin: the sops secrets are missing, not logged in. Switch again when sops-nix has run."
+          fi
+        '';
+    };
+}

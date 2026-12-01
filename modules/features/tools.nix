@@ -1,30 +1,27 @@
-{ ... }: {
-  flake.modules.homeManager.tools = { config, pkgs, ... }: {
+{
+  flake.modules.homeManager.default = { config, pkgs, ... }: {
     programs.ripgrep.enable = true;
     programs.fd.enable = true;
-    programs.bat.enable = true;
     programs.eza.enable = true;
     programs.bottom.enable = true;
-    programs.television.enable = true;
     programs.uv.enable = true;
-
-    # nix-search-tv: a prebuilt index over nixpkgs, home-manager, NixOS,
-    # darwin and NUR; feeds television's `tv nix` channel
-    programs.nix-search-tv = {
-      enable = true;
-      enableTelevisionIntegration = true;
-    };
 
     programs.lazygit.enable = true;
     programs.lazydocker.enable = true;
     programs.lazysql.enable = true;
 
-    # Completions for 1000+ CLIs in zsh and nushell. zsh is wired by hand in
-    # shell.nix: it must load after zimfw's compinit.
-    programs.carapace = {
+    programs.zoxide = {
       enable = true;
-      enableZshIntegration = false;
-      enableNushellIntegration = true;
+      options = [ "--cmd cd" ];
+    };
+
+    # f to correct the previous command
+    programs.pay-respects = {
+      enable = true;
+      options = [
+        "--alias"
+        "--nocnf"
+      ];
     };
 
     # File manager. Text previews go through bat, so yazi highlights exactly
@@ -65,7 +62,6 @@
       sops
       lua
       proton-pass-cli
-      tailscale
     ];
 
     # aichat loads <config-dir>/.env itself; sops renders it. Content is the
