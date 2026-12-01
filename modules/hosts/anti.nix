@@ -40,7 +40,7 @@ in
         };
 
         # the casks' own updaters off: versions come from flake.lock. Zed,
-        # Ghostty and Karabiner have it in their configs (features/).
+        # Ghostty, Karabiner and Vorssaint have it in their configs (features/).
         system.defaults.CustomUserPreferences =
           inputs.nixpkgs.lib.genAttrs
             [
@@ -56,8 +56,7 @@ in
               SUAutomaticallyUpdate = false;
             })
           // {
-            # their own updaters
-            "com.vorssaint.utils".autoCheckUpdates = false;
+            # its own updater
             "me.saffer.sill.mac".updateCheck = false;
           };
 

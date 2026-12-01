@@ -203,12 +203,11 @@ The native menu bar stays: visible on the desktop, hidden only in full screen.
   reloads the config when the switch retargets the link.
 - kindaVim: vim motions in every text field.
 - Vorssaint: the menu bar toolkit (volume mixer, system monitor, clipboard
-  history, snippets). The app reads `~/.config/vorssaint/settings.plist` at
-  every launch and never writes it, so Home Manager can own the file: set
-  the settings up in the app, export
-  (`/Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings ~/.config/vorssaint/settings.plist`),
-  trim the `settings` dictionary to what you want managed (omni is public:
-  omit snippets and anything private), then give the file to Home Manager.
+  history, snippets). `features/vorssaint.nix` owns the settings: the app
+  applies them at every launch, so a change in the app lasts until it quits
+  (settings not listed there stay in the app). To keep a change, export
+  (`/Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings /tmp/vorssaint.plist`)
+  and copy the value over; omni is public: no snippets, no device ids.
 - Rex: sessions, tabs, panes over Tailscale (`rex hosts`, `rex new`, the
   agent skill: `rex __internal skill`). Copy on selection: flip it once in
   Rex's Settings > Terminal > Selection — an app setting, not declarable
