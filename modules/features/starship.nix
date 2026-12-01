@@ -89,7 +89,8 @@
               format = "$output";
               description = "The current time (conditional)";
               when = fullPrompt;
-              command = "date +'%Y-%m-%dT%H:%M:%S%z'";
+              # command = "date +'%Y-%m-%dT%H:%M:%S%z'";
+              command = "date -Iseconds";
               inherit shell;
             };
           };
