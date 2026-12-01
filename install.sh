@@ -90,7 +90,7 @@ EOF
 
 checks() {
   step "Checks"
-  [ "$(uname -s)" = "Darwin" ] || die "this installer is for macOS (uname -s: $(uname -s)). NixOS hosts: see README."
+  [ "$(uname -s)" = "Darwin" ] || die "this installer is for macOS (uname -s: $(uname -s)). NixOS hosts: see docs/bootstrap.md."
   [ "$(uname -m)" = "arm64" ] || die "omni's darwin hosts are aarch64-darwin (uname -m: $(uname -m))."
   ok "macOS $(sw_vers -productVersion) on Apple silicon ($(sysctl -n hw.model 2>/dev/null || echo unknown model))"
 
@@ -131,7 +131,7 @@ manual_notice() {
       - log out and in once (Finder and trackpad settings apply then)
       - Tailscale: sudo tailscale up --ssh --accept-routes --hostname=$HOST --advertise-tags=tag:$HOST
       - App Store sign-in for store apps
-      - README.md "After the first switch" has the rest (repos, kubeconfig, CLI logins)
+      - docs/bootstrap.md "After the first switch" has the rest (repos, kubeconfig, CLI logins)
 EOF
 }
 
@@ -332,7 +332,7 @@ done_notice() {
       1. Open a new terminal (Ghostty), so the new shell and PATH load.
       2. Log out and in once.
       3. Tailscale: sudo tailscale up --ssh --accept-routes --hostname=$HOST --advertise-tags=tag:$HOST
-      4. The rest: $OMNI_DIR/README.md, "After the first switch".
+      4. The rest: $OMNI_DIR/docs/bootstrap.md, "After the first switch".
 EOF
 }
 
