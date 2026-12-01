@@ -14,6 +14,8 @@
       secrets
       rex
       agents
+      keyboard
+      vorssaint
       xdg
     ];
 
