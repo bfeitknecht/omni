@@ -37,6 +37,6 @@ Status as of 2026-11-27. omni is the nix lane: one dendritic flake for the MacBo
 ## Conventions
 
 - As little global config as possible; per-project overrides (`.zed/settings.json`, direnv) beat global knobs.
-- XDG over HOME dotfiles (README: what stays in ~); nushell user config stays runtime-extensible (`use user *`).
+- XDG over HOME dotfiles (docs/anti.md: what stays in ~); nushell user config stays runtime-extensible (`use user *`).
 - Secrets only via sops-nix; never bake values into the flake.
 - Switches via `nh` (`nh darwin switch`, `nh os switch`); lix is the system nix everywhere.
