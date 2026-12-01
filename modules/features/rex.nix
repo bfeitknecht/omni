@@ -3,7 +3,7 @@
   # (hosts/devil.nix turns on services.rex); every other host is a client
   # and reaches devil over Tailscale SSH (the `devil` entry in ssh.nix);
   # devil reaches anti the same way.
-  flake.modules.homeManager.rex =
+  flake.modules.homeManager.default =
     {
       config,
       pkgs,

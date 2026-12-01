@@ -4,10 +4,10 @@ Status as of 2026-11-27. omni is the nix lane: one dendritic flake for the MacBo
 
 ## Where things stand
 
-- Flake: flake-parts + import-tree, lix overlay, home-manager as the config carrier, sops-nix for secrets. Classes in `modules/system/{linux,darwin,home}.nix`; features in `modules/features/` (one file per feature, for every class it touches); packages in `modules/packages/`; hosts compose class + features + host facts; standalone homes derive from the hosts (`nh home switch`).
+- Flake: flake-parts + import-tree, lix overlay, home-manager as the config carrier, sops-nix for secrets. Classes in `modules/system/{linux,darwin,home}.nix`; features in `modules/features/` (one file per feature, for every class it touches): `default` for every host, named ones imported by the hosts; packages in `modules/packages/`; `modules/flake/hosts.nix` builds each host and its standalone home (`nh home switch`) from the same modules.
 - Home modules: shell (zsh/zimfw + nushell `use user *`, starship), tools, theme (ANSI only), git (delta, tea, gh, glab), editor (nvf; Zed settings), nix tooling, gpg, ssh (per-service keys, Tailscale SSH to devil and anti over `tailscale nc`, no agent forwarding), Rex, agents (`agents.md`, model keys from sops), xdg (tools out of ~), ghostty.
 - `anti` (darwin): live since 2026-11-25. Dock, empty desktop, no lock screen clock, Finder Quit, hushlogin, Ghostty and Zed riced (2026-11-27). Tailscale is the open-source tailscaled (`tag:anti`) for its Tailscale SSH server; no app.
-- `devil` (NixOS, Kata VM): Tailscale SSH only (`tag:devil`), Rex server over `ssh://devil` (no Rex tailnet node), opencode and Claude Code inside the sandbox (`packages/sandbox.nix`, `features/agents.nix`: no sudo, no keys, no Rex, no tailnet).
+- `devil` (NixOS, Kata VM): Tailscale SSH only (`tag:devil`), Rex server over `ssh://devil` (no Rex tailnet node), opencode (Claude plan, Mistral, OpenRouter, Anthropic) inside the sandbox (`packages/sandbox.nix`, `features/agents.nix`: no sudo, no keys, no Rex, no tailnet).
 - `vm`: the microvm test bed (aarch64-linux on the Mac).
 
 ## NOW
@@ -18,10 +18,7 @@ Status as of 2026-11-27. omni is the nix lane: one dendritic flake for the MacBo
 
 ## NEXT — rice on anti (one piece per `nh darwin switch`)
 
-- [x] **Tiling:** dinky (`features/rice.nix`, 5 workspaces, one app each, left Option only). Check after the switch: `dinky doctor`.
-- [x] **Bar:** sketchybar (workspaces, front app, battery, clock; black and white), menu bar hidden (`_HIHideMenuBar`).
-- [x] **Launcher:** Tuna (cask; hotkey in its settings).
-- [ ] **Keys:** kindaVim done (cask); karabiner into nix (`karabiner.json` via `xdg.configFile`), ukulele (layout), hammerspoon (cask).
+- [ ] **Keys:** ukulele (layout), hammerspoon (cask). Done: kindaVim, Karabiner (`features/keyboard.nix`).
 - [ ] **Look:** dark mode, Liquid Glass (`NSGlassDiffusionSetting`), window animations off, stats (cask) or not. Done: the light/dark NULL wallpaper (`packages/wallpaper.nix`).
 - [ ] **Dock:** position, size, hot corners (`wvous-*-corner`).
 - [ ] **App Store apps** (`homebrew.masApps`; needs the App Store login).

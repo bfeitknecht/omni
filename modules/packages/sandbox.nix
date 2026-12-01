@@ -1,7 +1,7 @@
 # packages.sandbox (linux): run a coding agent on devil as bf, without bf's power.
 # bubblewrap (user namespace, no root) keeps the file system and network, and takes away:
 #   - root (no_new_privs: sudo cannot start)
-#   - secrets: the age key, ssh/gpg keys, sops-nix files (model keys come back read-only), gpg and ssh agents
+#   - secrets: the age key, ssh/gpg keys, sops-nix files (model keys come back as copies), gpg and ssh agents
 #   - ways out: systemd --user, D-Bus, Rex, tailscaled (no tun on devil; Tailscale SSH trusts the node)
 #   - persistence: shell, direnv, git, systemd, Rex configs are read-only
 # /tmp is private. Soft boundary against prompt injection; the hard one is the Kata VM.
@@ -55,16 +55,18 @@ let
           done
         }
 
-        # the opencode model keys, resolved before secrets.d is hidden
-        keys="$(readlink -f "$HOME/.config/sops-nix/secrets" || true)/opencode"
-
         hide \
-          "$HOME/.ssh" "$HOME/.gnupg" "$HOME/.config/sops" "$HOME/.local/state/rex" \
+          "$HOME/.ssh" "$HOME/.gnupg" "$HOME/.config/sops" "$HOME/.config/sops-nix" "$HOME/.local/state/rex" \
           /run/secrets.d /run/secrets-for-users.d /run/tailscale \
           "$run/secrets.d" "$run/gnupg" "$run/bus" "$run/systemd" "$run/rex"
-        if [ -d "$keys" ]; then
-          args+=(--ro-bind "$keys" "$keys")
-        fi
+        # the opencode model keys come back as copies: sops-nix deletes the old
+        # files at every switch, and opencode's service lives longer than that
+        for key in "$HOME"/.config/sops-nix/secrets/opencode/*; do
+          if [ -r "$key" ]; then
+            exec {fd}<"$key"
+            args+=(--perms 0400 --ro-bind-data "$fd" "$key")
+          fi
+        done
         readonly_ \
           "$HOME/.zshenv" "$HOME/.config/zsh" "$HOME/.config/nushell" \
           "$HOME/.config/direnv" "$HOME/.local/share/direnv" \

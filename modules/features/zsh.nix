@@ -1,0 +1,62 @@
+{
+  flake.modules.homeManager.default =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      home.packages = [
+        # nixpkgs ships zimfw.zsh without a bin wrapper
+        (pkgs.writeShellScriptBin "zimfw" ''
+          exec ${pkgs.zimfw}/zimfw.zsh "$@"
+        '')
+      ];
+
+      # `nix shell` (also under nom, which execs the real nix and never sees
+      # the any-nix-shell wrappers) starts $SHELL when no --command is given.
+      # Without this, GUI-launched sessions have no SHELL and it drops into an
+      # unstyled bash. The login shell of each platform: NixOS has no /bin/zsh.
+      home.sessionVariables.SHELL =
+        if pkgs.stdenv.hostPlatform.isDarwin then "/bin/zsh" else "/run/current-system/sw/bin/zsh";
+
+      programs.zsh = {
+        enable = true;
+        dotDir = "${config.xdg.configHome}/zsh";
+        defaultKeymap = "emacs";
+        # zimfw's completion module owns compinit
+        enableCompletion = false;
+        history = {
+          size = 100000;
+          save = 100000;
+          share = true;
+          path = "${config.xdg.stateHome}/zsh/.zsh_history";
+        };
+
+        initContent = lib.mkMerge [
+          # before every integration: they need compinit and zim's keymap
+          (lib.mkOrder 960 ''
+            ZIM_CONFIG_FILE="${config.xdg.configHome}/zsh/zimrc"
+            ZIM_HOME="${config.xdg.cacheHome}/zsh/zim"
+            # installs missing modules and (re)builds init.zsh when outdated
+            if [[ ! -e "''${ZIM_HOME}/init.zsh" ]] || [[ "''${ZIM_CONFIG_FILE}" -nt "''${ZIM_HOME}/init.zsh" ]]; then
+              source ${pkgs.zimfw}/zimfw.zsh init 2>/dev/null || true
+            fi
+            [[ -e "''${ZIM_HOME}/init.zsh" ]] && source "''${ZIM_HOME}/init.zsh"
+          '')
+          (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin ''
+            [[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
+          '')
+        ];
+      };
+
+      xdg.configFile."zsh/zimrc".text = ''
+        zmodule environment
+        zmodule input
+        zmodule completion
+        zmodule zsh-users/zsh-autosuggestions
+        zmodule zsh-users/zsh-syntax-highlighting
+      '';
+    };
+}

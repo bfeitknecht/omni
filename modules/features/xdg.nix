@@ -1,8 +1,8 @@
-{ ... }: {
+{
   # Tools that put a directory in ~ by default, moved to the XDG base
   # directories. Only what each tool supports itself (an env var or a
   # setting); no wrappers. What stays in ~ and why: docs/anti.md (XDG).
-  flake.modules.homeManager.xdg =
+  flake.modules.homeManager.default =
     {
       config,
       lib,
@@ -10,7 +10,7 @@
       ...
     }:
     let
-      inherit (config.xdg) configHome cacheHome stateHome;
+      inherit (config.xdg) configHome cacheHome;
     in
     {
       home.sessionVariables = {
@@ -22,12 +22,11 @@
         # npm: the package cache (~/.npm) and the user npmrc (~/.npmrc)
         NPM_CONFIG_CACHE = "${cacheHome}/npm";
         NPM_CONFIG_USERCONFIG = "${configHome}/npm/npmrc";
+        # Claude Code (Zed's agent): config, sessions, .claude.json (~/.claude)
+        CLAUDE_CONFIG_DIR = "${configHome}/claude";
         # Mistral Vibe: config, sessions and logs (~/.vibe)
         VIBE_HOME = "${configHome}/vibe";
       };
-
-      # atuin: the logs (~/.atuin/logs); config and data already follow XDG
-      programs.atuin.settings.logs.dir = "${stateHome}/atuin/logs";
 
       # nix: per-user links (~/.nix-profile, ~/.nix-defexpr) go to ~/.local/state/nix,
       # set by the system nix.conf (linux.nix). A home nix.conf must not set it: bf is

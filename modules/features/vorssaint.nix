@@ -1,10 +1,10 @@
-{ ... }: {
+{
   # Vorssaint (cask on anti) applies ~/.config/vorssaint/settings.plist at
   # every launch and never writes it. Only these settings are managed; the
   # rest stays in the app. Not here, omni is public: audio devices (priority
-  # order), snippets. To see what changed in the app, see the README.
+  # order), snippets. To see what changed in the app, see the docs/anti.md.
   flake.modules.homeManager.vorssaint =
-    { lib, pkgs, ... }:
+    { lib, ... }:
     let
       on = [
         "audioPriority"
@@ -96,7 +96,7 @@
       settings = {
         audioPriorityInputEnabled = true;
         audioPriorityOutputEnabled = true;
-        # upgrades come from the switch (hosts/anti.nix)
+        # upgrades come from the switch (features/homebrew.nix)
         autoCheckUpdates = false;
         clipboardAutoClearDelaySeconds = 20;
         clipboardHistoryEnabled = true;
@@ -167,7 +167,7 @@
         urlCleanerEnabled = true;
       };
     in
-    lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    {
       xdg.configFile."vorssaint/settings.plist".text = lib.generators.toPlist { escape = true; } {
         vorssaintBackupVersion = 1;
         settings = settings // features true on // features false off;
