@@ -1,7 +1,7 @@
 { ... }: {
   # Tools that put a directory in ~ by default, moved to the XDG base
   # directories. Only what each tool supports itself (an env var or a
-  # setting); no wrappers. What stays in ~ and why: README.md (XDG).
+  # setting); no wrappers. What stays in ~ and why: docs/anti.md (XDG).
   flake.modules.homeManager.xdg =
     {
       config,
