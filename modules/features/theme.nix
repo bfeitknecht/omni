@@ -1,10 +1,10 @@
-{ ... }: {
+{
   # How every tool gets its colours. One rule: shells and CLI tools use the 16
   # ANSI colours only, never hex. The frontend (Ghostty, Rex, Zed's terminal)
   # maps the 16 to its theme, light or dark, so everything follows the
   # system appearance from one place.
   # Ghostty and Rex use their built-in themes; Zed uses its default theme.
-  flake.modules.homeManager.theme =
+  flake.modules.homeManager.default =
     { lib, pkgs, ... }:
     {
       # bat (cat, man, yazi/television previews) and delta (git diffs) highlight in ANSI.
@@ -25,7 +25,7 @@
       # globs blue (4), variables in strings cyan (6), paths underlined, comments/hints
       # bright black (8), rest foreground.
       # zsh: zsh-syntax-highlighting and zsh-autosuggestions (zimfw). Set
-      # after zimfw's init (order 1500 > the default 1000 in shell.nix).
+      # after zimfw's init (order 1500; zim is at 960, zsh.nix).
       programs.zsh.initContent = lib.mkOrder 1500 ''
         typeset -gA ZSH_HIGHLIGHT_STYLES
         ZSH_HIGHLIGHT_STYLES=(

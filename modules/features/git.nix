@@ -1,12 +1,12 @@
-{ ... }: {
-  flake.modules.homeManager.git = { pkgs, ... }: {
+{
+  flake.modules.homeManager.default = { lib, pkgs, ... }: {
     programs.git = {
       enable = true;
       settings = {
         init.defaultBranch = "master";
         # HTTPS to Forgejo with the token tea stores (`tea login add`);
         # GitHub: gh adds its own helper (programs.gh.gitCredentialHelper)
-        credential."https://git.0xbf.ch".helper = "!${pkgs.lib.getExe pkgs.tea} login helper";
+        credential."https://git.0xbf.ch".helper = "!${lib.getExe pkgs.tea} login helper";
         user = {
           name = "Basil Feitknecht";
           email = "bfeitknecht@ethz.ch";

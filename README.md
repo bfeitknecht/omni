@@ -16,23 +16,21 @@ flowchart LR
   subgraph features[features/]
     f[one file per feature]
   end
-  f --> hm[homeManager.default]
-  f --> dm[darwin.default]
-  f --> nm[nixos.default]
-  dm --> anti[anti]
-  nm --> devil[devil]
-  nm --> vm[vm]
-  hm --> anti
-  hm --> devil
-  hm --> vm
-  anti & devil & vm --> homes[homes.nix: standalone homes]
+  f --> defaults["default: homeManager, darwin, nixos"]
+  f --> named["named: homebrew, kata, apple, ..."]
+  hosts[hosts/] -->|import| named
+  defaults & hosts --> build[flake/hosts.nix]
+  build --> anti & devil & vm
+  build --> homes[standalone homes]
   sops[(secrets, sops)] --> anti & devil
   devil -->|rootfs tarball| ghcr[(GHCR image)] --> kata[Kata pod]
 ```
 
 Every `.nix` file in `modules/` is a flake-parts module. The path has no
 meaning for Nix. A feature sets `flake.modules.<class>.<name>` for each class
-that it touches, in one file.
+that it touches, in one file. `default` goes to every host of the class. A host
+imports a named feature in its file. `nh home switch` and the system switch
+build the same home.
 
 ## Use
 
@@ -57,7 +55,7 @@ safely. `--dry-run` prints the commands only. The manual steps are in
 
 ```text
 flake.nix            inputs and import-tree
-modules/flake/       systems, dev shell, Lix overlay, standalone homes
+modules/flake/       systems, hosts, user, dev shell, Lix overlay
 modules/system/      what every host of a class gets
 modules/features/    one file per feature
 modules/packages/    packages: nix build .#<name>

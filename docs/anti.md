@@ -1,7 +1,5 @@
 # Daily use and XDG
 
-From the former README.
-
 ## the rice on anti: day to day
 
 dinky tiles every new window; one workspace is one native Space. Right Option
@@ -68,9 +66,8 @@ or must find them before any config is read:
 | `Library`, `.Trash`    | macOS                                                                   |
 | `.nix-profile`, `.nix-defexpr` (anti) | the lix installer owns `/etc/nix/nix.conf`; bf is not trusted |
 
-After a switch, move or delete the old copies by hand: `~/.claude` and
-`~/.claude.json` to `~/.config/claude/` (`.claude.json` inside it),
-`~/.vibe` to `~/.config/vibe`; delete `~/.kube/cache`, `~/.npm`, `~/.atuin`,
+After a switch, move or delete the old copies by hand: `~/.vibe` to
+`~/.config/vibe`; delete `~/.kube/cache`, `~/.npm`, `~/.atuin`,
 devil's `~/.nix-defexpr` and `~/.nix-profile`, and its stale `~/.terminfo` (devil has
 ghostty's terminfo system-wide).
 

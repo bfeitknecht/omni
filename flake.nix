@@ -20,7 +20,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
-    # the taps: flake.lock pins every cask version (hosts/anti.nix)
+    # the taps: flake.lock pins every cask version (features/homebrew.nix)
     homebrew-core = {
       url = "github:Homebrew/homebrew-core";
       flake = false;
@@ -61,14 +61,5 @@
     };
   };
 
-  outputs =
-    inputs:
-    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [
-        (inputs.import-tree ./modules)
-        # flake.modules.* option family (nixos/darwin/homeManager class trees)
-        # lives in flake-parts' extras -- not loaded by default
-        inputs.flake-parts.flakeModules.modules
-      ];
-    };
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 }
