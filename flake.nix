@@ -20,6 +20,23 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    # the taps: flake.lock pins every cask version (hosts/anti.nix)
+    homebrew-core = {
+      url = "github:Homebrew/homebrew-core";
+      flake = false;
+    };
+    homebrew-cask = {
+      url = "github:Homebrew/homebrew-cask";
+      flake = false;
+    };
+    homebrew-dinky = {
+      url = "github:mikker/homebrew-tap";
+      flake = false;
+    };
+    homebrew-sill = {
+      url = "github:saffsanity/homebrew-sill";
+      flake = false;
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

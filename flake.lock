@@ -87,6 +87,70 @@
         "type": "github"
       }
     },
+    "homebrew-cask": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796071415,
+        "narHash": "sha256-8yM28chrhhr1etrrYGQ7d7e6NnPfFFweb8GUUNhCufQ=",
+        "owner": "Homebrew",
+        "repo": "homebrew-cask",
+        "rev": "ea1aaed2a9519ef2211c61e9dd964e4a903379fa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Homebrew",
+        "repo": "homebrew-cask",
+        "type": "github"
+      }
+    },
+    "homebrew-core": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796077447,
+        "narHash": "sha256-r+WbrmKikfL8bQLwMyzzysVQAVWWKr7gBbVvXgc1cQ0=",
+        "owner": "Homebrew",
+        "repo": "homebrew-core",
+        "rev": "f31e3038c3b1b38d933f48ca68d5d2fe6dc690e1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Homebrew",
+        "repo": "homebrew-core",
+        "type": "github"
+      }
+    },
+    "homebrew-dinky": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795565967,
+        "narHash": "sha256-XIsJmEP1yoqFyCCEUKULBoc7lsI5QZdYKRIkJW1Z8AU=",
+        "owner": "mikker",
+        "repo": "homebrew-tap",
+        "rev": "c2def969c4f1ebc2e9f7e10ad35e271f00402085",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mikker",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
+    "homebrew-sill": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794817163,
+        "narHash": "sha256-RHHBDNQk05tyUyvwcHneIvLvVIsgIoHZY2Au19Wn2m4=",
+        "owner": "saffsanity",
+        "repo": "homebrew-sill",
+        "rev": "722f772ff9f36134702d46fa35b06d2b485ddc8b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "saffsanity",
+        "repo": "homebrew-sill",
+        "type": "github"
+      }
+    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -271,6 +335,10 @@
         "apex": "apex",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
+        "homebrew-cask": "homebrew-cask",
+        "homebrew-core": "homebrew-core",
+        "homebrew-dinky": "homebrew-dinky",
+        "homebrew-sill": "homebrew-sill",
         "import-tree": "import-tree",
         "microvm": "microvm",
         "nix-darwin": "nix-darwin",

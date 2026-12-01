@@ -1,4 +1,5 @@
-#!/bin/sh omni installer: a factory-fresh Mac to a configured host in one command. 
+#!/bin/sh
+# omni installer: a factory-fresh Mac to a configured host in one command.
 #   curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/master/install.sh | sh -s -- anti
 # Steps (each is skipped when it is already done, so a re-run is safe):
 #   1. checks: macOS on Apple silicon, not root, a known host, network
