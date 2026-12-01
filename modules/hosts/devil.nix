@@ -1,159 +1,47 @@
-{
-  inputs,
-  config,
-  lib,
-  ...
-}:
+{ config, ... }:
 let
+  inherit (config) username;
+  inherit (config.flake) modules;
+  inherit (config.hosts.devil) system;
+in
+{
   # x86_64-linux since 2026-11-23: devil moved to rzbl (amd64 Blade). Kata
   # VMs on rbpi (arm64 Pi) wedged within minutes and left orphan qemus that
   # poisoned the node; amd64 KVM on rzbl is stable.
-  system = "x86_64-linux";
+  hosts.devil.system = "x86_64-linux";
 
-  # let-bound so the tarball package below can reference the configuration
-  # without reading config.flake.nixosConfigurations (freeform-merge recursion)
-  nixos = inputs.nixpkgs.lib.nixosSystem {
-    modules = [
-      { nixpkgs.hostPlatform = system; }
-      {
-        imports = [
-          config.flake.modules.nixos.default
-          # opencode, sandboxed
-          config.flake.modules.nixos.agents
-        ];
-      }
-      ({ pkgs, ... }: {
-        imports = [
-          "${inputs.nixpkgs}/nixos/modules/profiles/docker-container.nix"
-          inputs.sops-nix.nixosModules.sops
-        ];
-
-        # flake-only image: no bundled nixpkgs channel
-        system.installer.channel.enable = false;
-
-        # The docker-container profile's registration unit hangs: lix's
-        # nix-store --load-db waits in an epoll loop with no fds registered
-        # in this container. It blocks the systemd job queue, so sshd
-        # sessions and every later unit queue forever (the "devil freezes"
-        # of 2026-11-22/23, on both nodes). The boot command already
-        # registers the image store paths, so drop the unit.
-        systemd.units."register-nix-paths.service".enable = lib.mkForce false;
-
-        networking.hostName = "devil";
-
-        documentation = {
-          enable = true;
-          man.enable = true;
-        };
-
-        # kubelet bind-mounts /etc/hostname and /etc/hosts into container --
-        # NixOS's etc activation cannot replace bind mounts and warns on every switch
-        environment.etc."hostname".enable = false;
-        environment.etc."hosts".enable = false;
-
-        networking.useDHCP = false;
-        networking.resolvconf.enable = false;
-        # cluster DNS: kresd + knotd resolver Service (infra/kubernetes/applications/dns/)
-        networking.nameservers = [ "10.96.0.53" ];
-
-        # inside kata VM build sandbox cannot resolve DNS
-        nix.settings.sandbox = false;
-        # Tailscale SSH is the only way in (no sshd since 2026-11-24): node `devil`, tag:devil.
-        # No /dev/net/tun in the Kata VM, so userspace networking; state on the PVC (/nix)
-        # so a pod restart keeps the node. First start (from `kubectl exec`, open the
-        # link): `sudo tailscale up --ssh --accept-dns=false --hostname=devil
-        # --advertise-tags=tag:devil`. Break-glass: kubectl exec.
-        services.tailscale = {
-          enable = true;
-          interfaceName = "userspace-networking";
-          extraDaemonFlags = [
-            "--state=/nix/var/lib/tailscale/tailscaled.state"
-            "--statedir=/nix/var/lib/tailscale"
-          ];
-          # cluster DNS stays the resolver; MagicDNS is not needed here
-          extraSetFlags = [
-            "--ssh"
-            "--accept-dns=false"
-          ];
-        };
-        systemd.tmpfiles.rules = [ "d /nix/var/lib/tailscale 0700 root root -" ];
-
-        # podman (features/containers.nix) in the Kata container. Two gaps:
-        #  - /dev has only the basic nodes. The kernel has tun (rootless
-        #    networking, pasta) and loop, so the service makes their nodes
-        #    (tmpfiles skips /dev on a switch, so it cannot).
-        #  - images do not unpack on virtiofs (/ and /home: "permission
-        #    denied"), so they live in an ext4 file on the PVC (sparse,
-        #    64G), loop-mounted here. Each user gets a directory (storage.conf below).
-        systemd.services.containers-storage = {
-          description = "device nodes and ext4 image for podman";
-          wantedBy = [ "multi-user.target" ];
-          unitConfig.RequiresMountsFor = [ "/home" ];
-          path = [
-            pkgs.coreutils
-            pkgs.e2fsprogs
-            pkgs.util-linux
-          ];
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-          };
-          script = ''
-            node() { [ -e "$1" ] || mknod -m "$2" "$1" "$3" "$4" "$5"; }
-            mkdir -p /dev/net
-            node /dev/net/tun 0666 c 10 200
-            node /dev/loop-control 0660 c 10 237
-            for i in 0 1 2 3 4 5 6 7; do node "/dev/loop$i" 0660 b 7 "$i"; done
-
-            img=/home/.containers.img
-            mnt=/var/lib/containers-storage
-            if [ ! -e "$img" ]; then
-              truncate -s 64G "$img"
-              mkfs.ext4 -q "$img"
-            fi
-            mkdir -p "$mnt"
-            mountpoint -q "$mnt" || mount -o loop "$img" "$mnt"
-            install -d -o ${config.flake.username} -g users -m 0700 "$mnt/${config.flake.username}"
-            # rootless podman warns when / is not a shared mount
-            mount --make-rshared /
-          '';
-        };
-
-        users.users.${config.flake.username} = {
-          hashedPasswordFile = "/run/secrets-for-users/login/devil";
-          # the personal Rex server keeps its sessions while bf is logged out
-          linger = true;
-        };
-
-        home-manager.users.${config.flake.username} = {
-          # Rex personal server for bf (systemd user service). Clients come in
-          # over Tailscale SSH only (ssh://devil): no own Rex tailnet node
-          # (`deviler` is gone since 2026-11-27).
-          services.rex.enable = true;
-
-          # rootless podman stores its images on the ext4 image
-          # (containers-storage above), not on virtiofs
-          xdg.configFile."containers/storage.conf".text = ''
-            [storage]
-            driver = "overlay"
-            graphroot = "/var/lib/containers-storage/${config.flake.username}"
-          '';
-        };
-        # declarative password
-        users.mutableUsers = false;
-
-        sops = {
-          defaultSopsFile = ../../secrets/secrets.sops.yaml;
-          age.keyFile = "/home/${config.flake.username}/.config/sops/age/keys.txt";
-          secrets."login/devil".neededForUsers = true;
-        };
-      })
-    ];
-  };
-in
-{
-  flake.nixosConfigurations.devil = nixos;
   # rootfs tarball for `docker import`. docker-container profile ships /init,
   # registers store db at boot and keeps /init fresh across in-container switches
-  flake.packages.${system}.devil = nixos.config.system.build.tarball;
+  flake.packages.${system}.devil = config.flake.nixosConfigurations.devil.config.system.build.tarball;
+
+  flake.modules.nixos.devil = { config, ... }: {
+    imports = with modules.nixos; [
+      kata
+      secrets
+      tailscale
+    ];
+
+    documentation = {
+      enable = true;
+      man.enable = true;
+    };
+
+    # declarative password
+    sops.secrets."login/devil".neededForUsers = true;
+    users.mutableUsers = false;
+    users.users.${username} = {
+      hashedPasswordFile = config.sops.secrets."login/devil".path;
+      # the personal Rex server keeps its sessions while bf is logged out
+      linger = true;
+    };
+  };
+
+  flake.modules.homeManager.devil = {
+    imports = [ modules.homeManager.kata ];
+
+    # Rex personal server for bf (systemd user service). Clients come in
+    # over Tailscale SSH only (ssh://devil): no own Rex tailnet node
+    # (`deviler` is gone since 2026-11-27).
+    services.rex.enable = true;
+  };
 }

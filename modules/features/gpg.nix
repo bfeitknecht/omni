@@ -1,10 +1,10 @@
-{ ... }: {
-  flake.modules.homeManager.gpg =
+{
+  flake.modules.homeManager.default =
     { config, lib, ... }:
     let
       fingerprint = "84A27B4385BD9467D0FA55E70C88C11F14E660C6";
       secret = config.sops.secrets."gpg/private".path;
-      gpg = "${config.programs.gpg.package}/bin/gpg";
+      gpg = lib.getExe config.programs.gpg.package;
     in
     {
       programs.gpg.enable = true;

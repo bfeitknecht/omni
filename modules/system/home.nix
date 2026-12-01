@@ -1,32 +1,34 @@
-{ config, ... }: {
-  # the home class: every host and every standalone home starts here
-  flake.modules.homeManager.default = { ... }: {
-    imports = with config.flake.modules.homeManager; [
-      shell
-      tools
-      git
-      editor
-      ghostty
-      theme
-      nix
-      ssh
-      gpg
-      secrets
-      rex
-      agents
-      keyboard
-      vorssaint
-      xdg
+{ inputs, ... }:
+let
+  embedded.home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+  };
+in
+{
+  flake.modules = {
+    nixos.default.imports = [
+      inputs.home-manager.nixosModules.home-manager
+      embedded
+    ];
+    darwin.default.imports = [
+      inputs.home-manager.darwinModules.home-manager
+      embedded
     ];
 
-    home.stateVersion = "26.11";
+    homeManager.default = { pkgs, ... }: {
+      home.stateVersion = "26.11";
 
-    # XDG everywhere -- including darwin, where nushell et al. would
-    # otherwise fall back to ~/Library/Application Support
-    xdg.enable = true;
+      # Home Manager inside NixOS turns this on; the standalone home must match
+      fonts.fontconfig.enable = pkgs.stdenv.hostPlatform.isLinux;
 
-    # machines with pre-existing dotfiles: back up on first switch instead
-    # of failing the activation
-    home.backupFileExtension = "backup";
+      # XDG everywhere -- including darwin, where nushell et al. would
+      # otherwise fall back to ~/Library/Application Support
+      xdg.enable = true;
+
+      # machines with pre-existing dotfiles: back up on first switch instead
+      # of failing the activation
+      home.backupFileExtension = "backup";
+    };
   };
 }
