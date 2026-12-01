@@ -15,6 +15,7 @@
       rex
       agents
       keyboard
+      vorssaint
       xdg
     ];
 
