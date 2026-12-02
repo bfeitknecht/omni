@@ -52,28 +52,39 @@ in
         if pkgs.stdenv.hostPlatform.isLinux then
           let
             inherit (inputs.self.packages.${pkgs.stdenv.hostPlatform.system}) sandbox;
-            sandboxed =
-              name: package:
-              pkgs.writeShellScriptBin name ''exec ${lib.getExe sandbox} ${lib.getExe package} "$@"'';
+            sandboxed = name: exe: pkgs.writeShellScriptBin name ''exec ${lib.getExe sandbox} ${exe} "$@"'';
           in
           [
             sandbox
-            (sandboxed "opencode" pkgs.opencode)
-            (sandboxed "claude" pkgs.claude-code)
+            (sandboxed "opencode" (lib.getExe pkgs.opencode))
+            (sandboxed "claude" (lib.getExe pkgs.claude-code))
+            (sandboxed "vibe" (lib.getExe pkgs.mistral-vibe))
+            (sandboxed "vibe-acp" "${pkgs.mistral-vibe}/bin/vibe-acp")
           ]
         else
           [
             pkgs.opencode
             pkgs.claude-code
+            pkgs.mistral-vibe
           ];
 
       # Zed starts this opencode from PATH, on the machine that has the
       # project. Not the one from Zed's registry: a prebuilt binary, which
       # NixOS cannot run and the sandbox does not cover.
-      programs.zed-editor.userSettings.agent_servers.opencode = {
-        type = "custom";
-        command = "opencode";
-        args = [ "acp" ];
+      programs.zed-editor.userSettings.agent_servers = {
+        opencode = {
+          type = "custom";
+          command = "opencode";
+          args = [ "acp" ];
+        };
+        # Mistral's own agent: only Mistral's products use the Vibe plan
+        # allowance (since 2026-12-01; opencode and aichat use the API
+        # allowance). Login once per machine: `vibe --setup`.
+        mistral-vibe = {
+          type = "custom";
+          command = "vibe-acp";
+          args = [ ];
+        };
       };
     };
 }

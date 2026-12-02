@@ -36,15 +36,52 @@
         ''
       );
 
+      # The language servers and formatters for every project, also without a
+      # dev shell, on PATH. Zed takes them from there before it downloads its
+      # own: those are prebuilt and do not start on NixOS (devil), and Node.js
+      # here is the one Zed's npm-based servers and prettier run on. A repo's
+      # flake can pin other versions; its .zed/settings.json picks its formatter.
+      home.packages = with pkgs; [
+        nodejs
+        prettier
+        # markdown
+        marksman
+        # shell
+        bash-language-server
+        shellcheck
+        shfmt
+        # HTML, CSS, JSON
+        vscode-langservers-extracted
+        # JS, TS
+        typescript-language-server
+        typescript
+        yaml-language-server
+        # TOML
+        taplo
+        typst
+        tinymist
+        lua-language-server
+        just-lsp
+        dockerfile-language-server
+      ];
+
       # Zed: app from the homebrew cask on darwin; HM writes only user settings (merged
-      # into Zed's own file; agent servers and SSH hosts stay there). LSPs/tasks go per
-      # project in .zed/settings.json. One global rule: format on save via the LSP.
+      # into Zed's own file; agent servers and SSH hosts stay there). Per project:
+      # .zed/settings.json.
       programs.zed-editor = {
         enable = true;
         package = null;
-        # always there: Nix syntax and the nil language server (nil and
-        # nixfmt come from features/nix.nix, a dev shell can override)
-        extensions = [ "nix" ];
+        # Nix (nil and nixfmt: features/nix.nix); Zed has the rest built in
+        extensions = [
+          "nix"
+          "toml"
+          "html"
+          "typst"
+          "just"
+          "lua"
+          "dockerfile"
+          "nu"
+        ];
         # Cmd-K in the terminal: Zed clears its buffer behind the shell's back,
         # so nushell (reedline) still has its old prompt row and jumps back
         # there on Enter. Send ctrl-l instead: the shell clears the screen,
@@ -63,8 +100,10 @@
           vim_mode = true;
           vim.toggle_relative_line_numbers = true;
           which_key.enabled = false;
+          # prettier where it knows the language (markdown, YAML, JSON, CSS,
+          # HTML, JS, TS), else the language server
           format_on_save = "on";
-          formatter = "language_server";
+          formatter = "auto";
           autosave = "on_focus_change";
           restore_on_startup = "last_session";
           on_last_window_closed = "quit_app";
