@@ -47,8 +47,8 @@
         extensions = [ "nix" ];
         # Cmd-K in the terminal: Zed clears its buffer behind the shell's back,
         # so nushell (reedline) still has its old prompt row and jumps back
-        # there on Enter. Send ctrl-l instead: the shell clears (nushell:
-        # ClearScrollback, nushell.nix) and redraws its prompt itself.
+        # there on Enter. Send ctrl-l instead: the shell clears the screen,
+        # keeps the scrollback and redraws its prompt itself.
         userKeymaps = [
           {
             context = "Terminal";

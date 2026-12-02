@@ -8,7 +8,7 @@ in
   flake.modules.darwin.default = unfree;
 
   # opencode is the one coding agent (pkgs.opencode). Zed reaches it over ACP, aichat
-  # (tools.nix) is the one-off CLI. No MCP servers: the agent uses the CLIs agents.md names.
+  # (aichat.nix) is the one-off CLI. No MCP servers: the agent uses the CLIs agents.md names.
   flake.modules.homeManager.default =
     {
       config,
