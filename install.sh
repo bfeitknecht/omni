@@ -10,10 +10,10 @@
 #   6. clone omni to ~/Projects/omni
 #   7. the internal CA (certs/internal-ca.crt) into the System keychain, trusted
 #   8. the first switch: nix-darwin, home-manager, Homebrew and the casks
-#   9. the wallpaper (apex NULL, one light/dark HEIC) 
+#   9. the wallpaper (apex NULL, one light/dark HEIC)
 # Options: --dry-run (print the commands, change nothing), --yes (no
 # confirmation prompt), --help. Env: OMNI_REPO (clone URL), OMNI_PUSH (push
-# URL), OMNI_DIR (path). 
+# URL), OMNI_DIR (path).
 # Everything is in main(), called on the last line: a download cut short runs nothing.
 
 set -eu
@@ -42,20 +42,36 @@ HOST=""
 # ---- output ---------------------------------------------------------------
 
 if [ -t 1 ]; then
-  BOLD="$(printf '\033[1m')"; DIM="$(printf '\033[2m')"; RED="$(printf '\033[31m')"
-  GREEN="$(printf '\033[32m')"; YELLOW="$(printf '\033[33m')"; BLUE="$(printf '\033[34m')"
+  BOLD="$(printf '\033[1m')"
+  DIM="$(printf '\033[2m')"
+  RED="$(printf '\033[31m')"
+  GREEN="$(printf '\033[32m')"
+  YELLOW="$(printf '\033[33m')"
+  BLUE="$(printf '\033[34m')"
   RESET="$(printf '\033[0m')"
 else
-  BOLD=""; DIM=""; RED=""; GREEN=""; YELLOW=""; BLUE=""; RESET=""
+  BOLD=""
+  DIM=""
+  RED=""
+  GREEN=""
+  YELLOW=""
+  BLUE=""
+  RESET=""
 fi
 
 STEP=0
 STEPS=9
-step() { STEP=$((STEP + 1)); printf '\n%s==> [%s/%s] %s%s\n' "$BOLD$BLUE" "$STEP" "$STEPS" "$1" "$RESET"; }
+step() {
+  STEP=$((STEP + 1))
+  printf '\n%s==> [%s/%s] %s%s\n' "$BOLD$BLUE" "$STEP" "$STEPS" "$1" "$RESET"
+}
 info() { printf '    %s\n' "$*"; }
 ok() { printf '    %s✓%s %s\n' "$GREEN" "$RESET" "$*"; }
 warn() { printf '    %s!%s %s\n' "$YELLOW" "$RESET" "$*"; }
-die() { printf '\n%serror:%s %s\n' "$BOLD$RED" "$RESET" "$*" >&2; exit 1; }
+die() {
+  printf '\n%serror:%s %s\n' "$BOLD$RED" "$RESET" "$*" >&2
+  exit 1
+}
 
 run() {
   printf '    %s$ %s%s\n' "$DIM" "$*" "$RESET"
@@ -98,8 +114,8 @@ checks() {
   ok "running as $(id -un); sudo is asked for when needed (Lix, the first switch, Homebrew)"
 
   case " $DARWIN_HOSTS " in
-    *" $HOST "*) ok "host: $HOST" ;;
-    *) die "unknown host '$HOST'. Darwin hosts: $DARWIN_HOSTS" ;;
+  *" $HOST "*) ok "host: $HOST" ;;
+  *) die "unknown host '$HOST'. Darwin hosts: $DARWIN_HOSTS" ;;
   esac
 
   curl -fsS -o /dev/null --max-time 10 https://github.com ||
@@ -208,7 +224,10 @@ age_key() {
   info "omni's secrets (ssh keys, gpg, model keys) are encrypted to this key."
   info "Without it the switch still runs, but no secret is written."
   if ask "Paste the age key now (input hidden)?"; then
-    [ "$DRY_RUN" -eq 1 ] && { info "(dry run: nothing read)"; return 0; }
+    [ "$DRY_RUN" -eq 1 ] && {
+      info "(dry run: nothing read)"
+      return 0
+    }
     mkdir -p "$(dirname "$AGE_KEY")"
     chmod 700 "$(dirname "$AGE_KEY")"
     info "Paste the whole key file (the AGE-SECRET-KEY-1... line is enough), then Enter:"
@@ -216,8 +235,8 @@ age_key() {
     read -r key </dev/tty || true
     stty echo </dev/tty
     case "$key" in
-      AGE-SECRET-KEY-1*) ;;
-      *) die "that is not an age secret key (expected AGE-SECRET-KEY-1...)." ;;
+    AGE-SECRET-KEY-1*) ;;
+    *) die "that is not an age secret key (expected AGE-SECRET-KEY-1...)." ;;
     esac
     (umask 077 && printf '%s\n' "$key" >"$AGE_KEY")
     key=""
@@ -241,8 +260,8 @@ clone() {
   if [ "$DRY_RUN" -eq 0 ]; then
     hosts="$(nix eval --raw "$OMNI_DIR#darwinConfigurations" --apply 'c: builtins.concatStringsSep " " (builtins.attrNames c)')"
     case " $hosts " in
-      *" $HOST "*) ok "flake has darwinConfigurations.$HOST" ;;
-      *) die "the flake has no darwinConfigurations.$HOST (has: $hosts)" ;;
+    *" $HOST "*) ok "flake has darwinConfigurations.$HOST" ;;
+    *) die "the flake has no darwinConfigurations.$HOST (has: $hosts)" ;;
     esac
   fi
 }
@@ -339,15 +358,27 @@ EOF
 main() {
   while [ $# -gt 0 ]; do
     case "$1" in
-      --dry-run) DRY_RUN=1 ;;
-      --yes) ASSUME_YES=1 ;;
-      -h | --help) usage; exit 0 ;;
-      -*) usage; die "unknown option $1" ;;
-      *) [ -z "$HOST" ] || die "one host only"; HOST="$1" ;;
+    --dry-run) DRY_RUN=1 ;;
+    --yes) ASSUME_YES=1 ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    -*)
+      usage
+      die "unknown option $1"
+      ;;
+    *)
+      [ -z "$HOST" ] || die "one host only"
+      HOST="$1"
+      ;;
     esac
     shift
   done
-  [ -n "$HOST" ] || { usage; die "name the host, e.g. sh -s -- anti"; }
+  [ -n "$HOST" ] || {
+    usage
+    die "name the host, e.g. sh -s -- anti"
+  }
 
   printf '%somni installer%s: this Mac becomes %s%s%s\n' "$BOLD" "$RESET" "$BOLD" "$HOST" "$RESET"
   printf '%s%s%s\n' "$DIM" "$OMNI_REPO -> $OMNI_DIR" "$RESET"

@@ -75,4 +75,3 @@ Tailscale SSH: `ssh://devil`; no Rex tailnet node since 2026-11-27). anti runs
 Tailscale SSH too (`ssh anti`, `ssh://anti`; the open-source tailscaled).
 Break-glass: `kubectl exec` into the pod. No browser terminal: the
 ghostty-web page was removed 2026-11-20.
-
