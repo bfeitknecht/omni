@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.default = { config, pkgs, ... }: {
+  flake.modules.homeManager.default = { pkgs, ... }: {
     programs.ripgrep.enable = true;
     programs.fd.enable = true;
     programs.eza.enable = true;
@@ -52,7 +52,6 @@
     };
 
     home.packages = with pkgs; [
-      aichat
       dust
       yq
       sd
@@ -63,12 +62,5 @@
       lua
       proton-pass-cli
     ];
-
-    # aichat loads <config-dir>/.env itself; sops renders it. Content is the
-    # Mistral Vibe sign-in key (MISTRAL_API_KEY=...), the same one opencode's
-    # mistral provider reads (agents.nix).
-    sops.secrets."aichat/env" = {
-      path = "${config.xdg.configHome}/aichat/.env";
-    };
   };
 }

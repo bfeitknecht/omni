@@ -23,6 +23,7 @@
               "github"
               "forgejo"
               "tangled"
+              "sos"
             ]
           )
           (name: {
@@ -58,20 +59,14 @@
           identityFile = "~/.ssh/github";
         };
 
-        # Forgejo SSH on the clean 22 (Traefik gitssh, infra v1.42.0). The
-        # SSH TUIs (apex, browsh) ride the mux on 2222.
         settings."git.0xbf.ch" = {
           user = "git";
           identityFile = "~/.ssh/forgejo";
         };
 
-        # The SSH TUI mux (sshpiper on 2222): user bf gets the owner route
-        # with a key it trusts (infra sshmux pipes.yaml: the keys of
-        # github.com/bfeitknecht.keys). Without an identity here,
-        # IdentitiesOnly offers none and the mux asks for a password.
-        settings."0xbf.ch" = {
-          port = 2222;
-          identityFile = "~/.ssh/github";
+        settings."git.sos.ethz.ch" = {
+          user = "git";
+          identityFile = "~/.ssh/sos";
         };
 
         settings."tangled.org" = {
