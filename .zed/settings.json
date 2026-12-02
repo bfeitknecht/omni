@@ -5,5 +5,12 @@
       "language_servers": ["nil"],
       "format_on_save": "on"
     }
+  },
+  "format_on_save": "on",
+  "formatter": {
+    "external": {
+      "command": "treefmt",
+      "arguments": ["--stdin", "{buffer_path}"]
+    }
   }
 }
