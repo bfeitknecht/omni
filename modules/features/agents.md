@@ -76,22 +76,22 @@ Long answers cost me effort. So:
 
 ## Defaults
 
-| Task                                   | Use                                                                                          |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Search text, find files                | `rg`, `fd`                                                                                   |
-| JSON, YAML                             | `jq`, `yq`                                                                                   |
-| Version control                        | `git`                                                                                        |
-| GitHub (my main forge)                 | `gh`                                                                                         |
-| Forgejo (`git.0xbf.ch`)                | `tea` (my Forgejo repos are mirrors of GitHub: never push to them)                           |
-| GitLab                                 | `glab`                                                                                       |
-| Python                                 | `uv` (`uv run`, `uv add`, `pyproject.toml` + `uv.lock`), `ruff` (lint, format), `ty` (types) |
-| JavaScript, TypeScript                 | `bun` for new projects; else the package manager whose lock file exists. TypeScript `strict` |
-| Rust                                   | `cargo`, `clippy` and `rustfmt` clean                                                        |
-| Nix                                    | `nixfmt`, flakes only (no channels, no `nix-env`)                                            |
-| Shell scripts                          | POSIX `sh` or `bash` with `set -euo pipefail`, `shellcheck` clean                            |
-| Secrets in repositories                | `sops` with age (encrypt only; see Safety)                                                   |
-| Containers                             | macOS: OrbStack (`docker`). Linux: `podman`                                                  |
-| Docs and papers                        | Typst                                                                                        |
+| Task                    | Use                                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| Search text, find files | `rg`, `fd`                                                                                   |
+| JSON, YAML              | `jq`, `yq`                                                                                   |
+| Version control         | `git`                                                                                        |
+| GitHub (my main forge)  | `gh`                                                                                         |
+| Forgejo (`git.0xbf.ch`) | `tea` (my Forgejo repos are mirrors of GitHub: never push to them)                           |
+| GitLab                  | `glab`                                                                                       |
+| Python                  | `uv` (`uv run`, `uv add`, `pyproject.toml` + `uv.lock`), `ruff` (lint, format), `ty` (types) |
+| JavaScript, TypeScript  | `bun` for new projects; else the package manager whose lock file exists. TypeScript `strict` |
+| Rust                    | `cargo`, `clippy` and `rustfmt` clean                                                        |
+| Nix                     | `nixfmt`, flakes only (no channels, no `nix-env`)                                            |
+| Shell scripts           | POSIX `sh` or `bash` with `set -euo pipefail`, `shellcheck` clean                            |
+| Secrets in repositories | `sops` with age (encrypt only; see Safety)                                                   |
+| Containers              | macOS: OrbStack (`docker`). Linux: `podman`                                                  |
+| Docs and papers         | Typst                                                                                        |
 
 Format and lint with the project's tools before you say you are done. Run the tests
 that exist.

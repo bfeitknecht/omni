@@ -3,11 +3,11 @@
 One Nix flake for three hosts. Lix, flake-parts and import-tree. Home Manager
 owns as much as possible. Configuration goes to XDG paths.
 
-| Host | System | Use |
-| --- | --- | --- |
-| `anti` | macOS, nix-darwin | daily machine |
+| Host    | System                                                              | Use                 |
+| ------- | ------------------------------------------------------------------- | ------------------- |
+| `anti`  | macOS, nix-darwin                                                   | daily machine       |
 | `devil` | NixOS in a Kata VM on [infra](https://github.com/bfeitknecht/infra) | development, agents |
-| `vm` | NixOS in microvm.nix | test bed |
+| `vm`    | NixOS in microvm.nix                                                | test bed            |
 
 ## How it fits together
 
