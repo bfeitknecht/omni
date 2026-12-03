@@ -230,13 +230,14 @@ age_key() {
     }
     mkdir -p "$(dirname "$AGE_KEY")"
     chmod 700 "$(dirname "$AGE_KEY")"
-    info "Paste the whole key file (the AGE-SECRET-KEY-1... line is enough), then Enter:"
+    info "Paste the whole key file (the AGE-SECRET-KEY-PQ-1... line is enough), then Enter:"
     stty -echo </dev/tty
     read -r key </dev/tty || true
     stty echo </dev/tty
     case "$key" in
-    AGE-SECRET-KEY-1*) ;;
-    *) die "that is not an age secret key (expected AGE-SECRET-KEY-1...)." ;;
+    AGE-SECRET-KEY-PQ-1*) ;;
+    AGE-SECRET-KEY-1*) die "that is a legacy (non post-quantum) age key; omni needs AGE-SECRET-KEY-PQ-1..." ;;
+    *) die "that is not an age secret key (expected AGE-SECRET-KEY-PQ-1...)." ;;
     esac
     (umask 077 && printf '%s\n' "$key" >"$AGE_KEY")
     key=""

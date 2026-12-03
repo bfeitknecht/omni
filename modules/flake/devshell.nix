@@ -1,6 +1,6 @@
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, self', ... }:
     let
       # One formatter per file type (treefmt.toml). `nix fmt` and Zed's format
       # on save both run this, so the output is the same.
@@ -22,7 +22,7 @@
           treefmt
           nix-output-monitor
           sops
-          age
+          self'.packages.age
           shellcheck
         ];
       };

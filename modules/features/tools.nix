@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   flake.modules.homeManager.default = { pkgs, ... }: {
     programs.ripgrep.enable = true;
@@ -57,7 +58,8 @@
       sd
       dysk
       uutils-coreutils-noprefix
-      age
+      # age 1.4.0 until nixpkgs has it (packages/age.nix)
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.age
       sops
       lua
       proton-pass-cli

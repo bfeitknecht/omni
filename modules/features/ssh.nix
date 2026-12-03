@@ -50,6 +50,12 @@
           ForwardAgent = false;
           AddKeysToAgent = true;
           IdentitiesOnly = true;
+          # post-quantum key exchange only: a recorded session stays secret
+          # against a future quantum computer. ML-KEM first (NSA CNSA 2.0);
+          # sntrup761 for servers before OpenSSH 9.9 (git.sos.ethz.ch). All
+          # hosts above and Tailscale SSH (x/crypto) offer one of them. A
+          # server without PQ fails with "no matching key exchange method".
+          KexAlgorithms = "mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com";
           ServerAliveInterval = 300;
           ServerAliveCountMax = 12;
         };
