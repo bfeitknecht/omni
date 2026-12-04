@@ -151,7 +151,7 @@
         monitorPwrPeripherals = false;
         monitorPwrTemperature = true;
         musicBlockEnabled = true;
-        networkSpeedUnit = "bits";
+        networkSpeedUnit = "bytes";
         notchKeyboardLightControlHidden = true;
         notchLiquidGlassEnabled = false;
         notchScratchpadControlHidden = true;

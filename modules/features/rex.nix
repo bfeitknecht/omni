@@ -20,14 +20,19 @@
         # the hosts in the Rex app and CLI, over Tailscale SSH (ssh.nix);
         # devil runs the server and lists anti, every other host lists devil
         config = pkgs.writeText "init.lua" (
-          if config.services.rex.enable then
-            ''
-              rex.host{ label = "anti", endpoint = "ssh://anti" }
-            ''
-          else
-            ''
-              rex.host{ label = "devil", endpoint = "ssh://devil" }
-            ''
+          ''
+            rex.bind("cmd+k", "session.switch")
+          ''
+          + (
+            if config.services.rex.enable then
+              ''
+                rex.host{ label = "anti", endpoint = "ssh://anti" }
+              ''
+            else
+              ''
+                rex.host{ label = "devil", endpoint = "ssh://devil" }
+              ''
+          )
         );
       };
     };
