@@ -23,7 +23,7 @@
           ^${pkgs.any-nix-shell}/bin/.any-nix-shell-wrapper zsh ...$args
         }
         def --wrapped nix [...args: string] {
-          let sub = ($args | first? | default "")
+          let sub = ($args | get 0? | default "")
           let passthrough = ($args | any {|a| $a in ["-c" "--command" "--run"] })
           if (not $passthrough) and ($sub == "shell" or $sub == "develop" or $sub == "run") {
             ^${pkgs.any-nix-shell}/bin/.any-nix-wrapper zsh ...$args
