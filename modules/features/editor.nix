@@ -161,11 +161,6 @@
             show_count_badge = false;
             toolbar.breadcrumbs = false;
             scrollbar.show = "never";
-            # Zed picks its terminal shell from the app's launchd env, which
-            # can be stale; pin it, so `nom shell` lands in the styled zsh
-            env = {
-              SHELL = "/bin/zsh";
-            };
           };
           telemetry = {
             diagnostics = false;
