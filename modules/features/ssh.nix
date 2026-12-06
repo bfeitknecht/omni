@@ -1,35 +1,7 @@
 {
   flake.modules.homeManager.default =
+    { lib, pkgs, ... }:
     {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
-    {
-      # one ed25519 key per service; the private halves live in
-      # secrets/secrets.sops.yaml, the public halves ride along for pasting
-      # into services. sops-nix owns these paths after activation. Declared
-      # only once that file exists (and is tracked), so machines without
-      # secrets yet keep switching.
-      sops.secrets =
-        lib.genAttrs
-          (lib.concatMap
-            (service: [
-              "ssh/${service}"
-              "ssh/${service}.pub"
-            ])
-            [
-              "github"
-              "forgejo"
-              "tangled"
-              "sos"
-            ]
-          )
-          (name: {
-            path = "${config.home.homeDirectory}/.${name}";
-          });
-
       programs.ssh = {
         enable = true;
 
@@ -53,13 +25,40 @@
           # post-quantum key exchange only: a recorded session stays secret
           # against a future quantum computer. ML-KEM first (NSA CNSA 2.0);
           # sntrup761 for servers before OpenSSH 9.9 (git.sos.ethz.ch). All
-          # hosts above and Tailscale SSH (x/crypto) offer one of them. A
+          # hosts below and Tailscale SSH (x/crypto) offer one of them. A
           # server without PQ fails with "no matching key exchange method".
           KexAlgorithms = "mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com";
           ServerAliveInterval = 300;
           ServerAliveCountMax = 12;
         };
+      };
+    };
 
+  flake.modules.homeManager.user =
+    { config, lib, ... }:
+    {
+      # one ed25519 key per service; the private halves live in
+      # secrets/secrets.sops.yaml, the public halves ride along for pasting
+      # into services. sops-nix owns these paths after activation.
+      sops.secrets =
+        lib.genAttrs
+          (lib.concatMap
+            (service: [
+              "ssh/${service}"
+              "ssh/${service}.pub"
+            ])
+            [
+              "github"
+              "forgejo"
+              "tangled"
+              "sos"
+            ]
+          )
+          (name: {
+            path = "${config.home.homeDirectory}/.${name}";
+          });
+
+      programs.ssh = {
         settings."github.com" = {
           user = "git";
           identityFile = "~/.ssh/github";

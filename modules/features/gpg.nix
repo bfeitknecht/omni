@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.default =
+  flake.modules.homeManager.user =
     { config, lib, ... }:
     let
       fingerprint = "84A27B4385BD9467D0FA55E70C88C11F14E660C6";

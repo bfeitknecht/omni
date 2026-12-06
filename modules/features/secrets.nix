@@ -24,10 +24,9 @@ in
     {
       imports = [ inputs.sops-nix.homeManagerModules.sops ];
 
-      sops = {
-        inherit defaultSopsFile;
-        age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
-      };
+      # each account has its own age key and its own sops file (user below,
+      # ai in agent.nix)
+      sops.age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
 
       # sops-nix's own entry has no order; it must run after the launchd agent/systemd
       # unit exists, else bootstrap fails on a first switch. Order only, script stays sops-nix's.
@@ -55,4 +54,6 @@ in
         }
       '';
     };
+
+  flake.modules.homeManager.user.sops = { inherit defaultSopsFile; };
 }

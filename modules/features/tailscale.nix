@@ -1,8 +1,9 @@
 { lib, ... }:
 {
   # Tailscale SSH is the way into anti and devil: no key, no sshd, the tailnet
-  # policy decides. First start: docs/bootstrap.md.
-  flake.modules.homeManager.default =
+  # policy decides. First start: docs/bootstrap.md. bf only: ai on devil has
+  # no way to anti.
+  flake.modules.homeManager.user =
     { config, pkgs, ... }:
     {
       home.packages = [ pkgs.tailscale ];
