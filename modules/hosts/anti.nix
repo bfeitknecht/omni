@@ -30,6 +30,7 @@ in
       ## creating
       "obsidian"
       "prusaslicer"
+      "solidcraft"
       "audacity"
       ## communication
       "spotify"
