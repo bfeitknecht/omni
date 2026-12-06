@@ -4,10 +4,10 @@ Status as of 2026-11-27. omni is the nix lane: one dendritic flake for the MacBo
 
 ## Where things stand
 
-- Flake: flake-parts + import-tree, lix overlay, home-manager as the config carrier, sops-nix for secrets. Classes in `modules/system/{linux,darwin,home}.nix`; features in `modules/features/` (one file per feature, for every class it touches): `default` for every host, named ones imported by the hosts; packages in `modules/packages/`; `modules/flake/hosts.nix` builds each host and its standalone home (`nh home switch`) from the same modules.
+- Flake: flake-parts + import-tree, lix overlay, home-manager as the config carrier, sops-nix for secrets. Classes in `modules/system/{linux,darwin,home}.nix`; features in `modules/features/` (one file per feature, for every class it touches): `default` for every host and account, homeManager `user` for bf, `agent` for ai, named ones imported by the hosts; packages in `modules/packages/`; `modules/flake/hosts.nix` builds each host and its standalone home (`nh home switch`) from the same modules.
 - Home modules: shell (zsh/zimfw + nushell `use user *`, starship), tools, theme (ANSI only), git (delta, tea, gh, glab), nvim (nvf, also `nix run .#nvim`), zed, languages (shared language servers), nix tooling, gpg, ssh (per-service keys, Tailscale SSH to devil and anti over `tailscale nc`, no agent forwarding), Rex, agents (`agents.md`, model keys from sops), xdg (tools out of ~), ghostty.
 - `anti` (darwin): live since 2026-11-25. Dock, empty desktop, no lock screen clock, Finder Quit, hushlogin, Ghostty and Zed riced (2026-11-27). Tailscale is the open-source tailscaled (`tag:anti`) for its Tailscale SSH server; no app.
-- `devil` (NixOS, Kata VM): Tailscale SSH only (`tag:devil`), Rex server over `ssh://devil` (no Rex tailnet node), opencode (Claude plan, Mistral, OpenRouter, Anthropic) inside the sandbox (`packages/sandbox.nix`, `features/agents.nix`: no sudo, no keys, no Rex, no tailnet).
+- `devil` (NixOS, Kata VM): Tailscale SSH only (`tag:devil`), Rex server over `ssh://devil` (no Rex tailnet node), the coding agents as the account `ai` (`features/agent.nix`: its own home, sops file and Rex server; no sudo, no access to bf, no way to anti).
 - `vm`: the microvm test bed (aarch64-linux on the Mac).
 
 ## NOW
@@ -25,7 +25,7 @@ Status as of 2026-11-27. omni is the nix lane: one dendritic flake for the MacBo
 
 ## LATER
 
-- [ ] **Agents drive Rex** — the sandbox hides the Rex socket today: a Rex session runs outside the sandbox, so Rex access is a way out (to the age key, sudo). Needs a Rex permission scope (sessions for the agent only) or the agents as their own user with their own Rex server.
+- [ ] **ai account, the rest** — push and signing keys and a GitHub machine user, `agent allow`/`agent revoke` per repo, Rex login server (bf + ai), kubectl as ServiceAccount `ai` (view; admin on demand), later `opencode serve` as a service of ai.
 - [ ] **nvim** — later: Neovim 0.13 when released (one line in `nvim.nix`).
 - [ ] **Make devil nicer** — shell and editor parity inside the VM.
 - [ ] **Expose apps/tools from the flake** — `packages`/`apps` outputs (nvim, home) runnable without a host switch.
