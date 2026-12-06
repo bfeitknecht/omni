@@ -1,7 +1,9 @@
 # A host is `hosts.<name>.system` plus the modules that carry its name:
 # flake.modules.{nixos,darwin,homeManager}.<name>. The class follows the system.
-# Every host also gets its class's `default` and homeManager.default. The
-# system and the standalone home (`nh home switch`) import the same home modules.
+# Every host also gets its class's `default`. bf's home is homeManager.default
+# (what every account shares) + homeManager.user (bf's identity and keys) + the
+# host's own. The system and the standalone home (`nh home switch`) import the
+# same home modules. Other accounts (ai: features/agent.nix) add themselves.
 {
   inputs,
   config,
@@ -16,6 +18,7 @@ let
 
   homeModules = name: [
     modules.homeManager.default
+    modules.homeManager.user
     (modules.homeManager.${name} or { })
   ];
 

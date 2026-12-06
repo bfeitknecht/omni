@@ -1,7 +1,7 @@
 {
   # aichat: the one-off CLI (`?` for short), on Mistral. opencode is the
-  # coding agent (agents.nix).
-  flake.modules.homeManager.default =
+  # coding agent (opencode.nix).
+  flake.modules.homeManager.user =
     { config, ... }:
     {
       programs.aichat = {

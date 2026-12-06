@@ -62,7 +62,10 @@
       inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.age
       sops
       lua
-      proton-pass-cli
     ];
+  };
+
+  flake.modules.homeManager.user = { pkgs, ... }: {
+    home.packages = [ pkgs.proton-pass-cli ];
   };
 }

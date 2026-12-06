@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.default =
+  flake.modules.homeManager.user =
     { config, lib, ... }:
     {
       programs.atuin = {
