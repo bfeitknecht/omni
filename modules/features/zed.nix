@@ -1,24 +1,7 @@
-{ inputs, ... }: {
+{
   flake.modules.homeManager.default =
     { lib, pkgs, ... }:
     {
-      # nvf renamed homeManagerModules to homeModules (2026-11 lock bump warning)
-      imports = [ inputs.nvf.homeModules.default ];
-
-      programs.nvf = {
-        enable = true;
-        defaultEditor = true;
-
-        settings.vim = {
-          viAlias = false;
-          vimAlias = true;
-          lineNumberMode = "relNumber";
-          searchCase = "smart";
-          undoFile.enable = true;
-          lsp.enable = true;
-        };
-      };
-
       # darwin (anti): Zed for VISUAL (git commit, crontab -e, ...);
       # EDITOR stays nvim for terminal-only use.
       # The cask's CLI, full path: nushell does not load Homebrew's PATH.
@@ -35,35 +18,6 @@
             || warnEcho "duti: Zed is not the plain-text handler (is Zed installed?)"
         ''
       );
-
-      # The language servers and formatters for every project, also without a
-      # dev shell, on PATH. Zed takes them from there before it downloads its
-      # own: those are prebuilt and do not start on NixOS (devil), and Node.js
-      # here is the one Zed's npm-based servers and prettier run on. A repo's
-      # flake can pin other versions; its .zed/settings.json picks its formatter.
-      home.packages = with pkgs; [
-        nodejs
-        prettier
-        # markdown
-        marksman
-        # shell
-        bash-language-server
-        shellcheck
-        shfmt
-        # HTML, CSS, JSON
-        vscode-langservers-extracted
-        # JS, TS
-        typescript-language-server
-        typescript
-        yaml-language-server
-        # TOML
-        taplo
-        typst
-        tinymist
-        lua-language-server
-        just-lsp
-        dockerfile-language-server
-      ];
 
       # Zed: app from the homebrew cask on darwin; HM writes only user settings (merged
       # into Zed's own file; agent servers and SSH hosts stay there). Per project:
