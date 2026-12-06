@@ -102,9 +102,12 @@ that exist.
   box, reached as `ssh bf@devil` over Tailscale). My cluster is the `infra` repository.
 - Long-running processes (servers, watchers, builds that take minutes) go in a Rex
   session, not in the background of your shell. Use the `rex` skill and the `rex` CLI.
-- Rex also reaches my other machines (`ssh://devil`, `ssh://anti`): run, watch and
-  type into sessions there as if they were local. Use it for remote work instead of
-  one-shot `ssh` commands. (Inside the agent sandbox on devil, Rex is not available.)
+- On anti, Rex also reaches devil (`ssh://devil`): run, watch and type into sessions
+  there as if they were local. Use it for remote work instead of one-shot `ssh`
+  commands.
+- On devil, agents run as the account `ai`: its own home, keys and Rex server. It
+  cannot read my home (`/home/bf`), use my Rex sessions or reach anti. My repositories
+  come to it as git clones.
 - My shells: nushell (interactive), zsh (login). Your own commands run in bash; that is
   fine. Write commands for me in nushell.
 - My shell history is in atuin. To find how I did something before:

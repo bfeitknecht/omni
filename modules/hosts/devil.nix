@@ -16,6 +16,7 @@ in
 
   flake.modules.nixos.devil = { config, ... }: {
     imports = with modules.nixos; [
+      agent
       kata
       secrets
       tailscale

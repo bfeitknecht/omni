@@ -1,0 +1,156 @@
+{ config, ... }:
+let
+  inherit (config.flake) modules;
+  aiSopsFile = ../../secrets/ai.sops.yaml;
+
+  # ai on the forges: the GitHub machine user and the Forgejo user (docs/SOC.md)
+  github = {
+    user = "knechtian";
+    # gh api users/knechtian --jq .id
+    id = 365181190;
+    owner = "bfeitknecht";
+  };
+  forgejo = {
+    host = "git.0xbf.ch";
+    user = "ai";
+    owner = "bf";
+  };
+  # phase 2 (push, signing, forge logins) turns on with ai's public keys
+  forges = builtins.pathExists ./ai/signing.pub;
+in
+{
+  # ai: the account of the coding agents on devil. Its own home, keys, tokens
+  # and Rex server; no sudo, no access to bf's home, no way to anti. bf and
+  # bf's devices reach it as ai@devil over Tailscale SSH (Zed remote, Rex).
+  flake.modules.nixos.agent = {
+    users.users.ai = {
+      isNormalUser = true;
+      # its Rex server and long-running agents keep running while nobody is
+      # logged in
+      linger = true;
+    };
+    home-manager.users.ai.imports = [
+      modules.homeManager.default
+      modules.homeManager.agent
+    ];
+  };
+
+  flake.modules.homeManager.agent =
+    { config, lib, ... }:
+    let
+      home = config.home.homeDirectory;
+      email = "${toString github.id}+${github.user}@users.noreply.github.com";
+
+      forgeConfig = {
+        assertions = [
+          {
+            assertion = github.id != null;
+            message = "agent.nix: set github.id (gh api users/${github.user} --jq .id)";
+          }
+        ];
+
+        # one key to push, one to sign; the private halves from ai.sops.yaml
+        sops.secrets = {
+          "ssh/push".path = "${home}/.ssh/push";
+          "ssh/signing".path = "${home}/.ssh/signing";
+          "github/token" = { };
+          "forgejo/token" = { };
+        };
+        home.file = {
+          ".ssh/push.pub".source = ./ai/push.pub;
+          ".ssh/signing.pub".source = ./ai/signing.pub;
+        };
+
+        programs.ssh.settings = {
+          "github.com" = {
+            user = "git";
+            identityFile = "~/.ssh/push";
+          };
+          ${forgejo.host} = {
+            user = "git";
+            identityFile = "~/.ssh/push";
+          };
+        };
+
+        # every commit and tag signed with the SSH key: "Verified" on GitHub
+        # (signing key of knechtian) and Forgejo (verified key of ai)
+        programs.git.settings = {
+          user = {
+            name = github.user;
+            inherit email;
+            signingkey = config.sops.secrets."ssh/signing".path;
+          };
+          gpg.format = "ssh";
+          gpg.ssh.allowedSignersFile = "${config.xdg.configHome}/git/allowed_signers";
+          commit.gpgsign = true;
+          tag.gpgsign = true;
+        };
+        xdg.configFile."git/allowed_signers".text = "${email} ${builtins.readFile ./ai/signing.pub}";
+
+        # gh and tea logins from the tokens; the files hold them, no env var
+        sops.templates = {
+          "gh-hosts" = {
+            path = "${config.xdg.configHome}/gh/hosts.yml";
+            content = ''
+              github.com:
+                user: ${github.user}
+                oauth_token: ${config.sops.placeholder."github/token"}
+                git_protocol: ssh
+            '';
+          };
+          "tea-config" = {
+            path = "${config.xdg.configHome}/tea/config.yml";
+            content = ''
+              logins:
+                - name: ${forgejo.host}
+                  url: https://${forgejo.host}
+                  token: ${config.sops.placeholder."forgejo/token"}
+                  default: true
+                  user: ${forgejo.user}
+                  ssh_host: ${forgejo.host}
+            '';
+          };
+        };
+      };
+    in
+    {
+      imports = [ modules.homeManager.opencode ];
+
+      # Rex: ai's personal server, started by the first `rex` command
+      # (also over ssh://ai@devil). No hosts: it reaches no other machine.
+
+      config = lib.mkMerge (
+        [
+          {
+            # its own sops file, encrypted to ai's age key and to bf's: declared
+            # once it exists (secrets/README.md)
+            sops.defaultSopsFile = lib.mkIf (builtins.pathExists aiSopsFile) aiSopsFile;
+          }
+        ]
+        ++ lib.optional forges forgeConfig
+      );
+    };
+
+  # bf turns ai's push access on and off per repository: `agent allow omni`,
+  # `agent revoke omni`. On devil, allow also accepts the GitHub invitation
+  # as ai.
+  flake.modules.homeManager.user.programs.nushell.extraConfig = ''
+    # give ai push access to a repository on GitHub and Forgejo
+    def "agent allow" [repo: string] {
+      ^gh api -X PUT $"repos/${github.owner}/($repo)/collaborators/${github.user}" -f permission=push | ignore
+      ^tea api -X PUT $"repos/${forgejo.owner}/($repo)/collaborators/${forgejo.user}" -f permission=write | ignore
+      if ("/home/ai" | path exists) {
+        let ids = (^sudo -iu ai gh api user/repository_invitations | from json | where repository.full_name == $"${github.owner}/($repo)" | get id)
+        for id in $ids { ^sudo -iu ai gh api -X PATCH $"user/repository_invitations/($id)" | ignore }
+      } else {
+        print "accept the invitation on devil: agent allow again there, or sudo -iu ai gh api user/repository_invitations"
+      }
+    }
+
+    # take ai's access to a repository away again
+    def "agent revoke" [repo: string] {
+      ^gh api -X DELETE $"repos/${github.owner}/($repo)/collaborators/${github.user}" | ignore
+      ^tea api -X DELETE $"repos/${forgejo.owner}/($repo)/collaborators/${forgejo.user}" | ignore
+    }
+  '';
+}

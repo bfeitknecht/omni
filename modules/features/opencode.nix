@@ -1,4 +1,4 @@
-{ inputs, lib, ... }:
+{ lib, ... }:
 let
   # the only unfree package
   unfree.nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "claude-code";
@@ -9,10 +9,12 @@ in
 
   # opencode is the one coding agent (pkgs.opencode). Zed reaches it over ACP, aichat
   # (aichat.nix) is the one-off CLI. No MCP servers: the agent uses the CLIs agents.md names.
-  flake.modules.homeManager.default =
+  # Who runs it: bf on anti (hosts/anti.nix), ai on devil (agent.nix).
+  flake.modules.homeManager.opencode =
     {
       config,
       lib,
+      options,
       pkgs,
       ...
     }:
@@ -22,55 +24,41 @@ in
         "mistral" # the Vibe sign-in key
         "openrouter"
       ];
+      # an account without a sops file yet (a new ai) runs on the Claude plan only
+      keys = options.sops.defaultSopsFile.isDefined;
     in
     {
       # sops renders each key to a file; opencode reads it at start
       # ({file:...}), so no key sits in an env var a command could print.
-      sops.secrets = lib.genAttrs (map (p: "opencode/${p}") providers) (_: { });
+      sops.secrets = lib.mkIf keys (lib.genAttrs (map (p: "opencode/${p}") providers) (_: { }));
 
       xdg.configFile = {
         "opencode/AGENTS.md".source = ./agents.md;
         "opencode/opencode.json".text = builtins.toJSON {
           "$schema" = "https://opencode.ai/config.json";
           providers =
-            lib.genAttrs providers (p: {
-              settings.apiKey = "{file:${config.sops.secrets."opencode/${p}".path}}";
-            })
+            lib.optionalAttrs keys (
+              lib.genAttrs providers (p: {
+                settings.apiKey = "{file:${config.sops.secrets."opencode/${p}".path}}";
+              })
+            )
             // {
               # the Claude plan: opencode runs `claude` from PATH for the model
-              # calls only. Login once per machine: docs/bootstrap.md.
+              # calls only. Login once per account: docs/bootstrap.md.
               claude-agent.settings.configDir = config.home.sessionVariables.CLAUDE_CONFIG_DIR;
             };
         };
       };
 
-      # Linux: inside the sandbox (packages/sandbox.nix): no sudo, no keys, no
-      # Rex, systemd or tailnet. macOS has no sandbox here: the plain binary.
-      # opencode's background service holds the sessions: Zed remote, Rex and
-      # the TUI all reach the same ones.
-      home.packages =
-        if pkgs.stdenv.hostPlatform.isLinux then
-          let
-            inherit (inputs.self.packages.${pkgs.stdenv.hostPlatform.system}) sandbox;
-            sandboxed = name: exe: pkgs.writeShellScriptBin name ''exec ${lib.getExe sandbox} ${exe} "$@"'';
-          in
-          [
-            sandbox
-            (sandboxed "opencode" (lib.getExe pkgs.opencode))
-            (sandboxed "claude" (lib.getExe pkgs.claude-code))
-            (sandboxed "vibe" (lib.getExe pkgs.mistral-vibe))
-            (sandboxed "vibe-acp" "${pkgs.mistral-vibe}/bin/vibe-acp")
-          ]
-        else
-          [
-            pkgs.opencode
-            pkgs.claude-code
-            pkgs.mistral-vibe
-          ];
+      home.packages = with pkgs; [
+        opencode
+        claude-code
+        mistral-vibe
+      ];
 
       # Zed starts this opencode from PATH, on the machine that has the
       # project. Not the one from Zed's registry: a prebuilt binary, which
-      # NixOS cannot run and the sandbox does not cover.
+      # NixOS cannot run.
       programs.zed-editor.userSettings.agent_servers = {
         opencode = {
           type = "custom";
@@ -79,7 +67,7 @@ in
         };
         # Mistral's own agent: only Mistral's products use the Vibe plan
         # allowance (since 2026-12-01; opencode and aichat use the API
-        # allowance). Login once per machine: `vibe --setup`.
+        # allowance). Login once per account: `vibe --setup`.
         mistral-vibe = {
           type = "custom";
           command = "vibe-acp";
