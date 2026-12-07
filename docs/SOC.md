@@ -76,12 +76,20 @@ identity, keys, atuin, gpg, aichat, Tailscale SSH entries, Rex hosts),
 
 ## Phase 5: opencode in the browser (done 2026-12-07)
 
-- `opencode serve` as a systemd user service of ai on devil (linger),
-  bound to 127.0.0.1:49375 (`features/agent.nix`). Exposed via Tailscale
-  Serve on port 443 (`hosts/devil.nix`):
-  `https://devil.tailac5960.ts.net/` — tailnet only; the ACL already allows
-  `tcp:443` to `tag:devil`. bf's devices open it in a browser with no
-  Rex/SSH lag.
+- One server: ai's managed opencode background service on
+  127.0.0.1:49375, started at boot by the user unit `opencode-serve`
+  (`opencode service start`, linger, `features/agent.nix`). CLI, Zed,
+  browser and remote TUIs share it. Exposed via Tailscale Serve on port 443
+  (`hosts/devil.nix`): `https://devil.tailac5960.ts.net/` — tailnet only;
+  the ACL already allows `tcp:443` to `tag:devil`.
+- Browser: `ssh ai@devil opencode pair --url https://devil.tailac5960.ts.net`
+  prints a one-time link (5 min); the cookie lasts 30 days.
+- Remote TUI (anti): `opencode --server https://devil.tailac5960.ts.net`
+  with `OPENCODE_PASSWORD` set to the password bf set with
+  `opencode service set password` (stdin over SSH, never in argv on anti).
+  A changed password signs every browser out.
+- A separate `opencode serve` (the 49376 unit before 2026-12-08) makes a new
+  password at each start: do not use it.
 - `nh os switch` is bf-only (system, needs root). ai never runs it and has
   no sudo password — by design it has no sudo at all. Agents change the
   flake, push, and bf switches (on devil as bf, or from anti over SSH).

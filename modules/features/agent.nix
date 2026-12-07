@@ -192,21 +192,22 @@ in
             sops.defaultSopsFile = lib.mkIf (builtins.pathExists aiSopsFile) aiSopsFile;
           }
           {
-            # phase 5 (docs/SOC.md): opencode serve (API + web UI) as a user
-            # service (linger). Port 49376: 49375 is the background service
-            # (`serve --service`) the CLI talks to.
+            # phase 5 (docs/SOC.md): start the managed background service
+            # (127.0.0.1:49375, API + web UI) at boot (linger), so the
+            # browser finds it before any CLI ran. One server for CLI, Zed,
+            # browser and remote TUI: same sessions, live, one stored
+            # password (`opencode service set password`). A separate
+            # `opencode serve` makes a new password at each start.
+            # Tailscale Serve is the one way in (hosts/devil.nix).
             systemd.user.services.opencode-serve = {
               Unit = {
-                Description = "opencode serve (web UI, port 49376)";
+                Description = "opencode background service (port 49375)";
                 After = [ "network.target" ];
               };
               Service = {
-                # 127.0.0.1 only: Tailscale Serve is the one way in
-                # (hosts/devil.nix). devil has no Service and no route in the
-                # cluster; infra opencode.internal only redirects to Serve.
-                ExecStart = "${lib.getExe pkgs.opencode} serve --hostname 127.0.0.1 --port 49376";
-                Restart = "on-failure";
-                RestartSec = 5;
+                Type = "oneshot";
+                RemainAfterExit = true;
+                ExecStart = "${lib.getExe pkgs.opencode} service start";
               };
               Install.WantedBy = [ "default.target" ];
             };
