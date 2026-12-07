@@ -20,8 +20,19 @@
       );
 
       # Zed: app from the homebrew cask on darwin; HM writes only user settings (merged
-      # into Zed's own file; agent servers and SSH hosts stay there). Per project:
+      # into Zed's own file). Per project:
       # .zed/settings.json.
+      # anti: the remote projects of ai, the agents' account on devil
+      # (features/agent.nix); the agent panel runs there as ai
+      programs.zed-editor.userSettings.ssh_connections = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin [
+        {
+          host = "devil";
+          username = "ai";
+          nickname = "ai@devil";
+          projects = [ { paths = [ "/home/ai/Projects/omni" ]; } ];
+        }
+      ];
+
       programs.zed-editor = {
         enable = true;
         package = null;

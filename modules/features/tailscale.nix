@@ -8,7 +8,7 @@
     {
       home.packages = [ pkgs.tailscale ];
 
-      # Zed remote and Rex (ssh://devil, ssh://anti) use it. `tailscale nc`
+      # Zed remote (devil) and the Rex fallback (ssh://devil) use it. `tailscale nc`
       # reaches the node through tailscaled, so no MagicDNS and no tun device
       # are needed (devil has neither).
       programs.ssh.settings."devil anti" = {
