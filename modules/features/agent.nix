@@ -17,6 +17,12 @@ let
   };
   # phase 2 (push, signing, forge logins) turns on with ai's public keys
   forges = builtins.pathExists ./ai/signing.pub;
+  # the cluster (infra): API on oci's tailnet address; CA from the ConfigMap
+  # kube-root-ca.crt
+  kube = {
+    cluster = "infra";
+    server = "https://100.73.186.19:6443";
+  };
 in
 {
   # ai: the account of the coding agents on devil. Its own home, keys, tokens
@@ -42,7 +48,12 @@ in
   };
 
   flake.modules.homeManager.agent =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       home = config.home.homeDirectory;
       email = "${toString github.id}+${github.user}@users.noreply.github.com";
@@ -113,6 +124,57 @@ in
           };
         };
       };
+
+      # kubectl as ai (infra applications/devil/rbac.yaml): context `view`
+      # (default) with the long-lived token of ServiceAccount ai; context
+      # `admin` with a short ai-admin token that bf hands over (`agent kube admin`)
+      kubeConfig = {
+        home.packages = [ pkgs.kubectl ];
+        sops.secrets."kube/token" = { };
+        sops.templates.kubeconfig = {
+          path = config.home.sessionVariables.KUBECONFIG;
+          content = builtins.toJSON {
+            apiVersion = "v1";
+            kind = "Config";
+            clusters = [
+              {
+                name = kube.cluster;
+                cluster = {
+                  inherit (kube) server;
+                  certificate-authority = "${./ai/kube-ca.crt}";
+                };
+              }
+            ];
+            users = [
+              {
+                name = "ai";
+                user.token = config.sops.placeholder."kube/token";
+              }
+              {
+                name = "ai-admin";
+                user.tokenFile = "${config.xdg.configHome}/kube/admin-token";
+              }
+            ];
+            contexts = [
+              {
+                name = "view";
+                context = {
+                  inherit (kube) cluster;
+                  user = "ai";
+                };
+              }
+              {
+                name = "admin";
+                context = {
+                  inherit (kube) cluster;
+                  user = "ai-admin";
+                };
+              }
+            ];
+            current-context = "view";
+          };
+        };
+      };
     in
     {
       imports = [ modules.homeManager.opencode ];
@@ -129,6 +191,7 @@ in
           }
         ]
         ++ lib.optional forges forgeConfig
+        ++ lib.optional (builtins.pathExists ./ai/kube-ca.crt) kubeConfig
       );
     };
 
@@ -150,6 +213,14 @@ in
     # take ai's access to a repository away again
     def "agent revoke" [repo: string] {
       ^gh api -X DELETE $"repos/${github.owner}/($repo)/collaborators/${github.user}" | ignore
+    }
+
+    # cluster-admin for ai for 8 h (on anti, with infra's kubeconfig): ai then
+    # runs kubectl --context admin
+    def "agent kube admin" [] {
+      let infra = ($env.HOME | path join Projects infra)
+      ^direnv exec $infra kubectl --kubeconfig ($infra | path join kubeconfig) -n devil create token ai-admin --duration 8h
+        | ^ssh ai@devil 'umask 077; cat > ~/.config/kube/admin-token'
     }
   '';
 }

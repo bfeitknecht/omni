@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config) username;
   inherit (config.flake) modules;
@@ -20,7 +20,25 @@ in
       kata
       secrets
       tailscale
+      inputs.rex.nixosModules.default
     ];
+
+    # Rex login server: one endpoint for bf's devices,
+    # https://<account>@devil.tailac5960.ts.net:7297 (Tailscale Serve). It
+    # names the caller through tailscaled and hands the connection to that
+    # account's personal server (bf: services.rex below; ai: started on
+    # demand). ssh://devil and ssh://ai@devil keep working.
+    services.rex.loginServer =
+      let
+        bf = "tailscale:bfeitknecht@github";
+      in
+      {
+        enable = true;
+        tailscaleServe.enable = true;
+        accounts.${username}.principals = [ bf ];
+        accounts.ai.principals = [ bf ];
+        defaults.${bf} = username;
+      };
 
     documentation = {
       enable = true;
@@ -40,9 +58,9 @@ in
   flake.modules.homeManager.devil = {
     imports = [ modules.homeManager.kata ];
 
-    # Rex personal server for bf (systemd user service). Clients come in
-    # over Tailscale SSH only (ssh://devil): no own Rex tailnet node
-    # (`deviler` is gone since 2026-11-27).
+    # Rex personal server for bf (systemd user service). Clients reach it
+    # through the login server (above) or over Tailscale SSH (ssh://devil):
+    # no own Rex tailnet node (`deviler` is gone since 2026-11-27).
     services.rex.enable = true;
   };
 }
