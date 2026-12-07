@@ -74,10 +74,22 @@ identity, keys, atuin, gpg, aichat, Tailscale SSH entries, Rex hosts),
   `kubectl --context admin ...`.
 - The audit log names `system:serviceaccount:devil:ai` or `...:ai-admin`.
 
-## Phase 5: later
+## Phase 5: opencode in the browser (done 2026-12-07)
 
-- `opencode serve` as a systemd user service of ai (linger); Zed, the browser or
-  the phone reach it over the tailnet (Tailscale Serve, policy entry).
+- `opencode serve` as a systemd user service of ai on devil (linger),
+  bound to 127.0.0.1:49375 (`features/agent.nix`). Exposed via Tailscale
+  Serve on port 8443 (`hosts/devil.nix`):
+  `https://devil.tailac5960.ts.net:8443` — tailnet only, so bf's devices
+  open it in a browser with no Rex/SSH lag. Owner step: the tailnet policy
+  entry that allows bf's devices to reach devil's Serve endpoints (admin
+  console), if the default is not enough.
+- `nh os switch` is bf-only (system, needs root). ai never runs it and has
+  no sudo password — by design it has no sudo at all. Agents change the
+  flake, push, and bf switches (on devil as bf, or from anti over SSH).
+  ai may run `nh home switch` (home only, no root needed).
+
+### Later
+
 - Long-running agents (pi or similar) as services of ai.
 - Rootless podman for ai on the ext4 image (`features/kata.nix` makes only bf's
   directory today).
