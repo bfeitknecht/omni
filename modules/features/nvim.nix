@@ -3,7 +3,9 @@ let
   # The whole nvim config, as an nvf module. Built once as packages.nvim
   # (`nix run github:bfeitknecht/omni#nvim`); every home installs that package.
   # Calm: the 16 ANSI colours of the terminal (theme.nix), colour only for
-  # state, icons only in the picker and oil. Plugins load lazily (nvf's lz.n)
+  # state. Nerd Font icons where they help wayfinding (picker, oil, breadcrumbs,
+  # statusline, which-key, completion); plain text where an icon is noise.
+  # Plugins load lazily (nvf's lz.n)
   # unless they must be there at startup.
   nvim =
     { lib, pkgs, ... }:
@@ -244,9 +246,9 @@ let
 
         autocomplete.blink-cmp = {
           enable = true;
-          # the kind as text, no icons
           setupOpts.completion.menu.draw.columns = [
             [
+              "kind_icon"
               "label"
               "label_description"
             ]
@@ -256,19 +258,15 @@ let
 
         binds.whichKey = {
           enable = true;
-          setupOpts.icons.mappings = false;
+          setupOpts.icons.mappings = true;
         };
 
         git.gitsigns.enable = true;
 
-        # breadcrumbs in the winbar; click or pick to jump. icons off blanks
-        # the separator too, so set a plain one to keep the entries apart
+        # breadcrumbs in the winbar; click or pick to jump
         ui.dropbar-nvim = {
           enable = true;
-          setupOpts = {
-            icons.enable = false;
-            icons.ui.bar.separator = " > ";
-          };
+          setupOpts.icons.enable = true;
         };
 
         mini = {
@@ -278,7 +276,7 @@ let
           icons.enable = true;
           statusline = {
             enable = true;
-            setupOpts.use_icons = false;
+            setupOpts.use_icons = true;
           };
         };
 
