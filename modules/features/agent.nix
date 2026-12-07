@@ -31,6 +31,10 @@ in
       # logged in
       linger = true;
     };
+    # ai pushes over SSH, unattended: GitHub's host key is known in advance
+    # (api.github.com/meta, ssh_keys)
+    programs.ssh.knownHosts."github.com".publicKey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     home-manager.users.ai.imports = [
       modules.homeManager.default
       modules.homeManager.agent
