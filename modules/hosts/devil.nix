@@ -46,8 +46,9 @@ in
     };
 
     # phase 5 (omni docs/SOC.md): the browser reaches ai's `opencode serve`
-    # (user service, 127.0.0.1:49375) over Tailscale Serve, no Rex/SSH lag:
-    # https://devil.tailac5960.ts.net/ — tailnet only. Port 443, the port the
+    # (user service, 127.0.0.1:49376) over Tailscale Serve, no Rex/SSH lag:
+    # https://devil.tailac5960.ts.net/ — tailnet only. infra opencode.internal
+    # is a redirect to it. Port 443, the port the
     # tailnet ACL already allows to tag:devil (Rex login server uses 7297).
     # Backend port 49376: the opencode web service; 49375 is the CLI's
     # background service. Serve state persists in tailscaled; this oneshot
@@ -68,6 +69,10 @@ in
     sops.secrets."login/devil".neededForUsers = true;
     users.mutableUsers = false;
     users.users.${username} = {
+      # Pinned: /var is not on the PVC, so NixOS allocates uids again at each
+      # boot (ai before bf). Unpinned, a restart swapped bf and ai and each
+      # owned the other's home (2026-12-07). ai is 1001 (features/agent.nix).
+      uid = 1000;
       hashedPasswordFile = config.sops.secrets."login/devil".path;
       # the personal Rex server keeps its sessions while bf is logged out
       linger = true;
