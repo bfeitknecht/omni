@@ -3,6 +3,7 @@
   flake.modules.homeManager.default = { pkgs, ... }: {
     programs.ripgrep.enable = true;
     programs.fd.enable = true;
+    programs.jq.enable = true;
     programs.eza.enable = true;
     programs.bottom.enable = true;
     programs.uv.enable = true;
