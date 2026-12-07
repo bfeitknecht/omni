@@ -179,6 +179,22 @@ in
     {
       imports = [ modules.homeManager.opencode ];
 
+      # phase 5 (docs/SOC.md): opencode serve as a user service (linger), for
+      # the browser over Tailscale Serve. Bound to localhost: only Serve
+      # exposes it, on the tailnet.
+      systemd.user.services.opencode-serve = {
+        Unit = {
+          Description = "opencode serve (web UI on 127.0.0.1:49375)";
+          After = [ "network.target" ];
+        };
+        Service = {
+          ExecStart = "${lib.getExe pkgs.opencode} serve --hostname 127.0.0.1 --port 49375";
+          Restart = "on-failure";
+          RestartSec = 5;
+        };
+        Install.WantedBy = [ "default.target" ];
+      };
+
       # Rex: ai's personal server, started by the first `rex` command
       # (also over ssh://ai@devil). No hosts: it reaches no other machine.
 

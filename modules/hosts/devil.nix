@@ -14,7 +14,7 @@ in
   # registers store db at boot and keeps /init fresh across in-container switches
   flake.packages.${system}.devil = config.flake.nixosConfigurations.devil.config.system.build.tarball;
 
-  flake.modules.nixos.devil = { config, ... }: {
+  flake.modules.nixos.devil = { config, pkgs, ... }: {
     imports = with modules.nixos; [
       agent
       kata
@@ -43,6 +43,23 @@ in
     documentation = {
       enable = true;
       man.enable = true;
+    };
+
+    # phase 5 (omni docs/SOC.md): the browser reaches ai's `opencode serve`
+    # (user service, 127.0.0.1:49375) over Tailscale Serve, no Rex/SSH lag:
+    # https://devil.tailac5960.ts.net:8443 — tailnet only. Port 8443, because
+    # the Rex login server already uses Serve on 7297. Serve state persists in
+    # tailscaled; this oneshot just makes sure it is set after a restart.
+    systemd.services.tailscale-serve-opencode = {
+      description = "Expose ai's opencode serve via Tailscale Serve on 8443";
+      after = [ "tailscaled.service" ];
+      wants = [ "tailscaled.service" ];
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=8443 http://127.0.0.1:49375";
+      };
     };
 
     # declarative password
