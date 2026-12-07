@@ -197,7 +197,7 @@ in
 
   # bf turns ai's push access on and off per repository: `agent allow omni`,
   # `agent revoke omni`. On devil, allow also accepts the GitHub invitation
-  # as ai.
+  # as ai and clones the repository to /home/ai/Projects.
   flake.modules.homeManager.user.programs.nushell.extraConfig = ''
     # give ai push access to a GitHub repository
     def "agent allow" [repo: string] {
@@ -205,6 +205,10 @@ in
       if ("/home/ai" | path exists) {
         let ids = (^sudo -iu ai gh api user/repository_invitations | from json | where repository.full_name == $"${github.owner}/($repo)" | get id)
         for id in $ids { ^sudo -iu ai gh api -X PATCH $"user/repository_invitations/($id)" | ignore }
+        let dir = $"/home/ai/Projects/($repo)"
+        if (^sudo -iu ai test -e $dir | complete).exit_code != 0 {
+          ^sudo -iu ai git clone -q $"git@github.com:${github.owner}/($repo).git" $dir
+        }
       } else {
         print "accept the invitation on devil: agent allow again there, or sudo -iu ai gh api user/repository_invitations"
       }
