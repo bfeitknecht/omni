@@ -261,10 +261,14 @@ let
 
         git.gitsigns.enable = true;
 
-        # breadcrumbs in the winbar; click or pick to jump
+        # breadcrumbs in the winbar; click or pick to jump. icons off blanks
+        # the separator too, so set a plain one to keep the entries apart
         ui.dropbar-nvim = {
           enable = true;
-          setupOpts.icons.enable = false;
+          setupOpts = {
+            icons.enable = false;
+            icons.ui.bar.separator = " > ";
+          };
         };
 
         mini = {

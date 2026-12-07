@@ -11,6 +11,7 @@
         };
         # after the features' own config, so the user module can override it
         extraConfig = lib.mkOrder 1400 ''
+          alias nv = nvim
           use user *
         '';
       };

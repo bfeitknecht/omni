@@ -48,6 +48,9 @@
           (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin ''
             [[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
           '')
+          (lib.mkOrder 1000 ''
+            alias nv='nvim'
+          '')
         ];
       };
 
