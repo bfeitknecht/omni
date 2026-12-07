@@ -22,9 +22,11 @@ in
   # ai: the account of the coding agents on devil. Its own home, keys, tokens
   # and Rex server; no sudo, no access to bf's home, no way to anti. bf and
   # bf's devices reach it as ai@devil over Tailscale SSH (Zed remote, Rex).
-  flake.modules.nixos.agent = {
+  flake.modules.nixos.agent = { pkgs, ... }: {
     users.users.ai = {
       isNormalUser = true;
+      # the same login shell as bf (system/linux.nix): zsh, then the HM shell setup
+      shell = pkgs.zsh;
       # its Rex server and long-running agents keep running while nobody is
       # logged in
       linger = true;
