@@ -29,7 +29,9 @@ Long answers cost me effort. So:
 - No destructive action without my explicit "yes" in this session: deleting files or
   branches, `git push --force`, `git reset --hard`, history rewrites, `rm -rf`,
   dropping data, deleting cloud or cluster resources.
-- Do not commit, push, tag or open pull requests unless I ask.
+- Commit and push your finished work yourself, after the formatter, the linter and
+  the tests pass. One commit per change. Do not tag, release or open pull requests
+  unless I ask.
 - Do not change system configuration. My machines are declared in omni
   (`~/Projects/omni`): NixOS, nix-darwin, Home Manager. If a tool or a setting
   is missing, tell me the change to make in omni. Do not run `nh os switch`,
