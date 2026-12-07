@@ -65,6 +65,14 @@ in
       };
     };
 
+    # Direct tailnet path on the LAN. In the pod, tailscaled knows only its pod
+    # IP, and the Zyxel does not hairpin, so LAN peers (anti) went via DERP
+    # (fra, ~35 ms). infra maps hostPort 41641/udp on rzbl to this port, and
+    # tailscaled offers that address as an extra endpoint. The IP follows the
+    # Deployment's nodeSelector (rzbl, 10.10.20.11): change both together.
+    services.tailscale.port = 41641;
+    systemd.services.tailscaled.environment.TS_DEBUG_PRETENDPOINT = "10.10.20.11:41641";
+
     # declarative password
     sops.secrets."login/devil".neededForUsers = true;
     users.mutableUsers = false;
