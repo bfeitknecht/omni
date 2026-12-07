@@ -78,11 +78,10 @@ identity, keys, atuin, gpg, aichat, Tailscale SSH entries, Rex hosts),
 
 - `opencode serve` as a systemd user service of ai on devil (linger),
   bound to 127.0.0.1:49375 (`features/agent.nix`). Exposed via Tailscale
-  Serve on port 8443 (`hosts/devil.nix`):
-  `https://devil.tailac5960.ts.net:8443` — tailnet only, so bf's devices
-  open it in a browser with no Rex/SSH lag. Owner step: the tailnet policy
-  entry that allows bf's devices to reach devil's Serve endpoints (admin
-  console), if the default is not enough.
+  Serve on port 443 (`hosts/devil.nix`):
+  `https://devil.tailac5960.ts.net/` — tailnet only; the ACL already allows
+  `tcp:443` to `tag:devil`. bf's devices open it in a browser with no
+  Rex/SSH lag.
 - `nh os switch` is bf-only (system, needs root). ai never runs it and has
   no sudo password — by design it has no sudo at all. Agents change the
   flake, push, and bf switches (on devil as bf, or from anti over SSH).
