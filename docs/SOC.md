@@ -57,15 +57,18 @@ devices pick the account; ai sees only its own sessions. Check before the switch
 that bf's sessions survive (bf's personal server becomes the login server's bf
 server). Docs: superlogical.com/rex/docs (Server Modes, Login Server).
 
-## Phase 4: kubectl for ai (infra + omni)
+## Phase 4: kubectl for ai (done 2026-12-07)
 
-- infra: ServiceAccount `ai` with ClusterRole `view` (a long-lived token,
-  revocable by deleting its Secret); ServiceAccount `ai-admin` bound to
-  `cluster-admin`, tokens only on demand.
-- omni: kubectl for ai; kubeconfig from `ai.sops.yaml` (view token);
-  `agent kube admin` for bf on devil: `kubectl create token ai-admin --duration 8h`
-  and hand it to ai (`sudo -iu ai`).
-- The audit log names `ai`.
+- infra (`applications/devil/rbac.yaml`, v1.121.1): ServiceAccount `ai` with
+  ClusterRole `view` plus `ai-view-cluster` (nodes, PVs, StorageClasses, CRDs,
+  Gateway API routes; read only). Its token is in Secret `ai-token` (delete
+  the Secret to revoke it). ServiceAccount `ai-admin` has `cluster-admin` and
+  no stored token.
+- omni: ai has kubectl; `~/.config/kube/config` (sops template) has context
+  `view` (default, token in `ai.sops.yaml` under `kube/token`) and `admin`.
+- Admin for 8 h: `agent kube admin` (bf, on anti). ai then runs
+  `kubectl --context admin ...`.
+- The audit log names `system:serviceaccount:devil:ai` or `...:ai-admin`.
 
 ## Phase 5: later
 
