@@ -48,14 +48,18 @@ identity, keys, atuin, gpg, aichat, Tailscale SSH entries, Rex hosts),
 - Agents on anti stay (bf's keys): one-off work and GUI apps that start a
   local agent. Repository work goes to ai on devil.
 
-## Phase 3: Rex login server
+## Phase 3: Rex login server (done 2026-12-07)
 
-The NixOS module of the Rex flake has `services.rex.loginServer` (`accounts`,
-`principals`). One root service; accounts `bf` (your Tailscale login,
-`peer:<bf uid>`) and `ai` (your Tailscale login, `peer:<ai uid>`). Your
-devices pick the account; ai sees only its own sessions. Check before the switch
-that bf's sessions survive (bf's personal server becomes the login server's bf
-server). Docs: superlogical.com/rex/docs (Server Modes, Login Server).
+- devil (`hosts/devil.nix`): `services.rex.loginServer` with Tailscale Serve
+  on `https://devil.tailac5960.ts.net:7297`. Accounts `bf` (default) and `ai`,
+  both for `tailscale:bfeitknecht@github`. It hands each connection to that
+  account's personal server, so the sessions are the same as over SSH.
+- anti is user-owned since 2026-12-07 (no `tag:anti`): Serve forwards no
+  identity for tagged devices, and devil's userspace tailscaled cannot use a
+  `tailnet://` listener. The tailnet policy treats anti like the other
+  personal devices (`autogroup:member`, `posture:personal`).
+- Rex hosts on anti: `devil` (bf) and `ai`, both through the login server.
+  Fallback: `ssh://devil`, `ssh://ai@devil`.
 
 ## Phase 4: kubectl for ai (done 2026-12-07)
 
