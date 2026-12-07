@@ -38,12 +38,12 @@ identity, keys, atuin, gpg, aichat, Tailscale SSH entries, Rex hosts),
 - Commits of ai are signed and "Verified" by `knechtian`. `tea` reads Forgejo
   as `ai`; nobody pushes there.
 - GitHub's SSH host key is in devil's `/etc/ssh/ssh_known_hosts`.
-- A new repo for ai (bf on devil, nushell):
-
-  ```nu
-  agent allow <repo>
-  sudo -iu ai git clone git@github.com:bfeitknecht/<repo>.git /home/ai/Projects/<repo>
-  ```
+- Push access per repository (bf, nushell): `agent allow <repo>` invites
+  `knechtian`; on devil it also accepts as ai and clones the repository to
+  `/home/ai/Projects/<repo>`. `agent revoke <repo>` takes the access away;
+  ai can also remove itself (`DELETE repos/<owner>/<repo>/collaborators/knechtian`).
+- Allowed since 2026-12-07: apex, bfeitknecht, exhib, finma, glob, infra,
+  omni, syndicate, thyme.
 
 - Agents on anti stay (bf's keys): one-off work and GUI apps that start a
   local agent. Repository work goes to ai on devil.
