@@ -28,6 +28,9 @@ in
       # ai in agent.nix)
       sops.age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
 
+      # interactive sops runs (edit/decrypt) find the key without flags
+      home.sessionVariables.SOPS_AGE_KEY_FILE = "${config.xdg.configHome}/sops/age/keys.txt";
+
       # sops-nix's own entry has no order; it must run after the launchd agent/systemd
       # unit exists, else bootstrap fails on a first switch. Order only, script stays sops-nix's.
       home.activation.sops-nix = {
