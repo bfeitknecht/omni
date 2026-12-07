@@ -71,6 +71,8 @@ in
     # tailscaled offers that address as an extra endpoint. The IP follows the
     # Deployment's nodeSelector (rzbl, 10.10.20.11): change both together.
     services.tailscale.port = 41641;
+    # the NixOS firewall drops unsolicited UDP to it otherwise
+    services.tailscale.openFirewall = true;
     systemd.services.tailscaled.environment.TS_DEBUG_PRETENDPOINT = "10.10.20.11:41641";
 
     # declarative password
