@@ -31,6 +31,8 @@ in
   flake.modules.nixos.agent = { pkgs, ... }: {
     users.users.ai = {
       isNormalUser = true;
+      # pinned, bf is 1000 (hosts/devil.nix: devil allocates uids at each boot)
+      uid = 1001;
       # the same login shell as bf (system/linux.nix): zsh, then the HM shell setup
       shell = pkgs.zsh;
       # its Rex server and long-running agents keep running while nobody is
@@ -199,11 +201,10 @@ in
                 After = [ "network.target" ];
               };
               Service = {
-                # 0.0.0.0: Traefik reaches opencode.internal via the host's LAN
-                # address (infra applications/devil/opencode-internal.yaml);
-                # Tailscale Serve proxies via 127.0.0.1. The tailnet ACL blocks
-                # direct access; on the LAN the Traefik allowlist applies.
-                ExecStart = "${lib.getExe pkgs.opencode} serve --hostname 0.0.0.0 --port 49376";
+                # 127.0.0.1 only: Tailscale Serve is the one way in
+                # (hosts/devil.nix). devil has no Service and no route in the
+                # cluster; infra opencode.internal only redirects to Serve.
+                ExecStart = "${lib.getExe pkgs.opencode} serve --hostname 127.0.0.1 --port 49376";
                 Restart = "on-failure";
                 RestartSec = 5;
               };
