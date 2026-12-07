@@ -18,7 +18,7 @@
     };
 
   # anti: only tailscaled (launchd daemon) runs Tailscale SSH on macOS, no menu bar icon.
-  # First start: `sudo tailscale up --ssh --accept-routes --advertise-tags=tag:anti`.
+  # First start: docs/bootstrap.md (user-owned node, no tag).
   flake.modules.darwin.tailscale = {
     services.tailscale.enable = true;
     # nix-darwin links /etc/resolver/ts.net into /etc/static; tailscaled

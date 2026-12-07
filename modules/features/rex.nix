@@ -18,13 +18,14 @@
   };
 
   # the hosts in the Rex app and CLI, on the clients: bf's and ai's servers
-  # on devil
+  # on devil, through its login server (hosts/devil.nix). Fallback if the
+  # login server is down: rex -S ssh://devil, rex -S ssh://ai@devil.
   flake.modules.homeManager.user =
     { config, lib, ... }:
     {
       programs.rex.config = lib.mkIf (!config.services.rex.enable) ''
-        rex.host{ label = "devil", endpoint = "ssh://devil" }
-        rex.host{ label = "ai", endpoint = "ssh://ai@devil" }
+        rex.host{ label = "devil", endpoint = "https://bf@devil.tailac5960.ts.net:7297" }
+        rex.host{ label = "ai", endpoint = "https://ai@devil.tailac5960.ts.net:7297" }
       '';
     };
 }

@@ -23,8 +23,10 @@ After the first switch, by hand:
 
 1. Open Ghostty; log out and in once (Finder and trackpad apply then).
 2. Tailscale (the open-source tailscaled, no app):
-   `sudo tailscale up --ssh --accept-routes --hostname=anti --advertise-tags=tag:anti`,
-   open the link. Check `ssh devil hostname`.
+   `sudo tailscale up --ssh --accept-routes --hostname=anti`, open the link,
+   log in as yourself (no tag: the Rex login server on devil needs the
+   Tailscale identity), disable key expiry for anti in the admin console.
+   Check `ssh devil hostname` and `rex -S devil ls`.
 3. Clone the repos to `~/Projects/<repo>` (`git@github.com:bfeitknecht/<repo>.git`).
 4. infra: `cd talos; topf talosconfig` and `topf kubeconfig | save -f ../kubeconfig`.
 5. Check the internal CA: `security verify-cert -c ~/Projects/omni/certs/internal-ca.crt`.
