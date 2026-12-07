@@ -176,7 +176,11 @@ let
           # the signature line of the function you are in, at the top
           context = {
             enable = true;
-            setupOpts.max_lines = 3;
+            setupOpts = {
+              max_lines = 3;
+              # nerd/unicode separator instead of the ascii dashes
+              separator = "─";
+            };
           };
         };
         languages = {
@@ -276,7 +280,34 @@ let
           icons.enable = true;
           statusline = {
             enable = true;
-            setupOpts.use_icons = true;
+            setupOpts = {
+              use_icons = true;
+              # the filename is path:line:col, copyable and jumpable with gF
+              # (nvim itself takes `nvim +line path`); the location is
+              # line/total. fileinfo (encoding, size) is dropped: crowded.
+              content.active = mkLuaInline ''
+                function()
+                  local mode, mode_hl = MiniStatusline.section_mode({ trunc_width = 120 })
+                  local git         = MiniStatusline.section_git({ trunc_width = 40 })
+                  local diff        = MiniStatusline.section_diff({ trunc_width = 75 })
+                  local diagnostic  = MiniStatusline.section_diagnostics({ trunc_width = 75 })
+                  local lsp         = MiniStatusline.section_lsp({ trunc_width = 75 })
+                  local name = vim.api.nvim_buf_get_name(0)
+                  local pos = vim.api.nvim_win_get_cursor(0)
+                  local total = vim.api.nvim_buf_line_count(0)
+                  local filename = ("%s:%d:%d"):format(name, pos[1], pos[2] + 1)
+                  local location = ("%d/%d"):format(pos[1], total)
+                  return MiniStatusline.combine_groups({
+                    { hl = mode_hl,                 strings = { mode } },
+                    { hl = 'MiniStatuslineDevinfo', strings = { git, diff, diagnostic, lsp } },
+                    '%<',
+                    { hl = 'MiniStatuslineFilename', strings = { filename } },
+                    '%=',
+                    { hl = 'MiniStatuslineFileinfo', strings = { vim.bo.filetype, location } },
+                  })
+                end
+              '';
+            };
           };
         };
 
