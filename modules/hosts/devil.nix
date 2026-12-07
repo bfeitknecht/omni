@@ -47,18 +47,19 @@ in
 
     # phase 5 (omni docs/SOC.md): the browser reaches ai's `opencode serve`
     # (user service, 127.0.0.1:49375) over Tailscale Serve, no Rex/SSH lag:
-    # https://devil.tailac5960.ts.net:8443 — tailnet only. Port 8443, because
-    # the Rex login server already uses Serve on 7297. Serve state persists in
-    # tailscaled; this oneshot just makes sure it is set after a restart.
+    # https://devil.tailac5960.ts.net/ — tailnet only. Port 443, the port the
+    # tailnet ACL already allows to tag:devil (Rex login server uses 7297).
+    # Serve state persists in tailscaled; this oneshot just makes sure it is
+    # set after a restart.
     systemd.services.tailscale-serve-opencode = {
-      description = "Expose ai's opencode serve via Tailscale Serve on 8443";
+      description = "Expose ai's opencode serve via Tailscale Serve on 443";
       after = [ "tailscaled.service" ];
       wants = [ "tailscaled.service" ];
       wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=8443 http://127.0.0.1:49375";
+        ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=443 http://127.0.0.1:49375";
       };
     };
 
