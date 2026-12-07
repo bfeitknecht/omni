@@ -3,7 +3,8 @@ let
   inherit (config.flake) modules;
   aiSopsFile = ../../secrets/ai.sops.yaml;
 
-  # ai on the forges: the GitHub machine user and the Forgejo user (docs/SOC.md)
+  # ai on the forges (docs/SOC.md): the GitHub machine user pushes and signs.
+  # Forgejo is SSO only and mirrors GitHub, so ai only reads there (tea).
   github = {
     user = "knechtian";
     # gh api users/knechtian --jq .id
@@ -13,7 +14,6 @@ let
   forgejo = {
     host = "git.0xbf.ch";
     user = "ai";
-    owner = "bf";
   };
   # phase 2 (push, signing, forge logins) turns on with ai's public keys
   forges = builtins.pathExists ./ai/signing.pub;
@@ -61,19 +61,13 @@ in
           ".ssh/signing.pub".source = ./ai/signing.pub;
         };
 
-        programs.ssh.settings = {
-          "github.com" = {
-            user = "git";
-            identityFile = "~/.ssh/push";
-          };
-          ${forgejo.host} = {
-            user = "git";
-            identityFile = "~/.ssh/push";
-          };
+        programs.ssh.settings."github.com" = {
+          user = "git";
+          identityFile = "~/.ssh/push";
         };
 
         # every commit and tag signed with the SSH key: "Verified" on GitHub
-        # (signing key of knechtian) and Forgejo (verified key of ai)
+        # (signing key of knechtian)
         programs.git.settings = {
           user = {
             name = github.user;
@@ -87,7 +81,8 @@ in
         };
         xdg.configFile."git/allowed_signers".text = "${email} ${builtins.readFile ./ai/signing.pub}";
 
-        # gh and tea logins from the tokens; the files hold them, no env var
+        # gh and tea (read only) logins from the tokens; the files hold them,
+        # no env var
         sops.templates = {
           "gh-hosts" = {
             path = "${config.xdg.configHome}/gh/hosts.yml";
@@ -135,10 +130,9 @@ in
   # `agent revoke omni`. On devil, allow also accepts the GitHub invitation
   # as ai.
   flake.modules.homeManager.user.programs.nushell.extraConfig = ''
-    # give ai push access to a repository on GitHub and Forgejo
+    # give ai push access to a GitHub repository
     def "agent allow" [repo: string] {
       ^gh api -X PUT $"repos/${github.owner}/($repo)/collaborators/${github.user}" -f permission=push | ignore
-      ^tea api -X PUT $"repos/${forgejo.owner}/($repo)/collaborators/${forgejo.user}" -f permission=write | ignore
       if ("/home/ai" | path exists) {
         let ids = (^sudo -iu ai gh api user/repository_invitations | from json | where repository.full_name == $"${github.owner}/($repo)" | get id)
         for id in $ids { ^sudo -iu ai gh api -X PATCH $"user/repository_invitations/($id)" | ignore }
@@ -150,7 +144,6 @@ in
     # take ai's access to a repository away again
     def "agent revoke" [repo: string] {
       ^gh api -X DELETE $"repos/${github.owner}/($repo)/collaborators/${github.user}" | ignore
-      ^tea api -X DELETE $"repos/${forgejo.owner}/($repo)/collaborators/${forgejo.user}" | ignore
     }
   '';
 }

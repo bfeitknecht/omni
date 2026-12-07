@@ -5,15 +5,15 @@ keeps the summary.
 
 ## Target
 
-| Area    | bf                             | ai (coding agents on devil)                                       |
-| ------- | ------------------------------ | ----------------------------------------------------------------- |
-| Home    | `homeManager.default` + `user` | `homeManager.default` + `agent` (+ `opencode`)                    |
-| Secrets | `secrets/secrets.sops.yaml`    | `secrets/ai.sops.yaml` (ai's age key + bf's keys)                 |
-| Commit  | GPG key                        | own SSH signing key ("Verified")                                  |
-| Push    | own SSH keys                   | GitHub machine user + Forgejo user `ai`, per repo as collaborator |
-| Rex     | own server                     | own server; bf connects to both                                   |
-| kubectl | topf admin kubeconfig (24 h)   | ServiceAccount `ai`: view always, admin on demand (8 h)           |
-| Reach   | anti, devil                    | devil only; no sudo; cannot read `/home/bf`                       |
+| Area    | bf                             | ai (coding agents on devil)                                                           |
+| ------- | ------------------------------ | ------------------------------------------------------------------------------------- |
+| Home    | `homeManager.default` + `user` | `homeManager.default` + `agent` (+ `opencode`)                                        |
+| Secrets | `secrets/secrets.sops.yaml`    | `secrets/ai.sops.yaml` (ai's age key + bf's keys)                                     |
+| Commit  | GPG key                        | own SSH signing key ("Verified")                                                      |
+| Push    | own SSH keys                   | GitHub machine user `knechtian`, per repo as collaborator; Forgejo (mirror) read only |
+| Rex     | own server                     | own server; bf connects to both                                                       |
+| kubectl | topf admin kubeconfig (24 h)   | ServiceAccount `ai`: view always, admin on demand (8 h)                               |
+| Reach   | anti, devil                    | devil only; no sudo; cannot read `/home/bf`                                           |
 
 Module layout: `homeManager.default` (every account), `homeManager.user` (bf:
 identity, keys, atuin, gpg, aichat, Tailscale SSH entries, Rex hosts),
@@ -35,8 +35,9 @@ Do the steps in this order. Commands are nushell.
    5. Settings → Developer settings → Personal access tokens → Tokens (classic):
       scopes `repo`, `workflow`, `read:org`; expiry 90 days. Keep it in Proton Pass
       (phase 2 puts it into `ai.sops.yaml`).
-2. **Forgejo user** (git.0xbf.ch, as admin): user `ai`, flag "Restricted" (sees
-   only repos it is added to). Make its token later, logged in as `ai`.
+2. **Forgejo user** (done 2026-12-07): `ai`, restricted, created with
+   `forgejo admin user create` over `kubectl exec` (Forgejo is SSO only, the web
+   admin is bf through authentik). Its token is in Proton Pass.
 3. **infra: tailnet policy.** Your devices and anti may log in to devil as `bf`
    and `ai`. devil reaches anti no more (no grant, no SSH rule). Update the tests.
 4. **devil: commit, push, switch** (in `~/.config/omni`):
@@ -108,8 +109,7 @@ with dummy keys. It turns on when `modules/features/ai/signing.pub` exists.
 ### 2.1 You: keys and tokens (devil, as bf, in `~/.config/omni`)
 
 Needs: phase 1 done (`secrets/ai.sops.yaml` exists), the GitHub token of
-`knechtian`, a Forgejo token of `ai` (log in as `ai`, Settings → Applications,
-scopes: repository read/write, user read).
+`knechtian`, the Forgejo token of `ai` (Proton Pass).
 
 ```nu
 let d = (mktemp -d)
@@ -133,20 +133,21 @@ secret, and their presence turns on the phase 2 config.
 ### 2.2 Code (prepared)
 
 - `agent.nix`, active once `ai/signing.pub` exists: sops secrets `ssh/push`,
-  `ssh/signing`; SSH hosts `github.com` and `git.0xbf.ch` with the push key; git
+  `ssh/signing`; SSH host `github.com` with the push key; git
   identity `knechtian` + noreply address; SSH commit signing
   (`gpg.format = ssh`, `commit.gpgsign`, allowed signers); gh and tea logins
-  from the tokens (sops templates, no token in env vars).
+  from the tokens (sops templates, no token in env vars; tea reads only:
+  Forgejo mirrors GitHub, nobody pushes there).
 - `agent allow <repo>` / `agent revoke <repo>` (nushell, bf): add or remove
-  `knechtian` (GitHub) and `ai` (Forgejo) as collaborator with push rights.
+  `knechtian` as collaborator with push rights (GitHub only).
   `agent allow` on devil also accepts the GitHub invitation as ai.
 
 ### 2.3 You: forges
 
 - GitHub, logged in as `knechtian`: Settings → SSH and GPG keys → `push.pub` as
   **Authentication key**, `signing.pub` as **Signing key**.
-- Forgejo, logged in as `ai`: Settings → SSH/GPG keys → add `push.pub`; add
-  `signing.pub` and verify it (Forgejo shows the command).
+- Forgejo: nothing. ai cannot log in to the web (SSO only) and does not push
+  there.
 
 ### 2.4 You: commit, switch, allow a repo, check
 
