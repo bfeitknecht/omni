@@ -49,8 +49,9 @@ in
     # (user service, 127.0.0.1:49375) over Tailscale Serve, no Rex/SSH lag:
     # https://devil.tailac5960.ts.net/ — tailnet only. Port 443, the port the
     # tailnet ACL already allows to tag:devil (Rex login server uses 7297).
-    # Serve state persists in tailscaled; this oneshot just makes sure it is
-    # set after a restart.
+    # Backend port 49376: the opencode web service; 49375 is the CLI's
+    # background service. Serve state persists in tailscaled; this oneshot
+    # just makes sure it is set after a restart.
     systemd.services.tailscale-serve-opencode = {
       description = "Expose ai's opencode serve via Tailscale Serve on 443";
       after = [ "tailscaled.service" ];
@@ -59,7 +60,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=443 http://127.0.0.1:49375";
+        ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=443 http://127.0.0.1:49376";
       };
     };
 

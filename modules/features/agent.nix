@@ -190,12 +190,12 @@ in
             sops.defaultSopsFile = lib.mkIf (builtins.pathExists aiSopsFile) aiSopsFile;
           }
           {
-            # phase 5 (docs/SOC.md): opencode serve as a user service (linger),
-            # for the browser over Tailscale Serve. Bound to localhost: only
-            # Serve exposes it, on the tailnet.
+            # phase 5 (docs/SOC.md): opencode serve (API + web UI) as a user
+            # service (linger). Port 49376: 49375 is the background service
+            # (`serve --service`) the CLI talks to.
             systemd.user.services.opencode-serve = {
               Unit = {
-                Description = "opencode serve (web UI on 127.0.0.1:49375)";
+                Description = "opencode serve (web UI, port 49376)";
                 After = [ "network.target" ];
               };
               Service = {
@@ -203,7 +203,7 @@ in
                 # address (infra applications/devil/opencode-internal.yaml);
                 # Tailscale Serve proxies via 127.0.0.1. The tailnet ACL blocks
                 # direct access; on the LAN the Traefik allowlist applies.
-                ExecStart = "${lib.getExe pkgs.opencode} serve --hostname 0.0.0.0 --port 49375";
+                ExecStart = "${lib.getExe pkgs.opencode} serve --hostname 0.0.0.0 --port 49376";
                 Restart = "on-failure";
                 RestartSec = 5;
               };
