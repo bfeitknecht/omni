@@ -199,7 +199,11 @@ in
                 After = [ "network.target" ];
               };
               Service = {
-                ExecStart = "${lib.getExe pkgs.opencode} serve --hostname 127.0.0.1 --port 49375";
+                # 0.0.0.0: Traefik reaches opencode.internal via the host's LAN
+                # address (infra applications/devil/opencode-internal.yaml);
+                # Tailscale Serve proxies via 127.0.0.1. The tailnet ACL blocks
+                # direct access; on the LAN the Traefik allowlist applies.
+                ExecStart = "${lib.getExe pkgs.opencode} serve --hostname 0.0.0.0 --port 49375";
                 Restart = "on-failure";
                 RestartSec = 5;
               };
