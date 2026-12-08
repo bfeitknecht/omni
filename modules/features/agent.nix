@@ -237,6 +237,12 @@ in
       }
     }
 
+    # one-time link (5 min) that signs this browser in to ai's opencode on devil
+    def "agent pair" [] {
+      let cmd = [opencode pair --url https://devil.tailac5960.ts.net]
+      if ("/home/ai" | path exists) { ^sudo -iu ai ...$cmd } else { ^ssh ai@devil ...$cmd }
+    }
+
     # take ai's access to a repository away again
     def "agent revoke" [repo: string] {
       ^gh api -X DELETE $"repos/${github.owner}/($repo)/collaborators/${github.user}" | ignore
