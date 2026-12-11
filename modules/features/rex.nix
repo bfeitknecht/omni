@@ -7,9 +7,10 @@
     imports = [ inputs.rex.homeManagerModules.default ];
 
     programs.rex = {
-      # the flake's package on every host, macOS too: the `rex` CLI (the
-      # darwin release zip has only the binary; the Rex app has no Nix
-      # package and no Homebrew cask yet)
+      # the flake's package on every host, macOS too: the `rex` CLI. On
+      # macOS the app comes from the rex-app cask (hosts/anti.nix). The cask
+      # also links a `rex` into /opt/homebrew/bin, but nushell does not load
+      # Homebrew's PATH, so the flake's CLI stays.
       enable = true;
       config = ''
         rex.bind("cmd+k", "session.switch")

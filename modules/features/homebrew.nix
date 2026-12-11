@@ -20,6 +20,7 @@ in
           "homebrew/homebrew-cask" = inputs.homebrew-cask;
           "mikker/homebrew-tap" = inputs.homebrew-dinky;
           "saffsanity/homebrew-sill" = inputs.homebrew-sill;
+          "sylvanfranklin/homebrew-raymarch" = inputs.homebrew-raymarch;
         };
       };
 
@@ -48,11 +49,23 @@ in
             "dev.kdrag0n.MacVirt" # OrbStack
             "ch.protonvpn.mac"
             "mo.com.sleeplessmind.kindaVim"
+            "com.superlogical.rex"
           ]
           (_: {
             SUEnableAutomaticChecks = false;
             SUAutomaticallyUpdate = false;
           })
+        //
+          lib.genAttrs
+            [
+              # Mozilla: the enterprise policies, read from the defaults domain
+              "org.mozilla.firefox"
+              "org.mozilla.thunderbird"
+            ]
+            (_: {
+              EnterprisePoliciesEnabled = true;
+              DisableAppUpdate = true;
+            })
         // {
           # its own updater
           "me.saffer.sill.mac".updateCheck = false;
