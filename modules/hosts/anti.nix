@@ -20,6 +20,8 @@ in
       ## development
       "zed"
       "ghostty"
+      "rex-app"
+      "opencode-desktop"
       "orbstack"
       "utm"
       "saffsanity/sill/sill"
@@ -27,6 +29,9 @@ in
       "proton-mail"
       "proton-pass"
       "protonvpn"
+      ## web and mail
+      "firefox"
+      "thunderbird"
       ## creating
       "obsidian"
       "prusaslicer"
@@ -38,6 +43,7 @@ in
       "signal"
       "discord"
       ## rice: the tiler and the vim motions
+      "sylvanfranklin/raymarch/raymarch"
       "mikker/tap/dinky"
       "kindavim"
       "vorssaint"
