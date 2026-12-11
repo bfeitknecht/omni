@@ -89,8 +89,6 @@ in
   };
 
   flake.modules.homeManager.devil = {
-    imports = [ modules.homeManager.kata ];
-
     # Rex personal server for bf (systemd user service). Clients reach it
     # through the login server (above) or over Tailscale SSH (ssh://devil):
     # no own Rex tailnet node (`deviler` is gone since 2026-11-27).

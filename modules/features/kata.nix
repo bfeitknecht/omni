@@ -1,12 +1,19 @@
-{ inputs, config, ... }:
+{ inputs, ... }:
 let
-  inherit (config) username;
   containers = "/var/lib/containers-storage";
 in
 {
   # NixOS as a container image inside a Kata VM (the infra repository runs it)
   flake.modules.nixos.kata =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      users = lib.attrNames (lib.filterAttrs (_: u: u.isNormalUser) config.users.users);
+    in
     {
       imports = [ "${inputs.nixpkgs}/nixos/modules/profiles/docker-container.nix" ];
 
@@ -40,7 +47,8 @@ in
       #    (tmpfiles skips /dev on a switch, so it cannot).
       #  - images do not unpack on virtiofs (/ and /home: "permission
       #    denied"), so they live in an ext4 file on the PVC (sparse,
-      #    64G), loop-mounted here. Each user gets a directory (storage.conf below).
+      #    64G), loop-mounted here. Each normal user (bf, ai) gets a
+      #    directory there, and rootless podman stores its images in it.
       systemd.services.containers-storage = {
         description = "device nodes and ext4 image for podman";
         wantedBy = [ "multi-user.target" ];
@@ -69,17 +77,14 @@ in
           fi
           mkdir -p "$mnt"
           mountpoint -q "$mnt" || mount -o loop "$img" "$mnt"
-          install -d -o ${username} -g users -m 0700 "$mnt/${username}"
+          for user in ${lib.escapeShellArgs users}; do
+            install -d -o "$user" -g users -m 0700 "$mnt/$user"
+          done
           # rootless podman warns when / is not a shared mount
           mount --make-rshared /
         '';
       };
+      # podman expands $USER itself
+      virtualisation.containers.storage.settings.storage.rootless_storage_path = "${containers}/$USER";
     };
-
-  # rootless podman stores its images on the ext4 image (above), not on virtiofs
-  flake.modules.homeManager.kata.xdg.configFile."containers/storage.conf".text = ''
-    [storage]
-    driver = "overlay"
-    graphroot = "${containers}/${username}"
-  '';
 }
