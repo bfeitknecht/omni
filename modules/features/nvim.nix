@@ -248,8 +248,11 @@ let
         utility.undotree.enable = true;
         utility.direnv.enable = true;
 
+        # no suggestions while typing: <C-Space> opens the menu
         autocomplete.blink-cmp = {
           enable = true;
+          setupOpts.completion.ghost_text.enabled = false;
+          setupOpts.completion.menu.auto_show = false;
           setupOpts.completion.menu.draw.columns = [
             [
               "kind_icon"
