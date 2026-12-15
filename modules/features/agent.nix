@@ -27,7 +27,7 @@ in
 {
   # ai: the account of the coding agents on devil. Its own home, keys, tokens
   # and Rex server; no sudo, no access to bf's home, no way to anti. bf and
-  # bf's devices reach it as ai@devil over Tailscale SSH (Zed remote, Rex).
+  # bf's devices reach it through the Rex login server (host `ai`).
   flake.modules.nixos.agent = { pkgs, ... }: {
     users.users.ai = {
       isNormalUser = true;
@@ -250,10 +250,16 @@ in
 
     # cluster-admin for ai for 8 h (on anti, with infra's kubeconfig): ai then
     # runs kubectl --context admin
+    # Rex carries it: the tailnet policy admits no Tailscale SSH as ai, but the
+    # Rex login server lets bf's devices act as ai (host label `ai`).
     def "agent kube admin" [] {
       let infra = ($env.HOME | path join Projects infra)
+      let f = (mktemp)
+      ^chmod 600 $f
       ^direnv exec $infra kubectl --kubeconfig ($infra | path join kubeconfig) -n devil create token ai-admin --duration 8h
-        | ^ssh ai@devil 'umask 077; cat > ~/.config/kube/admin-token'
+        | save -f $f
+      ^rex cp $f ai:.config/kube/admin-token
+      rm $f
     }
   '';
 }
