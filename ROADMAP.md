@@ -17,6 +17,117 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 - [ ] **GitHub sweep:** mark the repos still in use, archive the rest (owner decides, list from `gh repo list`).
 - [x] CLI logins (2026-12-03), Rex on the phone, age key backup (infra ROADMAP).
 
+## Plan: AI, forge and keys (2026-12-15)
+
+Decided with bf in a plan session. Source note: `.private/ai.md`. The infra steps (gateway,
+backups, knot and spindle, Renovate and Forgejo removal) are in infra `ROADMAP.md`, same
+heading. Step numbers are shared.
+
+| Area      | Decision                                                                                                                                                                                                               |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| devil     | Two accounts stay: `bf` (Rex, Linux packages, backup way in) and `ai` (agents).                                                                                                                                        |
+| Models    | One LiteLLM gateway on the cluster at `litellm.internal` (devil: `http://litellm.litellm.svc.cluster.local`). It holds all provider keys. Clients hold one gateway key `clients`. sops in omni holds no provider keys. |
+| Claude    | Claude plan through `claude auth login`, on `ai@devil` and on anti. Never through the gateway (OAuth, terms).                                                                                                          |
+| Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                                                                |
+| Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                                                               |
+| Forge     | Tangled. Own knot `knot.0xbf.ch` (SSH on WAN 22, HTTPS through Traefik), spindle on rzbl. Account on own PDS, handle `0xbf.ch` (done).                                                                                 |
+| Remotes   | `origin` = knot, `mirror` = GitHub. Nightly mirror job as `bf@devil`. `ai` never pushes to GitHub.                                                                                                                     |
+| GitHub    | Mirror for every repo. GHCR and Typst releases from Actions on the mirror. impli stays GitHub-only (SHA-1, GPG, stars).                                                                                                |
+| Hash      | SHA-256 for apex, bfeitknecht, cv, exhib, finma, glob, infra, omni, spicky, syndicate, thyme. All other repos stay SHA-1.                                                                                              |
+| VCS       | bf uses jj. Agents use git.                                                                                                                                                                                            |
+| Signing   | Knot repos: SSH PQ keys (`ssh-mldsa44-ed25519`), one for `bf`, one for `ai`, both on the Tangled profile. impli and mail: GPG.                                                                                         |
+| Identity  | One account per forge. No machine users: `knechtian` and Forgejo user `ai` go away. Commit email `io@0xbf.ch`; ETH and sos repos by jj scope.                                                                          |
+| Dropped   | Delta, 9router, Aperture, Renovate, Forgejo.                                                                                                                                                                           |
+| Parked    | Pots (needs its own account or machine), Home Assistant.                                                                                                                                                               |
+
+Facts:
+
+- ai's Mistral key is a Vibe-scope key ("not available for API key with scope
+  APIKeyScope.vibe", 2026-12-09, 12-13). Vibe keys work only in Mistral's own apps since
+  2026-12-01.
+- The same AI keys live in up to three sops files; rotation half done (`.private/rotation.md`).
+- `opencode-serve` (`agent.nix`) starts after network.target, not after sops-nix. Moot once no
+  key files exist.
+- OpenSSH 10.6p2 in pinned nixpkgs makes `mldsa44-ed25519` keys. Tangled accepts them since
+  2026-12-07 (knot >= 1.20.2). GitHub hangs on them: keep Ed25519 for GitHub and sos
+  (`IdentitiesOnly` per host is set).
+- Tangled verifies only SSH signatures. GitHub shows PQ signatures as "Unverified":
+  acceptable, the knot is origin. No vigilant mode.
+- jj: SHA-256 via `git.object-hash = "sha256"`; clone follows the remote since 0.48;
+  signatures in SHA-256 repos fixed in 0.45.1; no annotated tags (use `git tag -s`). Scopes
+  match repo paths, not remote URLs.
+- GitHub SHA-256 repos: public preview since 2026-12-03, new repos only. A SHA-1 GitHub repo
+  cannot take a SHA-256 push.
+- Nix reads local flakes through libgit2; SHA-256 support there is experimental. Gate: pilot.
+
+**1. Gateway (omni part)** — needs the `clients` key from infra step 1.
+
+- [ ] `opencode.nix`, `aichat.nix`: gateway URL (`litellm.internal` on anti, the cluster
+      Service on devil), the `clients` key from sops.
+- [ ] Remove `opencode/*` and `aichat/env` from `secrets.sops.yaml` and `ai.sops.yaml`;
+      remove `.private/mistral.sops.yaml`.
+- [ ] raymarch quick AI: check if it takes an OpenAI-compatible chat URL.
+- [ ] bf: `claude auth status` on `ai@devil` and anti.
+- [ ] Test: one prompt from opencode (anti), opencode (`ai@devil`), aichat; check the
+      LiteLLM logs.
+
+**2. Keys and tools**
+
+- [ ] bf: PQ keys for `bf` and `ai` (`ssh-keygen -t mldsa44-ed25519 -C io@0xbf.ch`), `sops set`
+      the private halves; public halves in the repo.
+- [ ] bf: both keys on the Tangled profile; `io@0xbf.ch` verified on Tangled and GitHub; add
+      it as a GPG UID.
+- [ ] apex: `0xbf.ch/keys` and `allowed_signers`. Later: sshmux trusts this list instead of
+      GitHub keys (test sshpiper with PQ keys first).
+- [ ] jj in home packages, jj config (signing scopes: SSH PQ for knot repos, GPG for impli;
+      `git.object-hash` per scope), ssh host entry for `knot.0xbf.ch`.
+- [ ] git config for `ai` signs with its PQ key.
+- [ ] `agents.md`: agents use git; `git tag -s` for release tags.
+- [ ] anti: check `ssh` comes from Nix, not `/usr/bin/ssh`.
+
+**5. Pilot: glob** — after infra steps 3 and 4.
+
+- [ ] glob on the knot as SHA-256 (convert history; old signatures lost).
+- [ ] bf says yes: delete the GitHub repo glob, create it again as SHA-256 (API
+      `hash_algorithm`), push.
+- [ ] Spindle check (treefmt, build) on a PR.
+- [ ] Actions on the mirror: GHCR image and release.
+- [ ] Mixed formats on one knot: can a SHA-1 repo be created next to SHA-256?
+- [ ] Nix: `nix build` in a colocated jj SHA-256 repo; a `github:` and a `git+https` flake
+      input to SHA-256 glob.
+
+**6. Nightly mirror**
+
+- [ ] systemd user timer as `bf@devil` with bf's GitHub key: fetch each SHA-256 repo from the
+      knot, push branches and tags to `mirror`.
+- [ ] Remove `knechtian`: collaborator on all repos, machine user, its keys and tokens in
+      `ai.sops.yaml`, the GitHub and Forgejo parts of `agent.nix`, `agent allow` / `agent revoke`.
+
+**7. Move the other repos**
+
+- [ ] apex, bfeitknecht, cv, exhib, finma, infra, spicky, syndicate, thyme, then omni last
+      (after `nix build` and `nh` switch work from SHA-256). bf says yes for each GitHub delete.
+- [ ] GitHub Actions: publish only (GHCR, releases). Checks move to spindle.
+- [ ] Update `docs/ai.md`, `ROADMAP.md`, `secrets/README.md`, `docs/bootstrap.md`; close
+      `.private/rotation.md` items.
+
+**8. Automations and Tangled CLI**
+
+- [ ] Tangled CLI (XRPC, own PDS): `pr open`, `ci status`, `pr merge`.
+- [ ] opencode automations on `ai@devil`: dependency updates (`upd`, `nix flake update`,
+      build and test, branch, Tangled PR; auto-merge patch and minor when spindle is green;
+      majors get a note); Claude warm-up before the day (starts the 5 h window); task queue
+      from `~/Projects/todo`; Typst research brief (gateway `cheap`), compiled, pushed.
+- [ ] opencode permissions for `ai`: deny force-push and direct push to main.
+
+**9. Later**
+
+- Pots on its own account or machine, model through the gateway, drives ai's opencode over
+  the API.
+- Classifier routing in the gateway.
+- Home Assistant, read only first.
+- PQ: GitHub and sos SSH keys, HTTPS, Tailscale when PQ types exist.
+
 ## NEXT — rice on anti (one piece per `nh darwin switch`)
 
 - [ ] **Keys:** ukulele (layout), hammerspoon (cask). Done: kindaVim, Karabiner (`features/keyboard.nix`).
