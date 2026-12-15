@@ -6,8 +6,8 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 
 - Flake: flake-parts + import-tree, lix overlay, home-manager as the config carrier, sops-nix for secrets. Classes in `modules/system/{linux,darwin,home}.nix`; features in `modules/features/` (one file per feature, for every class it touches): `default` for every host and account, homeManager `user` for bf, `agent` for ai, named ones imported by the hosts; packages in `modules/packages/`; `modules/flake/hosts.nix` builds each host and its standalone home (`nh home switch`) from the same modules.
 - Home modules: shell (zsh/zimfw + nushell `use user *`, starship), tools, theme (ANSI only), git (delta, tea, gh, glab), nvim (nvf, also `nix run .#nvim`), zed, languages (shared language servers), nix tooling, gpg, ssh (per-service keys, Tailscale SSH to devil and anti over `tailscale nc`, no agent forwarding), Rex, agents (`agents.md`, model keys from sops), xdg (tools out of ~), ghostty.
-- `anti` (darwin): live since 2026-11-25. Dock, empty desktop, no lock screen clock, Finder Quit, hushlogin, Ghostty and Zed riced (2026-11-27). Tailscale is the open-source tailscaled (`tag:anti`) for its Tailscale SSH server; no app.
-- `devil` (NixOS, Kata VM): Tailscale SSH only (`tag:devil`), Rex login server for bf and ai, the coding agents as the account `ai` (`features/agent.nix`, `docs/SOC.md`: its own home, sops file and Rex server; GitHub machine user `knechtian` with push on the allowed repos; kubectl view plus reconcile and restart; no sudo, no access to bf, no way to anti).
+- `anti` (darwin): live since 2026-11-25. Dock, empty desktop, no lock screen clock, Finder Quit, hushlogin, Ghostty and Zed riced (2026-11-27). Tailscale is the open-source tailscaled (user-owned, no tag) for its Tailscale SSH server; no app.
+- `devil` (NixOS, Kata VM): Tailscale SSH only (`tag:devil`), Rex login server for bf and ai, the coding agents as the account `ai` (`features/agent.nix`, `docs/ai.md`: its own home, sops file and Rex server; GitHub machine user `knechtian` with push on the allowed repos; kubectl view plus reconcile and restart; no sudo, no access to bf, no way to anti).
 - `vm`: the microvm test bed (aarch64-linux on the Mac).
 
 ## NOW
@@ -26,7 +26,7 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 
 ## LATER
 
-- [ ] **ai account, phase 5** (`docs/SOC.md`): `opencode serve` as a service of ai, long-running agents, rootless podman for ai. Phases 1 to 4 done 2026-12-07.
+- [ ] **ai account** (`docs/ai.md`): long-running agents (pi or similar) as services of ai; rootless podman for ai on the ext4 image (`features/kata.nix` makes only bf's directory today).
 - [ ] **nvim** — later: Neovim 0.13 when released (one line in `nvim.nix`).
 - [ ] **Make devil nicer** — shell and editor parity inside the VM.
 - [ ] **Expose apps/tools from the flake** — `packages`/`apps` outputs (nvim, home) runnable without a host switch.

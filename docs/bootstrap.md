@@ -1,6 +1,6 @@
 # Bootstrap
 
-### macbook (`anti`)
+## anti: the MacBook
 
 On a fresh Mac, in Terminal.app (the setup assistant done, FileVault on):
 
@@ -37,7 +37,9 @@ After the first switch, by hand:
 
 New machine with a new age key instead of the shared one: `secrets/README.md`.
 
-### vm — the microvm test bed (on a NixOS host, e.g. the orbstack nixos vm)
+## vm: the microvm test bed
+
+Run it on a NixOS host, for example the OrbStack NixOS VM.
 
 ```nu
 git clone https://github.com/bfeitknecht/omni.git ~/Projects/omni
@@ -49,13 +51,12 @@ The guest shares the host /nix/store read-only with a writable tmpfs overlay,
 so inside the vm: clone omni, `nh os switch .#vm`. Iterate on the host,
 `nix run .#vm` again. QMP control socket: `/var/tmp/omni-vm.qmp`.
 
-### devil — the kata pod image
+## devil: the Kata pod image
+
+The image is x86_64-linux (rzbl). Any linux/amd64 Nix builder can build it.
+On the Mac, use an OrbStack `nixos/nix` container.
 
 ```nu
-# bootstrap only; day-to-day updates are `nh os switch` from inside the pod.
-# x86_64-linux (amd64, rzbl) since 2026-11-23; the arm64 line for the Pi is
-# gone. Any linux/amd64 nix builder works; from the Mac, an OrbStack
-# `nixos/nix` container builds it (everything else substitutes).
 nix build .#devil
 cp -L result/tarball/nixos-system-x86_64-linux.tar.xz .private/devil.tar.xz   # result points into the build host's nix store — dereference it
 docker import --platform linux/amd64 .private/devil.tar.xz ghcr.io/bfeitknecht/devil:latest   # run where the docker daemon lives (OrbStack: on the mac)
@@ -66,14 +67,17 @@ docker import --platform linux/amd64 .private/devil.tar.xz ghcr.io/bfeitknecht/d
 docker push ghcr.io/bfeitknecht/devil:latest
 ```
 
-The image is only the bootstrap (the entrypoint lives in the infra tree's
-`applications/devil/deployment.yaml` as `command: ["/init"]`). Inside the
-booted pod: clone omni, `nh os switch .#devil` — day-to-day
-updates never touch the image. Access is tailnet only, no sshd (since
-2026-11-24): **ssh** is Tailscale SSH on devil's own node `devil` (`ssh bf@devil`,
-no key: the tailnet policy admits bf's own Macs and phones; Zed remote and ish
-use it too) and **Rex** (sessions on the VM's personal Rex server, over the same
-Tailscale SSH: `ssh://devil`; no Rex tailnet node since 2026-11-27). anti runs
-Tailscale SSH too (`ssh anti`, `ssh://anti`; the open-source tailscaled).
-Break-glass: `kubectl exec` into the pod. No browser terminal: the
-ghostty-web page was removed 2026-11-20.
+The image is only for the first boot. infra sets the entrypoint in
+`applications/devil/deployment.yaml` (`command: ["/init"]`). In the booted
+pod, clone omni and run `nh os switch .#devil`. Updates after that never
+touch the image.
+
+Access is tailnet only. There is no sshd.
+
+- SSH: Tailscale SSH on the node `devil` (`ssh bf@devil`, `ssh ai@devil`).
+  No key: the tailnet policy admits bf's own devices. Zed remote and ish use
+  it too.
+- Rex: the login server on devil (`rex -S devil`, `rex -S ai`). Fallback:
+  `ssh://devil`, `ssh://ai@devil`. See [ai.md](ai.md).
+- anti runs Tailscale SSH too (`ssh anti`, `ssh://anti`).
+- Break-glass: `kubectl exec` into the pod.

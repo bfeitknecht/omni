@@ -1,10 +1,10 @@
-# Daily use and XDG
+# anti: daily use and XDG
 
-## the rice on anti: day to day
+## Windows and apps
 
-dinky tiles every new window; one workspace is one native Space. Right Option
-is dinky's modifier — the left one still types the Swiss German characters.
-The native menu bar stays: visible on the desktop, hidden only in full screen.
+dinky tiles every new window. One workspace is one native Space. Right Option
+is dinky's modifier. Left Option still types the Swiss German characters.
+The native menu bar shows on the desktop and hides in full screen.
 
 | Keys (right ⌥) | Does                              |
 | -------------- | --------------------------------- |
@@ -33,17 +33,18 @@ The native menu bar stays: visible on the desktop, hidden only in full screen.
   reloads the config when the switch retargets the link.
 - kindaVim: vim motions in every text field.
 - Vorssaint: the menu bar toolkit (volume mixer, system monitor, clipboard
-  history, snippets). `features/vorssaint.nix` owns the settings: the app
-  applies them at every launch, so a change in the app lasts until it quits
-  (settings not listed there stay in the app). To keep a change, export
+  history, snippets). `features/vorssaint.nix` owns the settings. The app
+  applies them at every launch, so a change in the app lasts until it quits.
+  Settings that the file does not list stay in the app. To keep a change,
+  export the settings
   (`/Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings /tmp/vorssaint.plist`)
-  and copy the value over; omni is public: no snippets, no device ids.
-- Rex: sessions, tabs, panes over Tailscale (`rex hosts`, `rex new`, the
-  agent skill: `rex __internal skill`). Copy on selection: flip it once in
-  Rex's Settings > Terminal > Selection — an app setting, not declarable
-  (rex.set covers resume rules only in this Rex).
-- The wallpaper: the NULL HEIC from apex brand/; install.sh sets it once. To
-  re-apply by hand:
+  and copy the value to the file. omni is public: no snippets, no device ids.
+- Rex: sessions, tabs and panes over Tailscale (`rex hosts`, `rex new`; the
+  agent skill: `rex __internal skill`). Turn on copy on selection once in
+  Settings > Terminal > Selection. Nix cannot set it: `rex.set` covers only
+  the resume rules.
+- The wallpaper: the NULL HEIC from apex `brand/`. install.sh sets it once.
+  To set it again by hand:
 
   ```sh
   osascript -e 'tell application "System Events" to tell every desktop to set picture to POSIX file "'$(readlink -f ~/Pictures/Wallpapers/NULL.heic)'"'

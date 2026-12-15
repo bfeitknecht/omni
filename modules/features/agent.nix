@@ -3,7 +3,7 @@ let
   inherit (config.flake) modules;
   aiSopsFile = ../../secrets/ai.sops.yaml;
 
-  # ai on the forges (docs/SOC.md): the GitHub machine user pushes and signs.
+  # ai on the forges (docs/ai.md): the GitHub machine user pushes and signs.
   # Forgejo is SSO only and mirrors GitHub, so ai only reads there (tea).
   github = {
     user = "knechtian";
@@ -192,7 +192,7 @@ in
             sops.defaultSopsFile = lib.mkIf (builtins.pathExists aiSopsFile) aiSopsFile;
           }
           {
-            # phase 5 (docs/SOC.md): start the managed background service
+            # docs/ai.md: start the managed background service
             # (127.0.0.1:49375, API + web UI) at boot (linger), so the
             # browser finds it before any CLI ran. One server for CLI, Zed,
             # browser and remote TUI: same sessions, live, one stored

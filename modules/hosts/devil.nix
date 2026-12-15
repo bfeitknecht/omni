@@ -45,7 +45,7 @@ in
       man.enable = true;
     };
 
-    # phase 5 (omni docs/SOC.md): the browser and remote TUIs reach ai's
+    # opencode (docs/ai.md): the browser and remote TUIs reach ai's
     # opencode background service (127.0.0.1:49375, features/agent.nix) over
     # Tailscale Serve, no Rex/SSH lag: https://devil.tailac5960.ts.net/ —
     # tailnet only. infra opencode.internal is a redirect to it. Port 443,
