@@ -45,6 +45,10 @@ in
       man.enable = true;
     };
 
+    # infra internal CA (name-constrained to .internal): devil reaches
+    # *.internal (litellm.internal) like anti does.
+    security.pki.certificateFiles = [ ../../certs/internal-ca.crt ];
+
     # opencode (docs/ai.md): the browser and remote TUIs reach ai's
     # opencode background service (127.0.0.1:49375, features/agent.nix) over
     # Tailscale Serve, no Rex/SSH lag: https://devil.tailac5960.ts.net/ —
