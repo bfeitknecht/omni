@@ -3,7 +3,9 @@
     programs.git = {
       enable = true;
       settings = {
-        init.defaultBranch = "master";
+        # git 3.0 defaults (defaultObjectFormat since git 2.45)
+        init.defaultBranch = "main";
+        init.defaultObjectFormat = "sha256";
         # HTTPS to Forgejo with the token tea stores (`tea login add`);
         # GitHub: gh adds its own helper (programs.gh.gitCredentialHelper)
         credential."https://git.0xbf.ch".helper = "!${lib.getExe pkgs.tea} login helper";
