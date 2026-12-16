@@ -62,10 +62,46 @@ ssh bf@devil "sudo tar -C /home --numeric-owner --exclude=.cache --exclude=.nix-
 ssh bf@devil-new "sudo systemctl reboot"
 ```
 
-## 4. Switch over (agent, bf says yes)
+## 4. Switch over and delete the old devil
 
-1. infra: devil Deployment to 0 replicas, Tailscale: delete the old `devil` machine, then
-   on the VM `sudo tailscale set --hostname=devil`.
-2. Delete everything of the old devil: omni `hosts/devil-old.nix` and `features/kata.nix`,
-   infra `applications/devil`, its PVC, and the Kata parts on rzbl.
-3. Later: restic backup of `/home` to Garage (needs a Garage key in omni sops: bf).
+State at handoff (2026-12-16, written by the agent on the old devil): the VM runs as
+`devil-new` with both homes; infra and omni are clean and pushed (infra v1.129.0 live, branch
+`tangled` merged and deleted). bf now removes the old `devil` machine in the Tailscale admin
+console and runs `sudo tailscale set --hostname=devil` on the VM. The agent on the new devil
+continues here and needs the admin token (`agent kube admin` on anti).
+
+**Keep** (the agents' cluster access): infra `applications/devil/namespace.yaml` and
+`rbac.yaml` (ServiceAccounts `ai`, `ai-admin`, Secret `ai-token`; omni `ai.sops.yaml` holds
+that token). Deleting the namespace revokes the token. Do not delete ns `devil`.
+
+**Delete in infra** (one commit, then release; admin token for the cluster steps):
+
+1. `applications/devil/`: `deployment.yaml`, `pvc.yaml`, `opencode-internal.yaml`,
+   `ghcr.sops.yaml` (and their lines in its `kustomization.yaml`). Keep namespace and RBAC.
+2. `opencode.internal` in `infrastructure/ingress/traefik/certificates.yaml`.
+3. `infrastructure/kata/` and its Kustomization in `cluster/infrastructure.yaml`; the
+   `devil +kata` dependency in `cluster/applications.yaml`.
+4. Talos: `talos/patches/node/rzbl/08-kata.yaml`, `siderolabs/kata-containers` in
+   `talos/schematic.rzbl.yaml`; `just fmt` (fingerprint); bf runs `just talos` (rzbl reboots).
+5. After the release: the devil PVC/PV (check reclaim policy; Retain = delete the PV and wipe
+   its directory on rzbl `/var/mnt/storage-nvme0`, like the Forgejo PV), and any orphan
+   `qemu` on rzbl (`talosctl -n 10.10.20.11 ps | grep qemu`, bf).
+6. spindle: raise `SPINDLE_MICROVM_PIPELINES_MAX_TOTAL_MEMORY_MIB` (4608 -> 9216) and the pod
+   memory limit (6Gi -> 11Gi): rzbl has the room now.
+7. Comments that name devil as a pod: `network/cilium/cilium.yaml` (socketLB note),
+   `placement/coredns-config.yaml`, `components/internal-allowlist/middleware.yaml`.
+8. Docs: AGENTS.md (devil, Kata memory and Kata pod traps, apps list, dependency tree),
+   docs/COMPONENTS.md (devil, kata, rzbl memory notes), OPERATIONS.md section 5, atlas
+   (devil service, PVS, SECRETS, topology box, DONE line), ROADMAP.
+
+**Delete in omni:** `modules/hosts/devil-old.nix`, `modules/features/kata.nix`, the
+Kata-only notes in `features/tailscale.nix` (userspace networking, `/nix/var/lib/tailscale`:
+the VM overrides them in `hosts/devil-vsos.nix`; fold that into the module), README and
+`docs/bootstrap.md` (Kata bootstrap), this status block.
+
+**bf, outside git:** GHCR package `devil` (private image of the old devil): delete.
+
+Open after the move (not part of it): restic backup of `/home` (Garage key in omni sops, bf);
+the SHA-256 rehash (omni ROADMAP plan, needs the repos on tangled.org and ai's push key on
+bf's Tangled profile); LiteLLM provider keys (infra atlas `litellm-owner`); knot master key
+offline copy.
