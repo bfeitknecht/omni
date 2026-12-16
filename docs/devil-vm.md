@@ -7,6 +7,12 @@ is `devil-old` (`modules/hosts/devil-old.nix`); nobody switches it any more. VM:
 
 Commands are nushell. "old devil" is the Kata devil, "VM" is `devil.vsos.ethz.ch`.
 
+## Status (2026-12-16)
+
+Done: install (nixos-anywhere), Tailscale as `devil-new`, homes copied (bf 469 MB, ai 1.3 GB;
+over the plain internet with a one-time age key and socat, because the old devil's userspace
+Tailscale managed only ~3 Mbit/s). Left: step 4 (switch over, delete the old devil).
+
 ## 1. Install NixOS (bf, from the old devil)
 
 nixos-anywhere boots an installer over Debian (kexec), partitions both disks (wipes them),
