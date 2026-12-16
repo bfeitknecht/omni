@@ -93,6 +93,8 @@ merged (2026-12-16). Order: knot live (done, infra v1.128.x), then per repo:
 --signed-commits=strip | git fast-import`. Check: same tree at the default branch
    (`git archive <branch>^{tree}` checksum), `git fsck --strict` clean. Tested on glob:
    identical tree, fsck clean; GitHub's `refs/pull/*` and the old signatures do not move.
+   Trap: a tree archive stamps the current time, and `--mtime=@0` is ignored. Use
+   `--mtime='1970-01-02 00:00:00 +0000'`, else large repos show false differences.
 2. Create the repo on tangled.org on `knot.0xbf.ch`, push all branches and tags.
 3. bf says yes for this repo: delete the GitHub repo, create it again as SHA-256, push
    (mirror). Before infra, apex, exhib and glob: check that their GHCR packages survive the
@@ -105,6 +107,22 @@ merged (2026-12-16). Order: knot live (done, infra v1.128.x), then per repo:
 
 Next: bf creates the 10 repos on tangled.org (`knot.0xbf.ch`). Then the agent converts and
 pushes. Each GitHub delete needs one yes from bf per repo.
+
+- [x] Dry run, all 10 repos (2026-12-16): converted from fresh GitHub mirrors, `main`,
+      every branch and tag (371 refs) has the same tree, `git fsck --strict` clean.
+- [ ] Gate: the 10 repos on the knot and ai's push key on the Tangled profile. On
+      2026-12-16 bf's PDS had no `sh.tangled.repo` and no `sh.tangled.publicKey` records.
+- [ ] Pin the knot host key in omni (`ssh-ed25519`,
+      `SHA256:yDjfzAh67p9+ESiLosC9FsPbBdeKtUfMCo7htczhgnY`, seen from devil; bf confirms).
+- [ ] bf: before the first delete, check in each GHCR package's settings that it is
+      user-scoped (container packages are; the docs do not say a repo delete removes
+      them; ai cannot list bf's packages). After the re-create, give the new repo write
+      access in "Manage Actions access", or publish fails.
+- GitHub facts for step 3: create with `POST /user/repos` and `hash_algorithm: sha256`
+  (check with `GET /repos/{owner}/{repo}/hash-algorithm`). Workflows use only
+  `GITHUB_TOKEN`: no Actions secrets to restore (the secrets API shows none). A delete
+  loses GitHub releases (apex 32, thyme 13, spicky 4, syndicate 1), issues, PRs (open
+  Renovate PRs in apex, exhib, glob, infra) and stars (spicky, thyme).
 
 Order: glob first (pilot), then cv, finma, syndicate, spicky, thyme, exhib, apex, infra,
 omni last.
