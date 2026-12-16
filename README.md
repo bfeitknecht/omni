@@ -3,11 +3,11 @@
 One Nix flake for three hosts. Lix, flake-parts and import-tree. Home Manager
 owns as much as possible. Configuration goes to XDG paths.
 
-| Host    | System                                                              | Use                 |
-| ------- | ------------------------------------------------------------------- | ------------------- |
-| `anti`  | macOS, nix-darwin                                                   | daily machine       |
-| `devil` | NixOS in a Kata VM on [infra](https://github.com/bfeitknecht/infra) | development, agents |
-| `vm`    | NixOS in microvm.nix                                                | test bed            |
+| Host    | System                            | Use                 |
+| ------- | --------------------------------- | ------------------- |
+| `anti`  | macOS, nix-darwin                 | daily machine       |
+| `devil` | NixOS VM on VSOS (Proxmox at ETH) | development, agents |
+| `vm`    | NixOS in microvm.nix              | test bed            |
 
 ## How it fits together
 
@@ -17,13 +17,12 @@ flowchart LR
     f[one file per feature]
   end
   f --> defaults["default: homeManager, darwin, nixos"]
-  f --> named["named: homebrew, kata, apple, ..."]
+  f --> named["named: homebrew, apple, ..."]
   hosts[hosts/] -->|import| named
   defaults & hosts --> build[flake/hosts.nix]
   build --> anti & devil & vm
   build --> homes[standalone homes]
   sops[(secrets, sops)] --> anti & devil
-  devil -->|rootfs tarball| ghcr[(GHCR image)] --> kata[Kata pod]
 ```
 
 Every `.nix` file in `modules/` is a flake-parts module. The path has no

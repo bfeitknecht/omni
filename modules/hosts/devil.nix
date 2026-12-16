@@ -5,8 +5,7 @@ let
 in
 {
   # What devil is on any machine: accounts, Rex, opencode, Tailscale. The VSOS
-  # VM (`devil`, hosts/devil-vsos.nix) and, until the move, the Kata container
-  # (`devil-old`, hosts/devil-old.nix) add their platform.
+  # VM (`devil`, hosts/devil-vsos.nix) adds the platform.
   flake.modules.nixos.devil-base = { config, pkgs, ... }: {
     imports = with modules.nixos; [
       agent

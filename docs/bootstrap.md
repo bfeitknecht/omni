@@ -51,26 +51,10 @@ The guest shares the host /nix/store read-only with a writable tmpfs overlay,
 so inside the vm: clone omni, `nh os switch .#vm`. Iterate on the host,
 `nix run .#vm` again. QMP control socket: `/var/tmp/omni-vm.qmp`.
 
-## devil: the Kata pod image
+## devil: the VSOS VM
 
-The image is x86_64-linux (rzbl). Any linux/amd64 Nix builder can build it.
-On the Mac, use an OrbStack `nixos/nix` container.
-
-```nu
-nix build .#devil
-cp -L result/tarball/nixos-system-x86_64-linux.tar.xz .private/devil.tar.xz   # result points into the build host's nix store — dereference it
-docker import --platform linux/amd64 .private/devil.tar.xz ghcr.io/bfeitknecht/devil:latest   # run where the docker daemon lives (OrbStack: on the mac)
-# Stop signal: systemd (PID 1) halts on SIGRTMIN+3 and ignores SIGTERM. Without
-# it a pod stop hangs (the preStop exec cannot enter the Kata guest). `docker
-# import --change` does not take STOPSIGNAL, so one build step adds it.
-"FROM ghcr.io/bfeitknecht/devil:latest\nSTOPSIGNAL SIGRTMIN+3\n" | docker build --platform linux/amd64 -t ghcr.io/bfeitknecht/devil:latest -
-docker push ghcr.io/bfeitknecht/devil:latest
-```
-
-The image is only for the first boot. infra sets the entrypoint in
-`applications/devil/deployment.yaml` (`command: ["/init"]`). In the booted
-pod, clone omni and run `nh os switch .#devil`. Updates after that never
-touch the image.
+devil is a NixOS VM on VSOS (Proxmox at ETH). Install and Tailscale first
+start: [devil-vm.md](devil-vm.md). After that, `nh os switch .#devil` in the VM.
 
 Access is tailnet only. There is no sshd.
 
@@ -80,4 +64,4 @@ Access is tailnet only. There is no sshd.
 - Rex: the login server on devil (`rex -S devil`, `rex -S ai`). Fallback:
   `ssh://devil`, `ssh://ai@devil`. See [ai.md](ai.md).
 - anti runs Tailscale SSH too (`ssh anti`, `ssh://anti`).
-- Break-glass: `kubectl exec` into the pod.
+- Break-glass: the VSOS serial console, `ssh devil@sshportal.sos.ethz.ch`.

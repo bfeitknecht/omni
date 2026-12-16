@@ -1,17 +1,13 @@
-# devil on VSOS: the move off rzbl
+# devil on VSOS
 
-devil leaves the cluster (Kata VM on rzbl) and becomes a plain NixOS VM on VSOS (SOSETH,
-Proxmox at ETH). Host config: `modules/hosts/devil-vsos.nix` (flake name `devil`). The Kata devil
-is `devil-old` (`modules/hosts/devil-old.nix`); nobody switches it any more. VM: 4 vCPU, 8 GB RAM, 64 GB SSD (`sda`), 512 MB swap disk (`sdb`), UEFI, static
-`192.33.91.34/24` and `2001:67c:10ec:49c3::8b/118`.
+devil is a plain NixOS VM on VSOS (SOSETH, Proxmox at ETH), outside the cluster since
+2026-12-16. Host config: `modules/hosts/devil-vsos.nix` (flake name `devil`). VM: 4 vCPU,
+8 GB RAM, 64 GB SSD (`sda`), 512 MB swap disk (`sdb`), UEFI, static `192.33.91.34/24` and
+`2001:67c:10ec:49c3::8b/118`. Serial console: `ssh devil@sshportal.sos.ethz.ch`.
 
-Commands are nushell. "old devil" is the Kata devil, "VM" is `devil.vsos.ethz.ch`.
-
-## Status (2026-12-16)
-
-Done: install (nixos-anywhere), Tailscale as `devil-new`, homes copied (bf 469 MB, ai 1.3 GB;
-over the plain internet with a one-time age key and socat, because the old devil's userspace
-Tailscale managed only ~3 Mbit/s). Left: step 4 (switch over, delete the old devil).
+Commands are nushell. Steps 1 to 3 are the record of the move off the Kata devil on rzbl
+("old devil"). For a reinstall, run step 1 from any x86_64 Nix machine that holds devil's
+age key (on the VM: `~/.config/sops/age/keys.txt` of bf), and skip step 3.
 
 ## 1. Install NixOS (bf, from the old devil)
 
@@ -62,46 +58,19 @@ ssh bf@devil "sudo tar -C /home --numeric-owner --exclude=.cache --exclude=.nix-
 ssh bf@devil-new "sudo systemctl reboot"
 ```
 
-## 4. Switch over and delete the old devil
+## 4. Switch over (done 2026-12-16)
 
-State at handoff (2026-12-16, written by the agent on the old devil): the VM runs as
-`devil-new` with both homes; infra and omni are clean and pushed (infra v1.129.0 live, branch
-`tangled` merged and deleted). bf now removes the old `devil` machine in the Tailscale admin
-console and runs `sudo tailscale set --hostname=devil` on the VM. The agent on the new devil
-continues here and needs the admin token (`agent kube admin` on anti).
-
-**Keep** (the agents' cluster access): infra `applications/devil/namespace.yaml` and
-`rbac.yaml` (ServiceAccounts `ai`, `ai-admin`, Secret `ai-token`; omni `ai.sops.yaml` holds
-that token). Deleting the namespace revokes the token. Do not delete ns `devil`.
-
-**Delete in infra** (one commit, then release; admin token for the cluster steps):
-
-1. `applications/devil/`: `deployment.yaml`, `pvc.yaml`, `opencode-internal.yaml`,
-   `ghcr.sops.yaml` (and their lines in its `kustomization.yaml`). Keep namespace and RBAC.
-2. `opencode.internal` in `infrastructure/ingress/traefik/certificates.yaml`.
-3. `infrastructure/kata/` and its Kustomization in `cluster/infrastructure.yaml`; the
-   `devil +kata` dependency in `cluster/applications.yaml`.
-4. Talos: `talos/patches/node/rzbl/08-kata.yaml`, `siderolabs/kata-containers` in
-   `talos/schematic.rzbl.yaml`; `just fmt` (fingerprint); bf runs `just talos` (rzbl reboots).
-5. After the release: the devil PVC/PV (check reclaim policy; Retain = delete the PV and wipe
-   its directory on rzbl `/var/mnt/storage-nvme0`, like the Forgejo PV), and any orphan
-   `qemu` on rzbl (`talosctl -n 10.10.20.11 ps | grep qemu`, bf).
-6. spindle: raise `SPINDLE_MICROVM_PIPELINES_MAX_TOTAL_MEMORY_MIB` (4608 -> 9216) and the pod
-   memory limit (6Gi -> 11Gi): rzbl has the room now.
-7. Comments that name devil as a pod: `network/cilium/cilium.yaml` (socketLB note),
-   `placement/coredns-config.yaml`, `components/internal-allowlist/middleware.yaml`.
-8. Docs: AGENTS.md (devil, Kata memory and Kata pod traps, apps list, dependency tree),
-   docs/COMPONENTS.md (devil, kata, rzbl memory notes), OPERATIONS.md section 5, atlas
-   (devil service, PVS, SECRETS, topology box, DONE line), ROADMAP.
-
-**Delete in omni:** `modules/hosts/devil-old.nix`, `modules/features/kata.nix`, the
-Kata-only notes in `features/tailscale.nix` (userspace networking, `/nix/var/lib/tailscale`:
-the VM overrides them in `hosts/devil-vsos.nix`; fold that into the module), README and
-`docs/bootstrap.md` (Kata bootstrap), this status block.
-
-**bf, outside git:** GHCR package `devil` (private image of the old devil): delete.
-
-Open after the move (not part of it): restic backup of `/home` (Garage key in omni sops, bf);
-the SHA-256 rehash (omni ROADMAP plan, needs the repos on tangled.org and ai's push key on
-bf's Tangled profile); LiteLLM provider keys (infra atlas `litellm-owner`); knot master key
-offline copy.
+- bf removed the old `devil` node from the tailnet and renamed the VM:
+  `sudo tailscale set --hostname=devil`. Serve config is per hostname: after a rename,
+  `sudo tailscale serve reset`, then restart `rex-tailscale-serve` and
+  `tailscale-serve-opencode`.
+- Tailnet policy: `tag:devil` reaches `oci:6443` (ai's kubectl), the gateway
+  `10.10.20.128:443` (`*.internal`) and AGH `10.10.20.153:53` (split DNS), nothing else.
+- infra v1.130.0: the Deployment, PVC (data wiped), GHCR secret, `opencode.internal` and
+  the Kata RuntimeClass are gone. ns `devil` and `rbac.yaml` stay: they hold ai's
+  cluster access (`ai-token`, omni `ai.sops.yaml`). Do not delete the namespace.
+- omni: `hosts/devil-old.nix` and `features/kata.nix` are gone; `features/tailscale.nix`
+  is the VM's kernel Tailscale.
+- The `.private` dirs of ai's repos (apex, glob, infra, omni) were copied from the old PV.
+- Left for bf: `just talos` in infra (rzbl without the Kata extension, reboot); delete
+  the GHCR package `devil`; restic backup of `/home` (Garage key in omni sops).

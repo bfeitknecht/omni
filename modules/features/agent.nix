@@ -250,8 +250,8 @@ in
 
     # cluster-admin for ai for 8 h (on anti, with infra's kubeconfig): ai then
     # runs kubectl --context admin
-    # Rex carries it: the tailnet policy admits no Tailscale SSH as ai, but the
-    # Rex login server lets bf's devices act as ai (host label `ai`).
+    # Rex carries it: the Rex login server lets bf's devices act as ai (host
+    # label `ai`). `ssh ai@devil` works too (tailnet policy, since 2026-12).
     def "agent kube admin" [] {
       let infra = ($env.HOME | path join Projects infra)
       let f = (mktemp)

@@ -27,25 +27,21 @@
     environment.etc."resolver/ts.net".enable = lib.mkForce false;
   };
 
-  # devil: no sshd since 2026-11-24; node `devil`, tag:devil.
-  # No /dev/net/tun in the Kata VM, so userspace networking; state on the PVC (/nix)
-  # so a pod restart keeps the node. First start (from `kubectl exec`, open the
-  # link): `sudo tailscale up --ssh --accept-dns=false --hostname=devil
-  # --advertise-tags=tag:devil`. Break-glass: kubectl exec.
+  # devil: no sshd; node `devil`, tag:devil. Kernel networking (tailscale0),
+  # state in /var/lib/tailscale. The LAN subnet routes and MagicDNS give devil
+  # the cluster API and *.internal (the tailnet policy admits oci:6443, the
+  # gateway :443 and AGH :53). First start (serial console, open the link):
+  # `sudo tailscale up --ssh --accept-routes --accept-dns --hostname=devil
+  # --advertise-tags=tag:devil` (docs/devil-vm.md). Break-glass: the VSOS
+  # serial console.
   flake.modules.nixos.tailscale = {
     services.tailscale = {
       enable = true;
-      interfaceName = "userspace-networking";
-      extraDaemonFlags = [
-        "--state=/nix/var/lib/tailscale/tailscaled.state"
-        "--statedir=/nix/var/lib/tailscale"
-      ];
-      # cluster DNS stays the resolver; MagicDNS is not needed here
       extraSetFlags = [
         "--ssh"
-        "--accept-dns=false"
+        "--accept-routes"
+        "--accept-dns"
       ];
     };
-    systemd.tmpfiles.rules = [ "d /nix/var/lib/tailscale 0700 root root -" ];
   };
 }

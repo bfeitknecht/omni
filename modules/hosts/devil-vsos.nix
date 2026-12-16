@@ -4,18 +4,14 @@ let
 in
 {
   # devil as a plain NixOS VM on VSOS (SOSETH, Proxmox at ETH): 4 vCPU, 8 GB,
-  # 64 GB SSD (sda) + 512 MB swap disk (sdb), UEFI. The Kata devil on rzbl is
-  # devil-old (hosts/devil-old.nix) until the move is done.
+  # 64 GB SSD (sda) + 512 MB swap disk (sdb), UEFI. Since 2026-12-16; the Kata
+  # devil on rzbl before it is gone (infra v1.130.0).
   # Install: nixos-anywhere (docs/devil-vm.md). Break-glass: the VSOS SSH
   # portal (serial console, ttyS0), ssh <vm>@sshportal.sos.ethz.ch.
   hosts.devil.system = "x86_64-linux";
 
   flake.modules.nixos.devil =
-    {
-      lib,
-      modulesPath,
-      ...
-    }:
+    { modulesPath, ... }:
     {
       imports = [
         modules.nixos.devil-base
@@ -98,19 +94,6 @@ in
         ];
       };
       services.resolved.enable = true;
-
-      # Real tun device here (the Kata container had none): kernel networking,
-      # state in /var/lib/tailscale, the LAN subnet routes (litellm.internal and
-      # the other *.internal names through the gateway) and MagicDNS.
-      services.tailscale = {
-        interfaceName = lib.mkForce "tailscale0";
-        extraDaemonFlags = lib.mkForce [ ];
-        extraSetFlags = lib.mkForce [
-          "--ssh"
-          "--accept-routes"
-          "--accept-dns"
-        ];
-      };
 
       # No sshd: Tailscale SSH and the serial console are the ways in.
       services.openssh.enable = false;
