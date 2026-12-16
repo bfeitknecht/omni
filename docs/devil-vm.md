@@ -35,35 +35,31 @@ the system) and holds devil's sops age key, which the VM needs for the bf passwo
 
 ## 2. Tailscale (bf)
 
-1. Admin console > Machines: rename the old devil to `devil-old` (its Rex and opencode URLs
-   become `devil-old.tailac5960.ts.net` until it is off).
-2. Serial console: log in as `bf` (the devil password), then:
-   ```sh
-   sudo tailscale up --ssh --accept-routes --accept-dns --hostname=devil --advertise-tags=tag:devil
-   ```
-   Open the printed link and approve. Disable key expiry for the new `devil`.
-3. Check from anti: `ssh bf@devil hostname` prints `devil`.
+The old devil keeps the tailnet name `devil` (its opencode and Rex URLs) until it is gone. The
+VM joins as `devil-new`. Serial console (`ssh devil@sshportal.sos.ethz.ch`), log in as `bf`:
 
-## 3. Homes (bf and the agent)
-
-devil may not reach other hosts. For the copy only, add to the tailnet policy:
-
-- `grants`: `{ "src": ["tag:devil"], "dst": ["tag:devil"], "ip": ["tcp:22"] }`
-- `ssh`: `{ "action": "accept", "src": ["tag:devil"], "dst": ["tag:devil"], "users": ["bf", "ai"] }`
-
-Then, on the old devil:
-
-```nu
-# bf
-rsync -aHAX --info=progress2 --exclude .cache ~/ bf@devil:
+```sh
+sudo tailscale up --ssh --accept-routes --accept-dns --hostname=devil-new --advertise-tags=tag:devil
 ```
 
-The agent copies `/home/ai` the same way as `ai`. Remove both policy entries after the copy.
+Open the printed link and approve; disable key expiry for `devil-new`. Check from anti:
+`ssh bf@devil-new hostname` prints `devil`.
+
+## 3. Homes (bf, one command on anti)
+
+anti reaches both machines as bf, and bf has passwordless sudo on both, so the copy streams
+through anti: no tailnet policy change. uids are pinned (bf 1000, ai 1001). Caches and the
+Nix profile links stay out (the VM has its own).
+
+```nu
+ssh bf@devil "sudo tar -C /home --numeric-owner --exclude=.cache --exclude=.nix-profile --exclude=.local/state/nix --exclude=.local/state/home-manager -czpf - bf ai" | ssh bf@devil-new "sudo tar -C /home --numeric-owner -xzpf -"
+ssh bf@devil-new "sudo systemctl reboot"
+```
 
 ## 4. Switch over (agent, bf says yes)
 
-1. infra: devil Deployment to 0 replicas (the old devil stops; its PVC stays a week as the
-   rollback).
+1. infra: devil Deployment to 0 replicas, Tailscale: delete the old `devil` machine, then
+   on the VM `sudo tailscale set --hostname=devil`.
 2. Delete everything of the old devil: omni `hosts/devil-old.nix` and `features/kata.nix`,
    infra `applications/devil`, its PVC, and the Kata parts on rzbl.
 3. Later: restic backup of `/home` to Garage (needs a Garage key in omni sops: bf).
