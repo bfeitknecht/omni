@@ -38,7 +38,7 @@ heading. Step numbers are shared.
 | Signing   | Knot repos: SSH PQ keys (`ssh-mldsa44-ed25519`), one for `bf`, one for `ai`, both on the Tangled profile. impli and mail: GPG.                                                                     |
 | Identity  | One account per forge. No machine users: `knechtian` and Forgejo user `ai` go away. Commit email `io@0xbf.ch`; ETH and sos repos by jj scope.                                                      |
 | Dropped   | Delta, 9router, Aperture, Renovate, Forgejo.                                                                                                                                                       |
-| Parked    | Pots (needs its own account or machine), Home Assistant.                                                                                                                                           |
+| Parked    | Home Assistant. Pots moved to step 8 (task inbox).                                                                                                                                                 |
 
 Facts:
 
@@ -98,14 +98,23 @@ merged (2026-12-16). Order: knot live (done, infra v1.128.x), then per repo:
    (mirror). Before infra, apex, exhib and glob: check that their GHCR packages survive the
    delete (the cluster pulls `ghcr.io/bfeitknecht/infra` and the site images).
 4. Local clones: re-clone (`origin` = knot, `mirror` = GitHub).
+5. Default branch `main` everywhere: rename `master` to `main` in the converted repo before
+   the push (step 2). Set HEAD to `main` on the knot and on the re-created GitHub mirror.
+   The re-clones (step 4) get `main`. New repos default to `main` and SHA-256 (git config
+   `init.*`, bf and ai, 2026-12-16).
+
+Next: bf creates the 10 repos on tangled.org (`knot.0xbf.ch`). Then the agent converts and
+pushes. Each GitHub delete needs one yes from bf per repo.
 
 Order: glob first (pilot), then cv, finma, syndicate, spicky, thyme, exhib, apex, infra,
 omni last.
 
-**devil on VSOS** (done 2026-12-16): plain NixOS VM, 4 vCPU, 8 GB RAM, 64 GB SSD. The
-Kata devil, `devil-old.nix` and `kata.nix` are gone (infra v1.130.0). Runbook:
-`docs/devil-vm.md`. Left: restic backup of /home (Garage key in sops, bf); bf deletes the GHCR
-package `devil`.
+**devil on VSOS** (done, status 2026-12-16): devil runs as a plain NixOS VM on VSOS, 4 vCPU,
+8 GB RAM, 64 GB SSD. The old Kata devil, its PVC, `devil-old.nix` and `kata.nix` are gone
+(infra v1.130.0). bf deleted the GHCR package `devil` (2026-12-16). Runbook:
+`docs/devil-vm.md`.
+
+- [ ] restic backup of /home (Garage key in omni sops, bf).
 
 **5. Pilot: glob** — after infra steps 3 and 4.
 
@@ -141,11 +150,13 @@ package `devil`.
       majors get a note); Claude warm-up before the day (starts the 5 h window); task queue
       from `~/Projects/todo`; Typst research brief (gateway `cheap`), compiled, pushed.
 - [ ] opencode permissions for `ai`: deny force-push and direct push to main.
+- [ ] Agent and AI unification with Pots: one agent hub with a task inbox (for example
+      `~/Projects/todo` or Tangled issues). It works without bf on queued tasks (first:
+      iron out finma) and reports back. Models through the LiteLLM gateway. Claude through
+      the plan only.
 
 **9. Later**
 
-- Pots on its own account or machine, model through the gateway, drives ai's opencode over
-  the API.
 - Classifier routing in the gateway.
 - Home Assistant, read only first.
 - PQ: GitHub and sos SSH keys, HTTPS, Tailscale when PQ types exist.
