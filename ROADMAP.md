@@ -104,8 +104,8 @@ omni last.
 
 **devil on VSOS** (done 2026-12-16): plain NixOS VM, 4 vCPU, 8 GB RAM, 64 GB SSD. The
 Kata devil, `devil-old.nix` and `kata.nix` are gone (infra v1.130.0). Runbook:
-`docs/devil-vm.md`. Left: restic backup of /home (Garage key in sops, bf); bf runs infra
-`just talos` (rzbl without Kata) and deletes the GHCR package `devil`.
+`docs/devil-vm.md`. Left: restic backup of /home (Garage key in sops, bf); bf deletes the GHCR
+package `devil`.
 
 **5. Pilot: glob** — after infra steps 3 and 4.
 

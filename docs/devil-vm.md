@@ -72,5 +72,6 @@ ssh bf@devil-new "sudo systemctl reboot"
 - omni: `hosts/devil-old.nix` and `features/kata.nix` are gone; `features/tailscale.nix`
   is the VM's kernel Tailscale.
 - The `.private` dirs of ai's repos (apex, glob, infra, omni) were copied from the old PV.
-- Left for bf: `just talos` in infra (rzbl without the Kata extension, reboot); delete
-  the GHCR package `devil`; restic backup of `/home` (Garage key in omni sops).
+- infra v1.130.1: rzbl runs without the Kata extension.
+- Left for bf: delete the GHCR package `devil`; restic backup of `/home` (Garage key in
+  omni sops).
