@@ -149,15 +149,26 @@ omni last.
       build and test, branch, Tangled PR; auto-merge patch and minor when spindle is green;
       majors get a note); Claude warm-up before the day (starts the 5 h window); task queue
       from `~/Projects/todo`; Typst research brief (gateway `cheap`), compiled, pushed.
-- [ ] opencode permissions for `ai`: deny force-push and direct push to main.
-- [ ] Agent and AI unification with Pots: one agent hub with a task inbox (for example
-      `~/Projects/todo` or Tangled issues). It works without bf on queued tasks (first:
-      iron out finma) and reports back. Models through the LiteLLM gateway. Claude through
-      the plan only.
+- [ ] opencode permissions for `ai`: deny force-push and direct push to main (rules in
+      `docs/pots.md`).
+- [ ] Agent and AI unification with Pots: one agent hub with a task inbox. It works
+      without bf on queued tasks (first: iron out finma) and reports back. Models through
+      the LiteLLM gateway. Claude through the plan only. Design: `docs/pots.md`
+      (2026-12-16; open decisions 1 to 6 for bf). Proposal: milestone 1 with opencode
+      automations on `ai@devil`, a file queue in the todo repo, LiteLLM key `agent`
+      with its own budget, ntfy topic `agent`, Tangled PRs from `pots/*` branches. The
+      Pots software (pi-durable-bot 0.9.7) later, for a chat channel.
+  - [ ] infra: LiteLLM virtual key `agent` (budget, rpm); ntfy token and topic `agent`.
+  - [ ] todo repo on the knot with `inbox/`, `doing/`, `done/`, `blocked/`.
+  - [ ] omni: key and ntfy token in `ai.sops.yaml`; `permission` block; `pre-push` hook.
+  - [ ] Automations as ai: queue run, Claude warm-up. First task: finma.
 
 **9. Later**
 
 - Classifier routing in the gateway.
+- Pots software (pi-durable-bot) as a chat partner for the hub, when bf wants a chat
+  channel: own account `pots` or a VM with `tag:pots`, Nix package, no forge keys; it
+  drives ai's opencode through the API (`docs/pots.md`).
 - Home Assistant, read only first.
 - PQ: GitHub and sos SSH keys, HTTPS, Tailscale when PQ types exist.
 

@@ -69,6 +69,7 @@ install.sh           first install on macOS
 - [docs/bootstrap.md](docs/bootstrap.md): first install of anti, vm and devil
 - [docs/anti.md](docs/anti.md): window keys, apps, paths that stay in the home directory
 - [docs/ai.md](docs/ai.md): the agent account on devil
+- [docs/pots.md](docs/pots.md): the agent hub with a task inbox (design)
 - [docs/starship.md](docs/starship.md): prompt specification
 - [secrets/README.md](secrets/README.md): age keys
 - [ROADMAP.md](ROADMAP.md): open work
