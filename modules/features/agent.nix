@@ -258,7 +258,7 @@ in
       ^chmod 600 $f
       ^direnv exec $infra kubectl --kubeconfig ($infra | path join kubeconfig) -n devil create token ai-admin --duration 8h
         | save -f $f
-      ^rex cp $f ai:.config/kube/admin-token
+      ^rex --server https://ai@devil.tailac5960.ts.net:7297 cp $f :.config/kube/admin-token
       rm $f
     }
   '';
