@@ -2,22 +2,14 @@
 let
   inherit (config) username;
   inherit (config.flake) modules;
-  inherit (config.hosts.devil) system;
 in
 {
-  # x86_64-linux since 2026-11-23: devil moved to rzbl (amd64 Blade). Kata
-  # VMs on rbpi (arm64 Pi) wedged within minutes and left orphan qemus that
-  # poisoned the node; amd64 KVM on rzbl is stable.
-  hosts.devil.system = "x86_64-linux";
-
-  # rootfs tarball for `docker import`. docker-container profile ships /init,
-  # registers store db at boot and keeps /init fresh across in-container switches
-  flake.packages.${system}.devil = config.flake.nixosConfigurations.devil.config.system.build.tarball;
-
-  flake.modules.nixos.devil = { config, pkgs, ... }: {
+  # What devil is on any machine: accounts, Rex, opencode, Tailscale. The VSOS
+  # VM (`devil`, hosts/devil-vsos.nix) and, until the move, the Kata container
+  # (`devil-old`, hosts/devil-old.nix) add their platform.
+  flake.modules.nixos.devil-base = { config, pkgs, ... }: {
     imports = with modules.nixos; [
       agent
-      kata
       secrets
       tailscale
       inputs.rex.nixosModules.default
@@ -68,15 +60,9 @@ in
       };
     };
 
-    # Direct tailnet path on the LAN. In the pod, tailscaled knows only its pod
-    # IP, and the Zyxel does not hairpin, so LAN peers (anti) went via DERP
-    # (fra, ~35 ms). infra maps hostPort 41641/udp on rzbl to this port, and
-    # tailscaled offers that address as an extra endpoint. The IP follows the
-    # Deployment's nodeSelector (rzbl, 10.10.20.11): change both together.
     services.tailscale.port = 41641;
     # the NixOS firewall drops unsolicited UDP to it otherwise
     services.tailscale.openFirewall = true;
-    systemd.services.tailscaled.environment.TS_DEBUG_PRETENDPOINT = "10.10.20.11:41641";
 
     # declarative password
     sops.secrets."login/devil".neededForUsers = true;

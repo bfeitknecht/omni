@@ -103,8 +103,8 @@ Order: glob first (pilot), then cv, finma, syndicate, spicky, thyme, exhib, apex
 omni last.
 
 **devil on VSOS** (bf, 2026-12-16): plain NixOS, not a Talos node. VM 4 vCPU, 8 GB RAM,
-64 GB SSD, hostname `devil`. At the switch the old devil's tailnet name changes (for example
-`devil-old`), the new VM takes `devil`. Steps: VM facts (bf) -> omni host config with
+64 GB SSD. The VM is `devil` (flake and tailnet); the Kata devil is `devil-old` until
+it is deleted. No switches on the old devil. Runbook: `docs/devil-vm.md`. Steps: VM facts (bf) -> omni host config with
 disko, serial console, nix.gc weekly, restic backup of /home (agent) -> nixos-anywhere from
 the old devil (bf) -> rsync /home -> old pod to 0 replicas for a week -> remove
 `applications/devil`, Kata on rzbl (bf yes).
