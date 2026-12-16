@@ -47,15 +47,21 @@ in
     # tailnet only. infra opencode.internal is a redirect to it. Port 443,
     # the port the tailnet ACL already allows to tag:devil (Rex login server
     # uses 7297). Serve state persists in tailscaled; this oneshot just makes
-    # sure it is set after a restart.
+    # sure it is set after a restart. At boot tailscaled is not up yet
+    # ("unexpected state: NoState", 2026-12-16): retry until it is.
+    # Serve config is per hostname: after a rename, `tailscale serve reset`
+    # and restart this unit and rex-tailscale-serve.
     systemd.services.tailscale-serve-opencode = {
       description = "Expose ai's opencode serve via Tailscale Serve on 443";
       after = [ "tailscaled.service" ];
       wants = [ "tailscaled.service" ];
       wantedBy = [ "multi-user.target" ];
+      startLimitIntervalSec = 0;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
+        Restart = "on-failure";
+        RestartSec = 5;
         ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=443 http://127.0.0.1:49375";
       };
     };
