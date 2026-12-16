@@ -84,6 +84,31 @@ Facts:
 - [ ] `agents.md`: agents use git; `git tag -s` for release tags.
 - [ ] anti: check `ssh` comes from Nix, not `/usr/bin/ssh`.
 
+**Rehash procedure** (approved by bf, 2026-12-16). Repos: apex, cv, exhib, finma, glob,
+infra, omni, spicky, syndicate, thyme. bfeitknecht stays SHA-1 (stars). Renovate PRs are
+merged (2026-12-16). Order: knot live (done, infra v1.128.x), then per repo:
+
+1. Convert from a fresh mirror of GitHub: `git clone --mirror`, `git init --bare
+--object-format=sha256`, `git fast-export --branches --tags --signed-tags=strip
+--signed-commits=strip | git fast-import`. Check: same tree at the default branch
+   (`git archive <branch>^{tree}` checksum), `git fsck --strict` clean. Tested on glob:
+   identical tree, fsck clean; GitHub's `refs/pull/*` and the old signatures do not move.
+2. Create the repo on tangled.org on `knot.0xbf.ch`, push all branches and tags.
+3. bf says yes for this repo: delete the GitHub repo, create it again as SHA-256, push
+   (mirror). Before infra, apex, exhib and glob: check that their GHCR packages survive the
+   delete (the cluster pulls `ghcr.io/bfeitknecht/infra` and the site images).
+4. Local clones: re-clone (`origin` = knot, `mirror` = GitHub).
+
+Order: glob first (pilot), then cv, finma, syndicate, spicky, thyme, exhib, apex, infra,
+omni last.
+
+**devil on VSOS** (bf, 2026-12-16): plain NixOS, not a Talos node. VM 4 vCPU, 8 GB RAM,
+64 GB SSD, hostname `devil`. At the switch the old devil's tailnet name changes (for example
+`devil-old`), the new VM takes `devil`. Steps: VM facts (bf) -> omni host config with
+disko, serial console, nix.gc weekly, restic backup of /home (agent) -> nixos-anywhere from
+the old devil (bf) -> rsync /home -> old pod to 0 replicas for a week -> remove
+`applications/devil`, Kata on rzbl (bf yes).
+
 **5. Pilot: glob** — after infra steps 3 and 4.
 
 - [ ] glob on the knot as SHA-256 (convert history; old signatures lost).
@@ -104,8 +129,8 @@ Facts:
 
 **7. Move the other repos**
 
-- [ ] apex, bfeitknecht, cv, exhib, finma, infra, spicky, syndicate, thyme, then omni last
-      (after `nix build` and `nh` switch work from SHA-256). bf says yes for each GitHub delete.
+- [ ] The rehash procedure above for the other nine repos, omni last (after `nix build` and
+      `nh` switch work from SHA-256). bf says yes for each GitHub delete.
 - [ ] GitHub Actions: publish only (GHCR, releases). Checks move to spindle.
 - [ ] Update `docs/ai.md`, `ROADMAP.md`, `secrets/README.md`, `docs/bootstrap.md`; close
       `.private/rotation.md` items.
