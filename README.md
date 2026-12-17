@@ -43,7 +43,7 @@ nix run .#vm            # test VM, on a Linux host
 ## Install on a new Mac
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/master/install.sh | sh -s -- anti
+curl -fsSL https://tangled.org/0xbf.ch/omni/raw/main/install.sh | sh -s -- anti
 ```
 
 The script asks for the age key and runs the first switch. You can run it again

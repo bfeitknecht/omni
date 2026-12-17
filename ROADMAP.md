@@ -23,22 +23,22 @@ Decided with bf in a plan session. Source note: `.private/ai.md`. The infra step
 backups, knot and spindle, Renovate and Forgejo removal) are in infra `ROADMAP.md`, same
 heading. Step numbers are shared.
 
-| Area      | Decision                                                                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| devil     | Two accounts stay: `bf` (Rex, Linux packages, backup way in) and `ai` (agents).                                                                                                      |
-| Models    | One LiteLLM gateway on the cluster at `litellm.internal` (also from devil). It holds all provider keys. Clients hold one gateway key `clients`. sops in omni holds no provider keys. |
-| Claude    | Claude plan through `claude auth login`, on `ai@devil` and on anti. Never through the gateway (OAuth, terms).                                                                        |
-| Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                              |
-| Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                             |
-| Forge     | Tangled. Own knot `knot.0xbf.ch` (SSH on WAN 22, HTTPS through Traefik), spindle on rzbl. Account on own PDS, handle `0xbf.ch` (done).                                               |
-| Remotes   | `origin` = knot, `mirror` = GitHub. Mirror timer as `bf@devil` (every 5 min). `ai` never pushes to GitHub.                                                                           |
-| GitHub    | Mirror for every repo. GHCR and Typst releases from Actions on the mirror. impli stays GitHub-only (SHA-1, GPG, stars).                                                              |
-| Hash      | SHA-1 for now: Nix cannot read SHA-256 repos as flakes (tried and rolled back 2026-12-17). SHA-256 when Nix supports it.                                                             |
-| VCS       | bf uses jj. Agents use git.                                                                                                                                                          |
-| Signing   | Knot repos: SSH PQ keys (`ssh-mldsa44-ed25519`), one for `bf`, one for `ai`, both on the Tangled profile. impli and mail: GPG.                                                       |
-| Identity  | One account per forge. No machine users: `knechtian` goes away. Commit email `io@0xbf.ch`; ETH and sos repos by jj scope.                                                            |
-| Dropped   | Delta, 9router, Aperture, Renovate, Forgejo.                                                                                                                                         |
-| Parked    | Home Assistant. Pots moved to step 8 (task inbox).                                                                                                                                   |
+| Area      | Decision                                                                                                                                                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| devil     | Two accounts stay: `bf` (Rex, Linux packages, backup way in) and `ai` (agents).                                                                                                                                                                    |
+| Models    | One LiteLLM gateway on the cluster at `litellm.internal` (also from devil). It holds all provider keys. Clients hold one gateway key `clients`. sops in omni holds no provider keys.                                                               |
+| Claude    | Claude plan through `claude auth login`, on `ai@devil` and on anti. Never through the gateway (OAuth, terms).                                                                                                                                      |
+| Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                                                                                            |
+| Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                                                                                           |
+| Forge     | Split (2026-12-17). GitHub primary: apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases). Tangled only: cv, omni, personal projects. Own knot `knot.0xbf.ch`, spindle on rzbl, account on own PDS `0xbf.ch`. |
+| Remotes   | `origin` = the primary forge. Mirror timer as `bf@devil` (every 5 min) copies the GitHub repos to the knot. cv and omni have no mirror.                                                                                                            |
+| GitHub    | Primary for the repos above. Actions: checks, GHCR, Typst releases. impli stays GitHub-only (SHA-1, GPG, stars).                                                                                                                                   |
+| Hash      | SHA-1 for now: Nix cannot read SHA-256 repos as flakes (tried and rolled back 2026-12-17). SHA-256 when Nix supports it.                                                                                                                           |
+| VCS       | bf uses jj. Agents use git.                                                                                                                                                                                                                        |
+| Signing   | Knot-only repos: SSH PQ keys (`ssh-mldsa44-ed25519`) for `bf` and `ai` on the Tangled profile. GitHub repos: GPG (bf), ai's Ed25519 signing key. impli and mail: GPG.                                                                              |
+| Identity  | One account per forge. No machine users: `knechtian` goes away. Commit email `io@0xbf.ch`; ETH and sos repos by jj scope.                                                                                                                          |
+| Dropped   | Delta, 9router, Aperture, Forgejo.                                                                                                                                                                                                                 |
+| Parked    | Home Assistant. Pots moved to step 8 (task inbox).                                                                                                                                                                                                 |
 
 Facts:
 
@@ -122,20 +122,21 @@ branch `main`.
 
 **6. Mirror**
 
-- [x] systemd user timer as `bf@devil` with bf's GitHub key: fetch each repo from the knot,
-      push branches and tags to GitHub (`hosts/devil.nix`, `mirror.timer`, every 5 min,
-      public HTTPS fetch). Live since 2026-12-17.
+- [x] systemd user timer as `bf@devil` (`hosts/devil.nix`, `mirror.timer`, every 5 min):
+      fetch each GitHub-primary repo over HTTPS, push branches and tags to the knot with bf's
+      Tangled key. Reversed 2026-12-17 (was knot to GitHub).
 - [x] knechtian out of omni (2026-12-17): `agent.nix` GitHub parts, `agent allow` /
       `agent revoke`, `github/token` in `ai.sops.yaml`; ai's `mirror` remotes removed.
-- [ ] bf: fine-grained token on bf's GitHub account for ai's `gh` (all repos; Contents read,
-      Actions, Issues, Pull requests), `sops set` as `github/token` in `ai.sops.yaml`; switch
-      devil; ai's `signing.pub` as signing key on bf's GitHub profile; delete knechtian. Forgejo parts out of omni (2026-12-17).
+- [ ] bf: fine-grained token on bf's GitHub account for ai's `gh` (the 8 GitHub-primary repos;
+      Contents, Actions, Issues, Pull requests read and write), `sops set` as `github/token`
+      in `ai.sops.yaml`; switch devil; ai's `signing.pub` as signing key on bf's GitHub
+      profile; delete knechtian. Forgejo parts out of omni (2026-12-17).
+- [ ] bf: archive GitHub `cv` and `omni` (no mirror since 2026-12-17).
 
 **7. After the move**
 
-- [ ] GitHub Actions: publish only (GHCR, releases). Checks move to spindle.
-- [ ] Renovate replacement on Tangled (Mend account deleted 2026-12-17); remove the
-      `renovate.json5` files and `renovate/*` branches.
+- [ ] Renovate on GitHub again: bf installs the Mend app (account deleted 2026-12-17) for
+      the GitHub-primary repos.
 - [ ] Update `docs/ai.md`, `ROADMAP.md`, `secrets/README.md`, `docs/bootstrap.md`; close
       `.private/rotation.md` items.
 

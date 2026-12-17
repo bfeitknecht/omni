@@ -5,7 +5,7 @@
 On a fresh Mac, in Terminal.app (the setup assistant done, FileVault on):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/master/install.sh | sh -s -- anti
+curl -fsSL https://tangled.org/0xbf.ch/omni/raw/main/install.sh | sh -s -- anti
 ```
 
 `install.sh` checks the machine (macOS, Apple silicon, not root, a known
@@ -27,7 +27,8 @@ After the first switch, by hand:
    log in as yourself (no tag: the Rex login server on devil needs the
    Tailscale identity), disable key expiry for anti in the admin console.
    Check `ssh devil hostname` and `rex -S devil ls`.
-3. Clone the repos to `~/Projects/<repo>` (`git@knot.0xbf.ch:0xbf.ch/<repo>`).
+3. Clone the repos to `~/Projects/<repo>`: `git@github.com:bfeitknecht/<repo>.git`, or
+   `git@knot.0xbf.ch:0xbf.ch/<repo>` for cv, omni and personal projects.
 4. infra: `cd talos; topf talosconfig` and `topf kubeconfig | save -f ../kubeconfig`.
 5. Check the internal CA: `security verify-cert -c ~/Projects/omni/certs/internal-ca.crt`.
 6. atuin logs in from sops at the switch: check `atuin status`.
@@ -42,7 +43,7 @@ New machine with a new age key instead of the shared one: `secrets/README.md`.
 Run it on a NixOS host, for example the OrbStack NixOS VM.
 
 ```nu
-git clone https://github.com/bfeitknecht/omni.git ~/Projects/omni
+git clone https://knot.0xbf.ch/0xbf.ch/omni ~/Projects/omni
 cd ~/Projects/omni
 nix run .#vm                    # console autologin; TCG when /dev/kvm is missing
 ```

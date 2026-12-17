@@ -1,6 +1,6 @@
 #!/bin/sh
 # omni installer: a factory-fresh Mac to a configured host in one command.
-#   curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/main/install.sh | sh -s -- anti
+#   curl -fsSL https://tangled.org/0xbf.ch/omni/raw/main/install.sh | sh -s -- anti
 # Steps (each is skipped when it is already done, so a re-run is safe):
 #   1. checks: macOS on Apple silicon, not root, a known host, network
 #   2. the Mac's names (ComputerName, HostName, LocalHostName) to the host
@@ -18,7 +18,7 @@
 
 set -eu
 
-# The knot is the home; GitHub is a mirror. Clone over https (no ssh
+# omni lives on the knot only. Clone over https (no ssh
 # key before the first switch); push goes over ssh (OMNI_PUSH).
 OMNI_REPO="${OMNI_REPO:-https://knot.0xbf.ch/0xbf.ch/omni}"
 OMNI_PUSH="${OMNI_PUSH:-git@knot.0xbf.ch:0xbf.ch/omni}"
@@ -91,7 +91,7 @@ usage() {
   cat <<EOF
 omni installer
 
-  curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/main/install.sh | sh -s -- <host> [options]
+  curl -fsSL https://tangled.org/0xbf.ch/omni/raw/main/install.sh | sh -s -- <host> [options]
   sh install.sh <host> [options]
 
 Hosts: $DARWIN_HOSTS
@@ -118,9 +118,9 @@ checks() {
   *) die "unknown host '$HOST'. Darwin hosts: $DARWIN_HOSTS" ;;
   esac
 
-  curl -fsS -o /dev/null --max-time 10 https://github.com ||
-    die "no connection to github.com: connect to the network first."
-  ok "network: github.com reachable"
+  curl -fsS -o /dev/null --max-time 10 https://knot.0xbf.ch ||
+    die "no connection to knot.0xbf.ch: connect to the network first."
+  ok "network: knot.0xbf.ch reachable"
 
   if [ -x /usr/bin/fdesetup ] && /usr/bin/fdesetup status 2>/dev/null | grep -q "FileVault is On"; then
     ok "FileVault is on"

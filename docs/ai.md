@@ -3,14 +3,14 @@
 The coding agents run on devil as the account `ai`. ai cannot read
 `/home/bf`, has no sudo and cannot reach anti. Set up 2026-12-07.
 
-| Area    | bf                             | ai                                                      |
-| ------- | ------------------------------ | ------------------------------------------------------- |
-| Home    | `homeManager.default` + `user` | `homeManager.default` + `agent` + `opencode`            |
-| Secrets | `secrets/secrets.sops.yaml`    | `secrets/ai.sops.yaml` (ai's age key + bf's keys)       |
-| Commit  | GPG key                        | own SSH signing key ("Verified")                        |
-| Push    | own SSH keys                   | own SSH key on bf's Tangled profile (knot)              |
-| Rex     | own server                     | own server; bf connects to both                         |
-| kubectl | topf admin kubeconfig (24 h)   | ServiceAccount `ai`: view always, admin on demand (8 h) |
+| Area    | bf                             | ai                                                                        |
+| ------- | ------------------------------ | ------------------------------------------------------------------------- |
+| Home    | `homeManager.default` + `user` | `homeManager.default` + `agent` + `opencode`                              |
+| Secrets | `secrets/secrets.sops.yaml`    | `secrets/ai.sops.yaml` (ai's age key + bf's keys)                         |
+| Commit  | GPG key                        | own SSH signing key ("Verified")                                          |
+| Push    | own SSH keys                   | bf's GitHub token (gh, HTTPS); own SSH key on bf's Tangled profile (knot) |
+| Rex     | own server                     | own server; bf connects to both                                           |
+| kubectl | topf admin kubeconfig (24 h)   | ServiceAccount `ai`: view always, admin on demand (8 h)                   |
 
 Modules: `homeManager.user` (bf: identity, keys, atuin, gpg, aichat, Tailscale
 SSH entries, Rex hosts), `homeManager.opencode` (bf on anti, ai on devil),
@@ -24,12 +24,14 @@ work and for GUI apps that start a local agent.
   `ai.sops.yaml`. On bf's Tangled profile, `push.pub` is an authentication
   key and `signing.pub` a signing key. On GitHub, `signing.pub` is a signing
   key on bf's profile.
-- ai pushes to the knot (`origin`). The key on bf's profile gives push on
-  every knot repo of bf: there is no per-repo access. ai clones a repo
-  itself: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
-- GitHub is the mirror (bf's mirror timer on devil). ai never pushes there.
-- `gh` works as bf: a fine-grained token of bf's account, `github/token` in
-  `ai.sops.yaml`. Contents read only, so the token cannot push.
+- GitHub is primary for apex, exhib, finma, glob, infra, spicky, syndicate,
+  thyme. ai clones and pushes over HTTPS with `gh`: a fine-grained token of
+  bf's account (`github/token` in `ai.sops.yaml`), only for these repos.
+  bf's mirror timer on devil copies them to the knot. Nobody pushes to the
+  knot copy.
+- cv, omni and personal projects live only on the knot. ai pushes there with
+  `push.pub`. The key on bf's profile gives push on every knot repo of bf:
+  there is no per-repo access.
 
 ## Rex
 

@@ -3,8 +3,9 @@ let
   inherit (config.flake) modules;
   aiSopsFile = ../../secrets/ai.sops.yaml;
 
-  # ai on the forges (docs/ai.md): ai pushes to the knot with its own key on
-  # bf's Tangled profile. GitHub is the mirror; ai never pushes there.
+  # ai on the forges (docs/ai.md): GitHub repos over HTTPS with bf's token
+  # (gh), knot repos (cv, omni, personal projects) with ai's own key on bf's
+  # Tangled profile.
   # ai commits as bf (2026-12-17): the address links the commits to bf's
   # profile on Tangled and GitHub (verified email on both)
   committer = {
@@ -64,7 +65,7 @@ in
           ".ssh/signing.pub".source = ./ai/signing.pub;
         };
 
-        # origin of the repos; the key is on bf's Tangled profile
+        # the knot repos; the key is on bf's Tangled profile
         programs.ssh.settings."knot.0xbf.ch" = {
           user = "git";
           identityFile = "~/.ssh/push";
@@ -72,7 +73,7 @@ in
         };
 
         # every commit and tag signed with ai's SSH key; "Verified" needs the
-        # key as a signing key on bf's Tangled profile (GitHub: on bf's too)
+        # key as a signing key on bf's GitHub and Tangled profiles
         programs.git.settings = {
           user = {
             inherit (committer) name;
@@ -86,10 +87,10 @@ in
         };
         xdg.configFile."git/allowed_signers".text = "${email} ${builtins.readFile ./ai/signing.pub}";
 
-        # gh as bf: a fine-grained token of bf's GitHub account (all repos;
-        # Contents read only, so ai cannot push to the mirror; Actions, Issues
-        # and Pull requests as bf allows). HTTPS: gh's credential helper gives
-        # git the same token. The file holds it, no env var.
+        # gh as bf: a fine-grained token of bf's GitHub account (the GitHub
+        # primary repos, hosts/devil.nix; Contents, Actions, Issues and Pull
+        # requests read and write). HTTPS: gh's credential helper gives git
+        # the same token, so ai pushes with it. The file holds it, no env var.
         sops.templates."gh-hosts" = {
           path = "${config.xdg.configHome}/gh/hosts.yml";
           content = ''

@@ -65,11 +65,6 @@ in
       };
     };
 
-    # bf's mirror timer (below) pushes to GitHub unattended: GitHub's host
-    # key is known in advance (api.github.com/meta, ssh_keys)
-    programs.ssh.knownHosts."github.com".publicKey =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
-
     services.tailscale.port = 41641;
     # the NixOS firewall drops unsolicited UDP to it otherwise
     services.tailscale.openFirewall = true;
@@ -91,17 +86,17 @@ in
   flake.modules.homeManager.devil =
     { lib, pkgs, ... }:
     let
-      # The knot is origin; GitHub is the mirror that runs Actions (GHCR,
-      # releases). Fetch over public HTTPS, push with bf's GitHub key. A push
-      # to a repo that is still SHA-1 on GitHub fails and the others go on.
+      # GitHub is primary for these repos (Renovate, GHCR images, Typst
+      # package releases); the timer copies them to the knot. cv, omni and
+      # personal projects live on the knot only. Fetch over public HTTPS, push
+      # with bf's Tangled key. The push replaces all branches and tags on the
+      # knot (--prune).
       repos = [
         "apex"
-        "cv"
         "exhib"
         "finma"
         "glob"
         "infra"
-        "omni"
         "spicky"
         "syndicate"
         "thyme"
@@ -119,8 +114,8 @@ in
             dir=$cache/$repo.git
             [ -d "$dir" ] || git init --quiet --bare --object-format=sha1 "$dir"
             refs=('+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*')
-            if git -C "$dir" fetch --quiet --prune "https://knot.0xbf.ch/0xbf.ch/$repo" "''${refs[@]}" &&
-              git -C "$dir" push --quiet --prune "git@github.com:bfeitknecht/$repo.git" "''${refs[@]}"; then
+            if git -C "$dir" fetch --quiet --prune "https://github.com/bfeitknecht/$repo.git" "''${refs[@]}" &&
+              git -C "$dir" push --quiet --prune "git@knot.0xbf.ch:0xbf.ch/$repo" "''${refs[@]}"; then
               :
             else
               echo "mirror: $repo failed" >&2
@@ -137,16 +132,16 @@ in
       # no own Rex tailnet node (`deviler` is gone since 2026-11-27).
       services.rex.enable = true;
 
-      # every 5 minutes, so a release tag reaches GitHub Actions soon
+      # every 5 minutes
       systemd.user.services.mirror = {
-        Unit.Description = "Mirror the knot repos to GitHub";
+        Unit.Description = "Mirror the GitHub repos to the knot";
         Service = {
           Type = "oneshot";
           ExecStart = lib.getExe mirror;
         };
       };
       systemd.user.timers.mirror = {
-        Unit.Description = "Mirror the knot repos to GitHub";
+        Unit.Description = "Mirror the GitHub repos to the knot";
         Timer = {
           OnCalendar = "*:0/5";
           Persistent = true;
