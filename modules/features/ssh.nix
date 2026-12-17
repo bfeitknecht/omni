@@ -89,6 +89,12 @@ in
           identityFile = "~/.ssh/tangled";
         };
 
+        # own knot, origin of bf's repos; the key must be on the Tangled profile
+        settings."knot.0xbf.ch" = {
+          user = "git";
+          identityFile = "~/.ssh/tangled";
+        };
+
         # VSOS SSH portal: serial console of devil (`ssh devil@sshportal.sos.ethz.ch`),
         # the break-glass when Tailscale on devil is down. The key is registered
         # in vmwiz; it lives only on anti (not in sops).
