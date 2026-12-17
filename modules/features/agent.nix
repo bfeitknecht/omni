@@ -3,12 +3,9 @@ let
   inherit (config.flake) modules;
   aiSopsFile = ../../secrets/ai.sops.yaml;
 
-  # ai on the forges (docs/ai.md): the GitHub machine user pushes and signs.
+  # ai on the forges (docs/ai.md): ai pushes to the knot with its own key on
+  # bf's Tangled profile. GitHub is the mirror; ai never pushes there.
   # Forgejo is SSO only and mirrors GitHub, so ai only reads there (tea).
-  github = {
-    user = "knechtian";
-    owner = "bfeitknecht";
-  };
   # ai commits as bf (2026-12-17): the address links the commits to bf's
   # profile on Tangled and GitHub (verified email on both)
   committer = {
@@ -43,10 +40,6 @@ in
       # logged in
       linger = true;
     };
-    # ai pushes over SSH, unattended: GitHub's host key is known in advance
-    # (api.github.com/meta, ssh_keys)
-    programs.ssh.knownHosts."github.com".publicKey =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     home-manager.users.ai.imports = [
       modules.homeManager.default
       modules.homeManager.agent
@@ -69,7 +62,6 @@ in
         sops.secrets = {
           "ssh/push".path = "${home}/.ssh/push";
           "ssh/signing".path = "${home}/.ssh/signing";
-          "github/token" = { };
           "forgejo/token" = { };
         };
         home.file = {
@@ -77,11 +69,7 @@ in
           ".ssh/signing.pub".source = ./ai/signing.pub;
         };
 
-        programs.ssh.settings."github.com" = {
-          user = "git";
-          identityFile = "~/.ssh/push";
-        };
-        # origin of the SHA-256 repos; the same key is on bf's Tangled profile
+        # origin of the repos; the key is on bf's Tangled profile
         programs.ssh.settings."knot.0xbf.ch" = {
           user = "git";
           identityFile = "~/.ssh/push";
@@ -89,7 +77,7 @@ in
         };
 
         # every commit and tag signed with ai's SSH key; "Verified" needs the
-        # key as a signing key on bf's GitHub and Tangled profiles
+        # key as a signing key on bf's Tangled profile (GitHub: on bf's too)
         programs.git.settings = {
           user = {
             inherit (committer) name;
@@ -103,18 +91,8 @@ in
         };
         xdg.configFile."git/allowed_signers".text = "${email} ${builtins.readFile ./ai/signing.pub}";
 
-        # gh and tea (read only) logins from the tokens; the files hold them,
-        # no env var
+        # tea (read only) login from the token; the file holds it, no env var
         sops.templates = {
-          "gh-hosts" = {
-            path = "${config.xdg.configHome}/gh/hosts.yml";
-            content = ''
-              github.com:
-                user: ${github.user}
-                oauth_token: ${config.sops.placeholder."github/token"}
-                git_protocol: ssh
-            '';
-          };
           "tea-config" = {
             path = "${config.xdg.configHome}/tea/config.yml";
             content = ''
@@ -221,34 +199,11 @@ in
       );
     };
 
-  # bf turns ai's push access on and off per repository: `agent allow omni`,
-  # `agent revoke omni`. On devil, allow also accepts the GitHub invitation
-  # as ai and clones the repository to /home/ai/Projects.
   flake.modules.homeManager.user.programs.nushell.extraConfig = ''
-    # give ai push access to a GitHub repository
-    def "agent allow" [repo: string] {
-      ^gh api -X PUT $"repos/${github.owner}/($repo)/collaborators/${github.user}" -f permission=push | ignore
-      if ("/home/ai" | path exists) {
-        let ids = (^sudo -iu ai gh api user/repository_invitations | from json | where repository.full_name == $"${github.owner}/($repo)" | get id)
-        for id in $ids { ^sudo -iu ai gh api -X PATCH $"user/repository_invitations/($id)" | ignore }
-        let dir = $"/home/ai/Projects/($repo)"
-        if (^sudo -iu ai test -e $dir | complete).exit_code != 0 {
-          ^sudo -iu ai git clone -q $"git@github.com:${github.owner}/($repo).git" $dir
-        }
-      } else {
-        print "accept the invitation on devil: agent allow again there, or sudo -iu ai gh api user/repository_invitations"
-      }
-    }
-
     # one-time link (5 min) that signs this browser in to ai's opencode on devil
     def "agent pair" [] {
       let cmd = [opencode pair --url https://devil.tailac5960.ts.net]
       if ("/home/ai" | path exists) { ^sudo -iu ai ...$cmd } else { ^ssh ai@devil ...$cmd }
-    }
-
-    # take ai's access to a repository away again
-    def "agent revoke" [repo: string] {
-      ^gh api -X DELETE $"repos/${github.owner}/($repo)/collaborators/${github.user}" | ignore
     }
 
     # cluster-admin for ai for 8 h (on anti, with infra's kubeconfig): ai then

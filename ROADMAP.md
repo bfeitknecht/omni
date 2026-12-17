@@ -7,7 +7,7 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 - Flake: flake-parts + import-tree, lix overlay, home-manager as the config carrier, sops-nix for secrets. Classes in `modules/system/{linux,darwin,home}.nix`; features in `modules/features/` (one file per feature, for every class it touches): `default` for every host and account, homeManager `user` for bf, `agent` for ai, named ones imported by the hosts; packages in `modules/packages/`; `modules/flake/hosts.nix` builds each host and its standalone home (`nh home switch`) from the same modules.
 - Home modules: shell (zsh/zimfw + nushell `use user *`, starship), tools, theme (ANSI only), git (delta, tea, gh, glab), nvim (nvf, also `nix run .#nvim`), zed, languages (shared language servers), nix tooling, gpg, ssh (per-service keys, Tailscale SSH to devil and anti over `tailscale nc`, no agent forwarding), Rex, agents (`agents.md`, model keys from sops), xdg (tools out of ~), ghostty.
 - `anti` (darwin): live since 2026-11-25. Dock, empty desktop, no lock screen clock, Finder Quit, hushlogin, Ghostty and Zed riced (2026-11-27). Tailscale is the open-source tailscaled (user-owned, no tag) for its Tailscale SSH server; no app.
-- `devil` (NixOS VM on VSOS, `hosts/devil-vsos.nix`): Tailscale SSH only (`tag:devil`), Rex login server for bf and ai, the coding agents as the account `ai` (`features/agent.nix`, `docs/ai.md`: its own home, sops file and Rex server; GitHub machine user `knechtian` with push on the allowed repos; kubectl view plus reconcile and restart; no sudo, no access to bf, no way to anti).
+- `devil` (NixOS VM on VSOS, `hosts/devil-vsos.nix`): Tailscale SSH only (`tag:devil`), Rex login server for bf and ai, the coding agents as the account `ai` (`features/agent.nix`, `docs/ai.md`: its own home, sops file and Rex server; push to the knot with its own key on bf's Tangled profile; kubectl view plus reconcile and restart; no sudo, no access to bf, no way to anti).
 - `vm`: the microvm test bed (aarch64-linux on the Mac).
 
 ## NOW
@@ -122,11 +122,13 @@ branch `main`.
 
 **6. Mirror**
 
-- [ ] systemd user timer as `bf@devil` with bf's GitHub key: fetch each repo from the knot,
-      push branches and tags to GitHub. Written (2026-12-17, `hosts/devil.nix`,
-      `mirror.timer`, every 5 min, public HTTPS fetch); live after the devil switch.
-- [ ] Remove `knechtian`: collaborator on all repos, machine user, its keys and tokens in
-      `ai.sops.yaml`, the GitHub and Forgejo parts of `agent.nix`, `agent allow` / `agent revoke`.
+- [x] systemd user timer as `bf@devil` with bf's GitHub key: fetch each repo from the knot,
+      push branches and tags to GitHub (`hosts/devil.nix`, `mirror.timer`, every 5 min,
+      public HTTPS fetch). Live since 2026-12-17.
+- [x] knechtian out of omni (2026-12-17): `agent.nix` GitHub parts, `agent allow` /
+      `agent revoke`, `github/token` in `ai.sops.yaml`; ai's `mirror` remotes removed.
+- [ ] bf: switch devil; ai's `signing.pub` as signing key on bf's GitHub profile; delete
+      knechtian on GitHub. Forgejo parts of `agent.nix` go with Forgejo.
 
 **7. After the move**
 

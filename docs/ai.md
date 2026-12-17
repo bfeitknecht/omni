@@ -3,14 +3,14 @@
 The coding agents run on devil as the account `ai`. ai cannot read
 `/home/bf`, has no sudo and cannot reach anti. Set up 2026-12-07.
 
-| Area    | bf                             | ai                                                                                    |
-| ------- | ------------------------------ | ------------------------------------------------------------------------------------- |
-| Home    | `homeManager.default` + `user` | `homeManager.default` + `agent` + `opencode`                                          |
-| Secrets | `secrets/secrets.sops.yaml`    | `secrets/ai.sops.yaml` (ai's age key + bf's keys)                                     |
-| Commit  | GPG key                        | own SSH signing key ("Verified")                                                      |
-| Push    | own SSH keys                   | GitHub machine user `knechtian`, per repo as collaborator; Forgejo (mirror) read only |
-| Rex     | own server                     | own server; bf connects to both                                                       |
-| kubectl | topf admin kubeconfig (24 h)   | ServiceAccount `ai`: view always, admin on demand (8 h)                               |
+| Area    | bf                             | ai                                                                     |
+| ------- | ------------------------------ | ---------------------------------------------------------------------- |
+| Home    | `homeManager.default` + `user` | `homeManager.default` + `agent` + `opencode`                           |
+| Secrets | `secrets/secrets.sops.yaml`    | `secrets/ai.sops.yaml` (ai's age key + bf's keys)                      |
+| Commit  | GPG key                        | own SSH signing key ("Verified")                                       |
+| Push    | own SSH keys                   | own SSH key on bf's Tangled profile (knot); Forgejo (mirror) read only |
+| Rex     | own server                     | own server; bf connects to both                                        |
+| kubectl | topf admin kubeconfig (24 h)   | ServiceAccount `ai`: view always, admin on demand (8 h)                |
 
 Modules: `homeManager.user` (bf: identity, keys, atuin, gpg, aichat, Tailscale
 SSH entries, Rex hosts), `homeManager.opencode` (bf on anti, ai on devil),
@@ -20,17 +20,15 @@ work and for GUI apps that start a local agent.
 
 ## Forges
 
-- Keys: `features/ai/*.pub`. The private halves and the GitHub and Forgejo
-  tokens are in `ai.sops.yaml`. On GitHub (`knechtian`), `push.pub` is the
-  authentication key and `signing.pub` the signing key.
+- Keys: `features/ai/*.pub`. The private halves and the Forgejo token are in
+  `ai.sops.yaml`. On bf's Tangled profile, `push.pub` is an authentication
+  key and `signing.pub` a signing key. On GitHub, `signing.pub` is a signing
+  key on bf's profile.
+- ai pushes to the knot (`origin`). The key on bf's profile gives push on
+  every knot repo of bf: there is no per-repo access. ai clones a repo
+  itself: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
+- GitHub is the mirror (bf's mirror timer on devil). ai never pushes there.
 - `tea` reads Forgejo as the restricted user `ai`. Nobody pushes there.
-- Give push access (bf, nushell): `agent allow <repo>`. It invites
-  `knechtian`. On devil it also accepts the invitation as ai and clones the
-  repository to `/home/ai/Projects/<repo>`.
-- Take push access away: `agent revoke <repo>`. ai can also remove itself:
-  `DELETE repos/<owner>/<repo>/collaborators/knechtian`.
-- Allowed since 2026-12-07: apex, bfeitknecht, exhib, finma, glob, infra,
-  omni, syndicate, thyme.
 
 ## Rex
 

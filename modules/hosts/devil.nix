@@ -65,6 +65,11 @@ in
       };
     };
 
+    # bf's mirror timer (below) pushes to GitHub unattended: GitHub's host
+    # key is known in advance (api.github.com/meta, ssh_keys)
+    programs.ssh.knownHosts."github.com".publicKey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+
     services.tailscale.port = 41641;
     # the NixOS firewall drops unsolicited UDP to it otherwise
     services.tailscale.openFirewall = true;
