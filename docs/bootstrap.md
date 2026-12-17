@@ -27,11 +27,11 @@ After the first switch, by hand:
    log in as yourself (no tag: the Rex login server on devil needs the
    Tailscale identity), disable key expiry for anti in the admin console.
    Check `ssh devil hostname` and `rex -S devil ls`.
-3. Clone the repos to `~/Projects/<repo>` (`git@github.com:bfeitknecht/<repo>.git`).
+3. Clone the repos to `~/Projects/<repo>` (`git@knot.0xbf.ch:0xbf.ch/<repo>`).
 4. infra: `cd talos; topf talosconfig` and `topf kubeconfig | save -f ../kubeconfig`.
 5. Check the internal CA: `security verify-cert -c ~/Projects/omni/certs/internal-ca.crt`.
 6. atuin logs in from sops at the switch: check `atuin status`.
-7. CLI logins: `gh`, `tea` (devil also `glab`). Rex app: add `ssh://bf@devil`.
+7. CLI logins: `gh` (devil also `glab`). Rex app: add `ssh://bf@devil`.
 8. Claude plan, once on anti (as bf) and once on devil (as ai): `claude auth login`,
    then `opencode auth login claude-agent`. The other models need no login: sops has the keys.
 

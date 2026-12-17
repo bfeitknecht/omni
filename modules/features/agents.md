@@ -83,8 +83,8 @@ Long answers cost me effort. So:
 | Search text, find files | `rg`, `fd`                                                                                   |
 | JSON, YAML              | `jq`, `yq`                                                                                   |
 | Version control         | `git`                                                                                        |
-| GitHub (my main forge)  | `gh`                                                                                         |
-| Forgejo (`git.0xbf.ch`) | `tea` (my Forgejo repos are mirrors of GitHub: never push to them)                           |
+| Tangled (my main forge) | `tg`; push to the knot (`git@knot.0xbf.ch:0xbf.ch/<repo>`, remote `origin`)                  |
+| GitHub (mirror)         | `gh` (a timer on devil mirrors the knot to GitHub: never push there)                         |
 | GitLab                  | `glab`                                                                                       |
 | Python                  | `uv` (`uv run`, `uv add`, `pyproject.toml` + `uv.lock`), `ruff` (lint, format), `ty` (types) |
 | JavaScript, TypeScript  | `bun` for new projects; else the package manager whose lock file exists. TypeScript `strict` |

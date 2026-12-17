@@ -18,10 +18,10 @@
 
 set -eu
 
-# GitHub is the home; Forgejo is a mirror. Clone over https (no ssh
+# The knot is the home; GitHub is a mirror. Clone over https (no ssh
 # key before the first switch); push goes over ssh (OMNI_PUSH).
-OMNI_REPO="${OMNI_REPO:-https://github.com/bfeitknecht/omni.git}"
-OMNI_PUSH="${OMNI_PUSH:-git@github.com:bfeitknecht/omni.git}"
+OMNI_REPO="${OMNI_REPO:-https://knot.0xbf.ch/0xbf.ch/omni}"
+OMNI_PUSH="${OMNI_PUSH:-git@knot.0xbf.ch:0xbf.ch/omni}"
 OMNI_DIR="${OMNI_DIR:-$HOME/Projects/omni}"
 LIX_URL="https://install.lix.systems/lix"
 AGE_KEY="$HOME/.config/sops/age/keys.txt"

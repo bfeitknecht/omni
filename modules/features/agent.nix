@@ -5,16 +5,11 @@ let
 
   # ai on the forges (docs/ai.md): ai pushes to the knot with its own key on
   # bf's Tangled profile. GitHub is the mirror; ai never pushes there.
-  # Forgejo is SSO only and mirrors GitHub, so ai only reads there (tea).
   # ai commits as bf (2026-12-17): the address links the commits to bf's
   # profile on Tangled and GitHub (verified email on both)
   committer = {
     name = "Basil Feitknecht";
     email = "io@0xbf.ch";
-  };
-  forgejo = {
-    host = "git.0xbf.ch";
-    user = "ai";
   };
   # phase 2 (push, signing, forge logins) turns on with ai's public keys
   forges = builtins.pathExists ./ai/signing.pub;
@@ -62,7 +57,6 @@ in
         sops.secrets = {
           "ssh/push".path = "${home}/.ssh/push";
           "ssh/signing".path = "${home}/.ssh/signing";
-          "forgejo/token" = { };
         };
         home.file = {
           ".ssh/push.pub".source = ./ai/push.pub;
@@ -90,22 +84,6 @@ in
           tag.gpgsign = true;
         };
         xdg.configFile."git/allowed_signers".text = "${email} ${builtins.readFile ./ai/signing.pub}";
-
-        # tea (read only) login from the token; the file holds it, no env var
-        sops.templates = {
-          "tea-config" = {
-            path = "${config.xdg.configHome}/tea/config.yml";
-            content = ''
-              logins:
-                - name: ${forgejo.host}
-                  url: https://${forgejo.host}
-                  token: ${config.sops.placeholder."forgejo/token"}
-                  default: true
-                  user: ${forgejo.user}
-                  ssh_host: ${forgejo.host}
-            '';
-          };
-        };
       };
 
       # kubectl as ai (infra applications/devil/rbac.yaml): context `view`
