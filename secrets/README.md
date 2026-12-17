@@ -2,8 +2,9 @@
 
 Encrypted per-user secrets (ssh keys, the gpg identity, tokens), consumed by
 home-manager via sops-nix. Everything here is encrypted at rest with age;
-encrypted files carry the `.sops.` pre-extension. Policy: one ed25519 ssh key
-per service, no RSA.
+encrypted files carry the `.sops.` pre-extension. Policy: one ssh key per
+service. mldsa44-ed25519 (post-quantum) where the server accepts it, else
+ed25519. No RSA.
 
 Recipients are post-quantum age keys only (`age1pq1…`, ML-KEM-768 + X25519).
 A legacy X25519 recipient (`age1…` without `pq`) makes the file decryptable

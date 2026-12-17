@@ -14,6 +14,8 @@ in
     {
       programs.ssh = {
         enable = true;
+        # Nix OpenSSH: the macOS ssh (10.3p1) cannot use mldsa44-ed25519 keys
+        package = pkgs.openssh;
 
         # HM's built-in Host * defaults are deprecated; we declare everything
         # we want explicitly below
@@ -47,7 +49,9 @@ in
   flake.modules.homeManager.user =
     { config, lib, ... }:
     {
-      # one ed25519 key per service; the private halves live in
+      # one key per service: mldsa44-ed25519 (post-quantum) for Tangled,
+      # Ed25519 where the server has no PQ key type (GitHub hangs on them;
+      # git.sos.ethz.ch runs OpenSSH 9.2). The private halves live in
       # secrets/secrets.sops.yaml, the public halves ride along for pasting
       # into services. sops-nix owns these paths after activation.
       sops.secrets =
@@ -59,7 +63,6 @@ in
             ])
             [
               "github"
-              "forgejo"
               "tangled"
               "sos"
             ]
@@ -72,11 +75,6 @@ in
         settings."github.com" = {
           user = "git";
           identityFile = "~/.ssh/github";
-        };
-
-        settings."git.0xbf.ch" = {
-          user = "git";
-          identityFile = "~/.ssh/forgejo";
         };
 
         settings."git.sos.ethz.ch" = {
