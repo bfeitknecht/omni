@@ -50,6 +50,23 @@
           '')
           (lib.mkOrder 1000 ''
             alias nv='nvim'
+
+            # rm moves to the trash, as in nushell (tools.nix: `trash`).
+            # The options (-rf) are dropped; `command rm` deletes for good.
+            rm() {
+              local -a files
+              local f opts=1
+              for f in "$@"; do
+                if (( opts )) && [[ $f == -- ]]; then opts=0
+                elif (( opts )) && [[ $f == -?* ]]; then :
+                else
+                  [[ $f == -* ]] && f=./$f
+                  files+=("$f")
+                fi
+              done
+              (( $#files )) || { print -u2 "rm: missing operand"; return 1; }
+              trash "''${files[@]}"
+            }
           '')
         ];
       };
