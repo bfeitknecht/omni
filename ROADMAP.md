@@ -100,8 +100,9 @@ branch `main`.
 - apex, exhib and glob pin infra's `publish-image.yaml` to the new hash of the old
   `c56bfc6` (`520227a`).
 - knechtian's PRs moved to bf (binwiederhier/ntfy #2323, ntfy-ios #76); old ones closed.
-- [ ] bf: clone omni from the knot, switch devil and anti (trash-cli, knot host key, ai
-      commits as bf, mirror timer), then delete knechtian.
+- [x] Knot repos re-created as SHA-1 from GitHub (infra v1.133.0 set the knot to SHA-1);
+      ai's clones swapped to SHA-1, local work kept. devil switched (2026-12-17).
+- [ ] bf: switch anti; delete knechtian.
 - [ ] bf: `io@0xbf.ch` verified on GitHub and Tangled; GitHub "Keep my email private" on,
       "Block command line pushes that expose my email" off; ai's `signing.pub` as signing
       key on both profiles.
