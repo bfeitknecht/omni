@@ -132,7 +132,7 @@ branch `main`.
       Contents, Workflows, Actions, Issues, Pull requests read and write), `sops set` as `github/token`
       in `ai.sops.yaml`; switch devil; ai's `signing.pub` as signing key on bf's GitHub
       profile; delete knechtian. Forgejo parts out of omni (2026-12-17).
-- [x] cv and omni mirror to GitHub: `spindle.0xbf.ch` picked, spindle secret `GITHUB_DEPLOY_KEY` per repo (deploy keys on GitHub, 2026-12-17). The spindle needed its state directories first (infra v1.134.1).
+- [ ] cv and omni mirror to GitHub on Tangled's hosted spindle (2026-12-17): `spindle.0xbf.ch` cannot start microVMs (rzbl has user namespaces off). bf: pick the hosted spindle, add the secret `GITHUB_DEPLOY_KEY` per repo (deploy keys on GitHub).
 
 **7. After the move**
 
