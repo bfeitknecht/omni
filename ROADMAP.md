@@ -132,7 +132,7 @@ branch `main`.
       Contents, Workflows, Actions, Issues, Pull requests read and write), `sops set` as `github/token`
       in `ai.sops.yaml`; switch devil; ai's `signing.pub` as signing key on bf's GitHub
       profile; delete knechtian. Forgejo parts out of omni (2026-12-17).
-- [ ] bf: cv and omni mirror to GitHub: pick `spindle.0xbf.ch` in each repo's Settings > Pipelines; add the spindle secret `GITHUB_DEPLOY_KEY` (deploy keys on GitHub, 2026-12-17).
+- [x] cv and omni mirror to GitHub: `spindle.0xbf.ch` picked, spindle secret `GITHUB_DEPLOY_KEY` per repo (deploy keys on GitHub, 2026-12-17).
 
 **7. After the move**
 
