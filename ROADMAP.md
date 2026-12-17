@@ -31,7 +31,7 @@ heading. Step numbers are shared.
 | Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                                                                                            |
 | Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                                                                                           |
 | Forge     | Split (2026-12-17). GitHub primary: apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases). Tangled only: cv, omni, personal projects. Own knot `knot.0xbf.ch`, spindle on rzbl, account on own PDS `0xbf.ch`. |
-| Remotes   | `origin` = the primary forge. On every push, a GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot. cv and omni: the knot is origin; a spindle workflow (`.tangled/workflows/mirror.yml`) copies them to GitHub on every push.      |
+| Remotes   | `origin` = the primary forge. On every push, a GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot. cv and omni: the knot is origin; a spindle workflow (`.tangled/workflows/mirror.yaml`) copies them to GitHub on every push.      |
 | GitHub    | Primary for the repos above. Actions: checks, GHCR, Typst releases. impli stays GitHub-only (SHA-1, GPG, stars).                                                                                                                                   |
 | Hash      | SHA-1 for now: Nix cannot read SHA-256 repos as flakes (tried and rolled back 2026-12-17). SHA-256 when Nix supports it.                                                                                                                           |
 | VCS       | bf uses jj. Agents use git.                                                                                                                                                                                                                        |
@@ -132,7 +132,7 @@ branch `main`.
       Contents, Workflows, Actions, Issues, Pull requests read and write), `sops set` as `github/token`
       in `ai.sops.yaml`; switch devil; ai's `signing.pub` as signing key on bf's GitHub
       profile; delete knechtian. Forgejo parts out of omni (2026-12-17).
-- [ ] cv and omni mirror to GitHub on Tangled's hosted spindle (2026-12-17): `spindle.0xbf.ch` cannot start microVMs (rzbl has user namespaces off). bf: pick the hosted spindle, add the secret `GITHUB_DEPLOY_KEY` per repo (deploy keys on GitHub).
+- [x] cv and omni mirror to GitHub on Tangled's hosted spindle (2026-12-17), secret `GITHUB_DEPLOY_KEY` per repo (deploy keys on GitHub). Own spindle removed (infra v1.135.0): rzbl has user namespaces off.
 
 **7. After the move**
 
