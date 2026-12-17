@@ -124,8 +124,8 @@ branch `main`.
 
 - [x] Mirror (2026-12-17): the workflow `mirror.yaml` in each GitHub-primary repo (reusable
       infra `mirror-knot.yaml`) pushes all branches and tags to the knot on every push. Secret
-      `KNOT_SSH_KEY` per repo (Ed25519 "github-actions mirror"). The timer on devil is gone.
-- [ ] bf: add the "github-actions mirror" key to the Tangled profile.
+      `KNOT_SSH_KEY` per repo (mldsa44-ed25519 "io@0xbf.ch github actions mirror"). The timer on devil is gone.
+- [ ] bf: add the "io@0xbf.ch github actions mirror" key to the Tangled profile.
 - [x] knechtian out of omni (2026-12-17): `agent.nix` GitHub parts, `agent allow` /
       `agent revoke`, `github/token` in `ai.sops.yaml`; ai's `mirror` remotes removed.
 - [ ] bf: fine-grained token on bf's GitHub account for ai's `gh` (the 8 GitHub-primary repos;
