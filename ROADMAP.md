@@ -112,7 +112,7 @@ pushes. Each GitHub delete needs one yes from bf per repo.
       every branch and tag (371 refs) has the same tree, `git fsck --strict` clean.
 - [x] Gate (2026-12-17): bf logged ai in to `tg` (`--insecure`: no keyring on devil); the
       agent added ai's push key and made the 10 repos (`tg repo create --knot
-    knot.0xbf.ch`, GitHub descriptions).
+  knot.0xbf.ch`, GitHub descriptions).
 - [x] On the knot (2026-12-17): all 10 converted again, pushed (branches and tags), HEAD
       `main`, refs equal to the converted repo. knechtian became
       `Basil Feitknecht <io@0xbf.ch>` in the history (bf, 2026-12-17; 423 author,
@@ -122,6 +122,10 @@ pushes. Each GitHub delete needs one yes from bf per repo.
       tree kept (untracked and ignored files untouched; glob drafts and edits kept);
       `origin` = knot, `mirror` = GitHub, `main` tracks `origin/main`. Old `.git` dirs
       backed up in the agent's scratch dir until the GitHub step is done.
+- [x] Workflows on `main` (all 9 with workflows; omni `install.sh` URL). apex, exhib and
+      glob call infra's `publish-image.yaml` pinned to the SHA-256 hash `58b191ae...` (same
+      commit as the old `c56bfc6`). Check on the glob pilot that Actions takes a 64-char
+      pin; else pin a tag. infra must be on GitHub before a site publish works.
 - [ ] Cutover: GitHub is now behind the knot. Every session and clone (bf@devil, anti)
       must push to the knot only. A commit pushed to GitHub before its re-create is ported
       by a re-run of the conversion.
