@@ -1,6 +1,6 @@
 #!/bin/sh
 # omni installer: a factory-fresh Mac to a configured host in one command.
-#   curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/master/install.sh | sh -s -- anti
+#   curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/main/install.sh | sh -s -- anti
 # Steps (each is skipped when it is already done, so a re-run is safe):
 #   1. checks: macOS on Apple silicon, not root, a known host, network
 #   2. the Mac's names (ComputerName, HostName, LocalHostName) to the host
@@ -91,7 +91,7 @@ usage() {
   cat <<EOF
 omni installer
 
-  curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/master/install.sh | sh -s -- <host> [options]
+  curl -fsSL https://raw.githubusercontent.com/bfeitknecht/omni/main/install.sh | sh -s -- <host> [options]
   sh install.sh <host> [options]
 
 Hosts: $DARWIN_HOSTS
