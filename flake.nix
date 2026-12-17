@@ -63,6 +63,11 @@
       url = "github:bfeitknecht/apex";
       flake = false;
     };
+    # tg: the Tangled CLI (features/git.nix); nixpkgs#tg is a Telegram client
+    tg = {
+      url = "github:alyraffauf/tg";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Rex (Superlogical), prebuilt; stable has no release yet
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";

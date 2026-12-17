@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   flake.modules.homeManager.default = { lib, pkgs, ... }: {
     programs.git = {
@@ -36,6 +37,8 @@
     home.packages = with pkgs; [
       tea
       glab
+      # Tangled
+      inputs.tg.packages.${pkgs.stdenv.hostPlatform.system}.tg
     ];
   };
 
