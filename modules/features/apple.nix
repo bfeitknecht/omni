@@ -27,6 +27,7 @@ in
             "/System/Applications/System Settings.app"
             "/Applications/Ghostty.app"
             "/Applications/Rex.app"
+            "/Applications/OpenCode.app"
             "/Applications/Zed.app"
             "/Applications/Spotify.app"
             "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app"
