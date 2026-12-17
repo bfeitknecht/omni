@@ -27,7 +27,7 @@ work and for GUI apps that start a local agent.
 - GitHub is primary for apex, exhib, finma, glob, infra, spicky, syndicate,
   thyme. ai clones and pushes over HTTPS with `gh`: a fine-grained token of
   bf's account (`github/token` in `ai.sops.yaml`), only for these repos.
-  bf's mirror timer on devil copies them to the knot. Nobody pushes to the
+  A GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot on every push. Nobody pushes to the
   knot copy.
 - cv, omni and personal projects live only on the knot. ai pushes there with
   `push.pub`. The key on bf's profile gives push on every knot repo of bf:

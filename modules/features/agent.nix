@@ -88,7 +88,7 @@ in
         xdg.configFile."git/allowed_signers".text = "${email} ${builtins.readFile ./ai/signing.pub}";
 
         # gh as bf: a fine-grained token of bf's GitHub account (the GitHub
-        # primary repos, hosts/devil.nix; Contents, Actions, Issues and Pull
+        # primary repos, docs/ai.md; Contents, Actions, Issues and Pull
         # requests read and write). HTTPS: gh's credential helper gives git
         # the same token, so ai pushes with it. The file holds it, no env var.
         sops.templates."gh-hosts" = {

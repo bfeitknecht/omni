@@ -31,7 +31,7 @@ heading. Step numbers are shared.
 | Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                                                                                            |
 | Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                                                                                           |
 | Forge     | Split (2026-12-17). GitHub primary: apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases). Tangled only: cv, omni, personal projects. Own knot `knot.0xbf.ch`, spindle on rzbl, account on own PDS `0xbf.ch`. |
-| Remotes   | `origin` = the primary forge. Mirror timer as `bf@devil` (every 5 min) copies the GitHub repos to the knot. cv and omni have no mirror.                                                                                                            |
+| Remotes   | `origin` = the primary forge. On every push, a GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot on every push. cv and omni have no mirror.                                                                                       |
 | GitHub    | Primary for the repos above. Actions: checks, GHCR, Typst releases. impli stays GitHub-only (SHA-1, GPG, stars).                                                                                                                                   |
 | Hash      | SHA-1 for now: Nix cannot read SHA-256 repos as flakes (tried and rolled back 2026-12-17). SHA-256 when Nix supports it.                                                                                                                           |
 | VCS       | bf uses jj. Agents use git.                                                                                                                                                                                                                        |
@@ -122,9 +122,10 @@ branch `main`.
 
 **6. Mirror**
 
-- [x] systemd user timer as `bf@devil` (`hosts/devil.nix`, `mirror.timer`, every 5 min):
-      fetch each GitHub-primary repo over HTTPS, push branches and tags to the knot with bf's
-      Tangled key. Reversed 2026-12-17 (was knot to GitHub).
+- [x] Mirror (2026-12-17): the workflow `mirror.yaml` in each GitHub-primary repo (reusable
+      infra `mirror-knot.yaml`) pushes all branches and tags to the knot on every push. Secret
+      `KNOT_SSH_KEY` per repo (Ed25519 "github-actions mirror"). The timer on devil is gone.
+- [ ] bf: add the "github-actions mirror" key to the Tangled profile.
 - [x] knechtian out of omni (2026-12-17): `agent.nix` GitHub parts, `agent allow` /
       `agent revoke`, `github/token` in `ai.sops.yaml`; ai's `mirror` remotes removed.
 - [ ] bf: fine-grained token on bf's GitHub account for ai's `gh` (the 8 GitHub-primary repos;

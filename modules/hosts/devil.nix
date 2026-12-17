@@ -83,70 +83,10 @@ in
     };
   };
 
-  flake.modules.homeManager.devil =
-    { lib, pkgs, ... }:
-    let
-      # GitHub is primary for these repos (Renovate, GHCR images, Typst
-      # package releases); the timer copies them to the knot. cv, omni and
-      # personal projects live on the knot only. Fetch over public HTTPS, push
-      # with bf's Tangled key. The push replaces all branches and tags on the
-      # knot (--prune).
-      repos = [
-        "apex"
-        "exhib"
-        "finma"
-        "glob"
-        "infra"
-        "spicky"
-        "syndicate"
-        "thyme"
-      ];
-      mirror = pkgs.writeShellApplication {
-        name = "mirror";
-        runtimeInputs = [
-          pkgs.git
-          pkgs.openssh
-        ];
-        text = ''
-          cache=''${XDG_CACHE_HOME:-$HOME/.cache}/mirror
-          status=0
-          for repo in ${lib.concatStringsSep " " repos}; do
-            dir=$cache/$repo.git
-            [ -d "$dir" ] || git init --quiet --bare --object-format=sha1 "$dir"
-            refs=('+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*')
-            if git -C "$dir" fetch --quiet --prune "https://github.com/bfeitknecht/$repo.git" "''${refs[@]}" &&
-              git -C "$dir" push --quiet --prune "git@knot.0xbf.ch:0xbf.ch/$repo" "''${refs[@]}"; then
-              :
-            else
-              echo "mirror: $repo failed" >&2
-              status=1
-            fi
-          done
-          exit "$status"
-        '';
-      };
-    in
-    {
-      # Rex personal server for bf (systemd user service). Clients reach it
-      # through the login server (above) or over Tailscale SSH (ssh://devil):
-      # no own Rex tailnet node (`deviler` is gone since 2026-11-27).
-      services.rex.enable = true;
-
-      # every 5 minutes
-      systemd.user.services.mirror = {
-        Unit.Description = "Mirror the GitHub repos to the knot";
-        Service = {
-          Type = "oneshot";
-          ExecStart = lib.getExe mirror;
-        };
-      };
-      systemd.user.timers.mirror = {
-        Unit.Description = "Mirror the GitHub repos to the knot";
-        Timer = {
-          OnCalendar = "*:0/5";
-          Persistent = true;
-        };
-        Install.WantedBy = [ "timers.target" ];
-      };
-    };
+  flake.modules.homeManager.devil = {
+    # Rex personal server for bf (systemd user service). Clients reach it
+    # through the login server (above) or over Tailscale SSH (ssh://devil):
+    # no own Rex tailnet node (`deviler` is gone since 2026-11-27).
+    services.rex.enable = true;
+  };
 }
