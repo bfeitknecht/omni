@@ -23,22 +23,22 @@ Decided with bf in a plan session. Source note: `.private/ai.md`. The infra step
 backups, knot and spindle, Renovate and Forgejo removal) are in infra `ROADMAP.md`, same
 heading. Step numbers are shared.
 
-| Area      | Decision                                                                                                                                                                                           |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| devil     | Two accounts stay: `bf` (Rex, Linux packages, backup way in) and `ai` (agents).                                                                                                                    |
-| Models    | One LiteLLM gateway on the cluster at `litellm.internal` (also from devil). It holds all provider keys. Clients hold one gateway key `clients`. sops in omni holds no provider keys.               |
-| Claude    | Claude plan through `claude auth login`, on `ai@devil` and on anti. Never through the gateway (OAuth, terms).                                                                                      |
-| Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                                            |
-| Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                                           |
-| Forge     | Tangled. Own knot `knot.0xbf.ch` (SSH on WAN 22, HTTPS through Traefik), spindle on rzbl. Account on own PDS, handle `0xbf.ch` (done).                                                             |
-| Remotes   | `origin` = knot, `mirror` = GitHub. Nightly mirror job as `bf@devil`. `ai` never pushes to GitHub.                                                                                                 |
-| GitHub    | Mirror for every repo. GHCR and Typst releases from Actions on the mirror. impli stays GitHub-only (SHA-1, GPG, stars).                                                                            |
-| Hash      | SHA-256 for apex, cv, exhib, finma, glob, infra, omni, spicky, syndicate, thyme (bf 2026-12-16: Renovate PRs merged first; GitHub mirrors re-created). bfeitknecht and all other repos stay SHA-1. |
-| VCS       | bf uses jj. Agents use git.                                                                                                                                                                        |
-| Signing   | Knot repos: SSH PQ keys (`ssh-mldsa44-ed25519`), one for `bf`, one for `ai`, both on the Tangled profile. impli and mail: GPG.                                                                     |
-| Identity  | One account per forge. No machine users: `knechtian` and Forgejo user `ai` go away. Commit email `io@0xbf.ch`; ETH and sos repos by jj scope.                                                      |
-| Dropped   | Delta, 9router, Aperture, Renovate, Forgejo.                                                                                                                                                       |
-| Parked    | Home Assistant. Pots moved to step 8 (task inbox).                                                                                                                                                 |
+| Area      | Decision                                                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| devil     | Two accounts stay: `bf` (Rex, Linux packages, backup way in) and `ai` (agents).                                                                                                      |
+| Models    | One LiteLLM gateway on the cluster at `litellm.internal` (also from devil). It holds all provider keys. Clients hold one gateway key `clients`. sops in omni holds no provider keys. |
+| Claude    | Claude plan through `claude auth login`, on `ai@devil` and on anti. Never through the gateway (OAuth, terms).                                                                        |
+| Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                              |
+| Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                             |
+| Forge     | Tangled. Own knot `knot.0xbf.ch` (SSH on WAN 22, HTTPS through Traefik), spindle on rzbl. Account on own PDS, handle `0xbf.ch` (done).                                               |
+| Remotes   | `origin` = knot, `mirror` = GitHub. Mirror timer as `bf@devil` (every 5 min). `ai` never pushes to GitHub.                                                                           |
+| GitHub    | Mirror for every repo. GHCR and Typst releases from Actions on the mirror. impli stays GitHub-only (SHA-1, GPG, stars).                                                              |
+| Hash      | SHA-1 for now: Nix cannot read SHA-256 repos as flakes (tried and rolled back 2026-12-17). SHA-256 when Nix supports it.                                                             |
+| VCS       | bf uses jj. Agents use git.                                                                                                                                                          |
+| Signing   | Knot repos: SSH PQ keys (`ssh-mldsa44-ed25519`), one for `bf`, one for `ai`, both on the Tangled profile. impli and mail: GPG.                                                       |
+| Identity  | One account per forge. No machine users: `knechtian` and Forgejo user `ai` go away. Commit email `io@0xbf.ch`; ETH and sos repos by jj scope.                                        |
+| Dropped   | Delta, 9router, Aperture, Renovate, Forgejo.                                                                                                                                         |
+| Parked    | Home Assistant. Pots moved to step 8 (task inbox).                                                                                                                                   |
 
 Facts:
 
@@ -58,7 +58,7 @@ Facts:
   match repo paths, not remote URLs.
 - GitHub SHA-256 repos: public preview since 2026-12-03, new repos only. A SHA-1 GitHub repo
   cannot take a SHA-256 push.
-- Nix reads local flakes through libgit2; SHA-256 support there is experimental. Gate: pilot.
+- Nix (Lix 2.95) cannot read a clean SHA-256 repo as a flake (NixOS/nix#9980): checked 2026-12-17.
 
 **1. Gateway (omni part)** — needs the `clients` key from infra step 1.
 
@@ -84,76 +84,27 @@ Facts:
 - [ ] `agents.md`: agents use git; `git tag -s` for release tags.
 - [ ] anti: check `ssh` comes from Nix, not `/usr/bin/ssh`.
 
-**Rehash procedure** (approved by bf, 2026-12-16). Repos: apex, cv, exhib, finma, glob,
-infra, omni, spicky, syndicate, thyme. bfeitknecht stays SHA-1 (stars). Renovate PRs are
-merged (2026-12-16). Order: knot live (done, infra v1.128.x), then per repo:
+**Move to the knot** (done 2026-12-17). Repos: apex, cv, exhib, finma, glob, infra, omni,
+spicky, syndicate, thyme. The knot is `origin`, GitHub is the mirror. All SHA-1, default
+branch `main`.
 
-1. Convert from a fresh mirror of GitHub: `git clone --mirror`, `git init --bare
---object-format=sha256`, `git fast-export --branches --tags --signed-tags=strip
---signed-commits=strip | git fast-import`. Check: same tree at the default branch
-   (`git archive <branch>^{tree}` checksum), `git fsck --strict` clean. Tested on glob:
-   identical tree, fsck clean; GitHub's `refs/pull/*` and the old signatures do not move.
-   Trap: a tree archive stamps the current time, and `--mtime=@0` is ignored. Use
-   `--mtime='1970-01-02 00:00:00 +0000'`, else large repos show false differences.
-2. Create the repo on tangled.org on `knot.0xbf.ch`, push all branches and tags.
-3. bf says yes for this repo: delete the GitHub repo, create it again as SHA-256, push
-   (mirror). Before infra, apex, exhib and glob: check that their GHCR packages survive the
-   delete (the cluster pulls `ghcr.io/bfeitknecht/infra` and the site images).
-4. Local clones: re-clone (`origin` = knot, `mirror` = GitHub).
-5. Default branch `main` everywhere: rename `master` to `main` in the converted repo before
-   the push (step 2). Set HEAD to `main` on the knot and on the re-created GitHub mirror.
-   The re-clones (step 4) get `main`. New repos default to `main` and SHA-256 (git config
-   `init.*`, bf and ai, 2026-12-16).
-
-Next: bf creates the 10 repos on tangled.org (`knot.0xbf.ch`). Then the agent converts and
-pushes. Each GitHub delete needs one yes from bf per repo.
-
-- [x] Dry run, all 10 repos (2026-12-16): converted from fresh GitHub mirrors, `main`,
-      every branch and tag (371 refs) has the same tree, `git fsck --strict` clean.
-- [x] Gate (2026-12-17): bf logged ai in to `tg` (`--insecure`: no keyring on devil); the
-      agent added ai's push key and made the 10 repos with `tg repo create` (GitHub
-      descriptions).
-- [x] knechtian's commits in bfeitknecht (6 rewritten) and cheddar (3) now name bf
-      (force-push, bf yes 2026-12-17; trees same). typst/packages PRs stay (merged upstream).
-- [ ] knechtian's open PRs (binwiederhier/ntfy #2313, ntfy-ios #74): bf opens them again
-      from his forks; ai closes the old ones as knechtian with a link; then bf deletes
-      knechtian.
-- [ ] ai commits as `Basil Feitknecht <io@0xbf.ch>` (`agent.nix`, needs a devil switch).
-      bf: `io@0xbf.ch` verified on GitHub and Tangled; GitHub "Keep my email private" on,
+- SHA-256 was tried and rolled back the same day: Nix (Lix 2.95) cannot read a clean
+  SHA-256 repo as a flake ("hash ... has wrong length for hash type 'sha1'"; NixOS/nix#9980,
+  PR #16997 open). A dirty tree hides it (Nix then reads the files on disk). Try again when
+  Nix supports it; new repos stay SHA-1 (`git.nix`, knot `git.object_format = "sha1"`).
+- History rewritten once: knechtian became `Basil Feitknecht <io@0xbf.ch>` (also in
+  bfeitknecht and cheddar); old signatures dropped; every branch and tag has the same tree
+  as before (checked with `git archive --mtime='1970-01-02 00:00:00 +0000'`: a tree
+  archive stamps the current time and ignores `--mtime=@0`). GitHub got the new history by
+  force-push (bf yes): releases, stars and package access stay.
+- apex, exhib and glob pin infra's `publish-image.yaml` to the new hash of the old
+  `c56bfc6` (`520227a`).
+- knechtian's PRs moved to bf (binwiederhier/ntfy #2323, ntfy-ios #76); old ones closed.
+- [ ] bf: clone omni from the knot, switch devil and anti (trash-cli, knot host key, ai
+      commits as bf, mirror timer), then delete knechtian.
+- [ ] bf: `io@0xbf.ch` verified on GitHub and Tangled; GitHub "Keep my email private" on,
       "Block command line pushes that expose my email" off; ai's `signing.pub` as signing
-      key on both profiles; delete the GitHub repos by hand, then knechtian.
-- [x] On the knot (2026-12-17): all 10 converted again, pushed (branches and tags), HEAD
-      `main`, refs equal to the converted repo. knechtian became
-      `Basil Feitknecht <io@0xbf.ch>` in the history (bf, 2026-12-17; 423 author,
-      committer and tagger lines). Conversion is deterministic: a re-run gives the same
-      hashes plus new GitHub commits (used for infra `v1.132.0`).
-- [x] Local clones on `ai@devil` (2026-12-17): `.git` swapped for a SHA-256 clone, working
-      tree kept (untracked and ignored files untouched; glob drafts and edits kept);
-      `origin` = knot, `mirror` = GitHub, `main` tracks `origin/main`. Old `.git` dirs
-      backed up in the agent's scratch dir until the GitHub step is done.
-- [x] Workflows on `main` (all 9 with workflows; omni `install.sh` URL). apex, exhib and
-      glob call infra's `publish-image.yaml` pinned to the SHA-256 hash `58b191ae...` (same
-      commit as the old `c56bfc6`). Check on the glob pilot that Actions takes a 64-char
-      pin; else pin a tag. infra must be on GitHub before a site publish works.
-- [ ] Cutover: GitHub is now behind the knot. Every session and clone (bf@devil, anti)
-      must push to the knot only. A commit pushed to GitHub before its re-create is ported
-      by a re-run of the conversion.
-- [x] Knot host key pinned in omni (`ssh.nix`, system-wide on anti and devil,
-      `SHA256:yDjfzAh6...`, confirmed by bf 2026-12-17) and ai's ssh entry for
-      `knot.0xbf.ch` (push key). Needs a switch of devil and anti: until then plain
-      `git push` from ai's clones fails on the host key.
-- [ ] bf: before the first delete, check in each GHCR package's settings that it is
-      user-scoped (container packages are; the docs do not say a repo delete removes
-      them; ai cannot list bf's packages). After the re-create, give the new repo write
-      access in "Manage Actions access", or publish fails.
-- GitHub facts for step 3: create with `POST /user/repos` and `hash_algorithm: sha256`
-  (check with `GET /repos/{owner}/{repo}/hash-algorithm`). Workflows use only
-  `GITHUB_TOKEN`: no Actions secrets to restore (the secrets API shows none). A delete
-  loses GitHub releases (apex 32, thyme 13, spicky 4, syndicate 1), issues, PRs (open
-  Renovate PRs in apex, exhib, glob, infra) and stars (spicky, thyme).
-
-Order: glob first (pilot), then cv, finma, syndicate, spicky, thyme, exhib, apex, infra,
-omni last.
+      key on both profiles.
 
 **devil on VSOS** (done, status 2026-12-16): devil runs as a plain NixOS VM on VSOS, 4 vCPU,
 8 GB RAM, 64 GB SSD. The old Kata devil, its PVC, `devil-old.nix` and `kata.nix` are gone
@@ -162,30 +113,25 @@ omni last.
 
 - [ ] restic backup of /home (Garage key in omni sops, bf).
 
-**5. Pilot: glob** — after infra steps 3 and 4.
+**5. Pilot: glob**
 
-- [x] glob on the knot as SHA-256 (convert history; old signatures lost; 2026-12-17).
-- [ ] bf says yes: delete the GitHub repo glob, create it again as SHA-256 (API
-      `hash_algorithm`), push.
+- [x] All 10 repos on the knot (2026-12-17, see "Move to the knot").
 - [ ] Spindle check (treefmt, build) on a PR.
 - [ ] Actions on the mirror: GHCR image and release.
-- [ ] Mixed formats on one knot: can a SHA-1 repo be created next to SHA-256?
-- [ ] Nix: `nix build` in a colocated jj SHA-256 repo; a `github:` and a `git+https` flake
-      input to SHA-256 glob.
 
-**6. Nightly mirror**
+**6. Mirror**
 
-- [ ] systemd user timer as `bf@devil` with bf's GitHub key: fetch each SHA-256 repo from the
-      knot, push branches and tags to `mirror`. Written (2026-12-17, `hosts/devil.nix`,
+- [ ] systemd user timer as `bf@devil` with bf's GitHub key: fetch each repo from the knot,
+      push branches and tags to GitHub. Written (2026-12-17, `hosts/devil.nix`,
       `mirror.timer`, every 5 min, public HTTPS fetch); live after the devil switch.
 - [ ] Remove `knechtian`: collaborator on all repos, machine user, its keys and tokens in
       `ai.sops.yaml`, the GitHub and Forgejo parts of `agent.nix`, `agent allow` / `agent revoke`.
 
-**7. Move the other repos**
+**7. After the move**
 
-- [ ] The rehash procedure above for the other nine repos, omni last (after `nix build` and
-      `nh` switch work from SHA-256). bf says yes for each GitHub delete.
 - [ ] GitHub Actions: publish only (GHCR, releases). Checks move to spindle.
+- [ ] Renovate replacement on Tangled (Mend account deleted 2026-12-17); remove the
+      `renovate.json5` files and `renovate/*` branches.
 - [ ] Update `docs/ai.md`, `ROADMAP.md`, `secrets/README.md`, `docs/bootstrap.md`; close
       `.private/rotation.md` items.
 

@@ -112,7 +112,7 @@ in
           status=0
           for repo in ${lib.concatStringsSep " " repos}; do
             dir=$cache/$repo.git
-            [ -d "$dir" ] || git init --quiet --bare --object-format=sha256 "$dir"
+            [ -d "$dir" ] || git init --quiet --bare --object-format=sha1 "$dir"
             refs=('+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*')
             if git -C "$dir" fetch --quiet --prune "https://knot.0xbf.ch/0xbf.ch/$repo" "''${refs[@]}" &&
               git -C "$dir" push --quiet --prune "git@github.com:bfeitknecht/$repo.git" "''${refs[@]}"; then

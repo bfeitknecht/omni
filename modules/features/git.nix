@@ -4,9 +4,9 @@
     programs.git = {
       enable = true;
       settings = {
-        # git 3.0 defaults (defaultObjectFormat since git 2.45)
+        # git 3.0 default branch. Objects stay SHA-1: Nix cannot read a
+        # SHA-256 repo as a flake (NixOS/nix#9980, 2026-12-17).
         init.defaultBranch = "main";
-        init.defaultObjectFormat = "sha256";
         # HTTPS to Forgejo with the token tea stores (`tea login add`);
         # GitHub: gh adds its own helper (programs.gh.gitCredentialHelper)
         credential."https://git.0xbf.ch".helper = "!${lib.getExe pkgs.tea} login helper";
