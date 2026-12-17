@@ -3,7 +3,7 @@
 devil is a plain NixOS VM on VSOS (SOSETH, Proxmox at ETH), outside the cluster since
 2026-12-16. Host config: `modules/hosts/devil-vsos.nix` (flake name `devil`). VM: 4 vCPU,
 8 GB RAM, 64 GB SSD (`sda`), 512 MB swap disk (`sdb`), UEFI, static `192.33.91.34/24` and
-`2001:67c:10ec:49c3::8b/118`. Serial console: `ssh devil@sshportal.sos.ethz.ch` (key `~/.ssh/vsos` on anti, registered in
+`2001:67c:10ec:49c3::8b/118`. Serial console: `ssh devil@sshportal.sos.ethz.ch` (key `~/.ssh/vsos` from sops, registered in
 vmwiz; `features/ssh.nix` sets it).
 
 Commands are nushell. Steps 1 to 3 are the record of the move off the Kata devil on rzbl

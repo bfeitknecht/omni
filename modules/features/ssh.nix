@@ -65,6 +65,7 @@ in
               "github"
               "tangled"
               "sos"
+              "vsos"
             ]
           )
           (name: {
@@ -95,7 +96,7 @@ in
 
         # VSOS SSH portal: serial console of devil (`ssh devil@sshportal.sos.ethz.ch`),
         # the break-glass when Tailscale on devil is down. The key is registered
-        # in vmwiz; it lives only on anti (not in sops).
+        # in vmwiz.
         settings."sshportal.sos.ethz.ch" = {
           identityFile = "~/.ssh/vsos";
           identitiesOnly = true;
