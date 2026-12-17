@@ -110,10 +110,24 @@ pushes. Each GitHub delete needs one yes from bf per repo.
 
 - [x] Dry run, all 10 repos (2026-12-16): converted from fresh GitHub mirrors, `main`,
       every branch and tag (371 refs) has the same tree, `git fsck --strict` clean.
-- [ ] Gate: the 10 repos on the knot and ai's push key on the Tangled profile. On
-      2026-12-16 bf's PDS had no `sh.tangled.repo` and no `sh.tangled.publicKey` records.
-- [ ] Pin the knot host key in omni (`ssh-ed25519`,
-      `SHA256:yDjfzAh67p9+ESiLosC9FsPbBdeKtUfMCo7htczhgnY`, seen from devil; bf confirms).
+- [x] Gate (2026-12-17): bf logged ai in to `tg` (`--insecure`: no keyring on devil); the
+      agent added ai's push key and made the 10 repos (`tg repo create --knot
+    knot.0xbf.ch`, GitHub descriptions).
+- [x] On the knot (2026-12-17): all 10 converted again, pushed (branches and tags), HEAD
+      `main`, refs equal to the converted repo. knechtian became
+      `Basil Feitknecht <io@0xbf.ch>` in the history (bf, 2026-12-17; 423 author,
+      committer and tagger lines). Conversion is deterministic: a re-run gives the same
+      hashes plus new GitHub commits (used for infra `v1.132.0`).
+- [x] Local clones on `ai@devil` (2026-12-17): `.git` swapped for a SHA-256 clone, working
+      tree kept (untracked and ignored files untouched; glob drafts and edits kept);
+      `origin` = knot, `mirror` = GitHub, `main` tracks `origin/main`. Old `.git` dirs
+      backed up in the agent's scratch dir until the GitHub step is done.
+- [ ] Cutover: GitHub is now behind the knot. Every session and clone (bf@devil, anti)
+      must push to the knot only. A commit pushed to GitHub before its re-create is ported
+      by a re-run of the conversion.
+- [x] Knot host key pinned in omni (`agent.nix`, `SHA256:yDjfzAh6...`, seen from devil)
+      and ai's ssh entry for `knot.0xbf.ch` (push key). Needs a devil switch: until then
+      plain `git push` from ai's clones fails on the host key.
 - [ ] bf: before the first delete, check in each GHCR package's settings that it is
       user-scoped (container packages are; the docs do not say a repo delete removes
       them; ai cannot list bf's packages). After the re-create, give the new repo write
@@ -136,7 +150,7 @@ omni last.
 
 **5. Pilot: glob** — after infra steps 3 and 4.
 
-- [ ] glob on the knot as SHA-256 (convert history; old signatures lost).
+- [x] glob on the knot as SHA-256 (convert history; old signatures lost; 2026-12-17).
 - [ ] bf says yes: delete the GitHub repo glob, create it again as SHA-256 (API
       `hash_algorithm`), push.
 - [ ] Spindle check (treefmt, build) on a PR.
