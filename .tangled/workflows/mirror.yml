@@ -1,0 +1,32 @@
+# Every push to the knot: copy all branches and tags to the GitHub mirror
+# (github.com/bfeitknecht/<repo>). The knot is primary; nobody pushes to the
+# GitHub copy. --prune: a branch deleted here goes from GitHub at the next
+# push. The same file is in cv.
+#
+# Spindle secret GITHUB_DEPLOY_KEY: an Ed25519 deploy key with write access
+# on the GitHub repo (GitHub has no PQ key types).
+when:
+  - event: push
+    branch: "**"
+    tag: "**"
+
+engine: microvm
+image: nixos
+
+clone:
+  skip: true
+
+dependencies: [git, openssh]
+
+steps:
+  - name: Push to GitHub
+    command: |
+      set -euo pipefail
+      dir="$(mktemp -d)"
+      (umask 077 && printf '%s\n' "$GITHUB_DEPLOY_KEY" > "$dir/key")
+      # api.github.com/meta, ssh_keys
+      echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$dir/known_hosts"
+      export GIT_SSH_COMMAND="ssh -F /dev/null -i $dir/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$dir/known_hosts -o StrictHostKeyChecking=yes"
+      git clone --quiet --bare "https://knot.0xbf.ch/0xbf.ch/$TANGLED_REPO_NAME" "$dir/repo.git"
+      git -C "$dir/repo.git" push --prune "git@github.com:bfeitknecht/$TANGLED_REPO_NAME.git" \
+        '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'

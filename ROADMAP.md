@@ -31,11 +31,11 @@ heading. Step numbers are shared.
 | Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                                                                                            |
 | Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                                                                                           |
 | Forge     | Split (2026-12-17). GitHub primary: apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases). Tangled only: cv, omni, personal projects. Own knot `knot.0xbf.ch`, spindle on rzbl, account on own PDS `0xbf.ch`. |
-| Remotes   | `origin` = the primary forge. On every push, a GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot on every push. cv and omni have no mirror.                                                                                       |
+| Remotes   | `origin` = the primary forge. On every push, a GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot. cv and omni: the knot is origin; a spindle workflow (`.tangled/workflows/mirror.yml`) copies them to GitHub on every push.      |
 | GitHub    | Primary for the repos above. Actions: checks, GHCR, Typst releases. impli stays GitHub-only (SHA-1, GPG, stars).                                                                                                                                   |
 | Hash      | SHA-1 for now: Nix cannot read SHA-256 repos as flakes (tried and rolled back 2026-12-17). SHA-256 when Nix supports it.                                                                                                                           |
 | VCS       | bf uses jj. Agents use git.                                                                                                                                                                                                                        |
-| Signing   | Knot-only repos: SSH PQ keys (`ssh-mldsa44-ed25519`) for `bf` and `ai` on the Tangled profile. GitHub repos: GPG (bf), ai's Ed25519 signing key. impli and mail: GPG.                                                                              |
+| Signing   | Knot-primary repos: SSH PQ keys (`ssh-mldsa44-ed25519`) for `bf` and `ai` on the Tangled profile. GitHub repos: GPG (bf), ai's Ed25519 signing key. impli and mail: GPG.                                                                           |
 | Identity  | One account per forge. No machine users: `knechtian` goes away. Commit email `io@0xbf.ch`; ETH and sos repos by jj scope.                                                                                                                          |
 | Dropped   | Delta, 9router, Aperture, Forgejo.                                                                                                                                                                                                                 |
 | Parked    | Home Assistant. Pots moved to step 8 (task inbox).                                                                                                                                                                                                 |
@@ -132,7 +132,7 @@ branch `main`.
       Contents, Workflows, Actions, Issues, Pull requests read and write), `sops set` as `github/token`
       in `ai.sops.yaml`; switch devil; ai's `signing.pub` as signing key on bf's GitHub
       profile; delete knechtian. Forgejo parts out of omni (2026-12-17).
-- [ ] bf: archive GitHub `cv` and `omni` (no mirror since 2026-12-17).
+- [ ] bf: cv and omni mirror to GitHub: pick `spindle.0xbf.ch` in each repo's Settings > Pipelines; add the spindle secret `GITHUB_DEPLOY_KEY` (deploy keys on GitHub, 2026-12-17).
 
 **7. After the move**
 

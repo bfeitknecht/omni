@@ -18,7 +18,7 @@
 
 set -eu
 
-# omni lives on the knot only. Clone over https (no ssh
+# The knot is omni's home; GitHub is a mirror. Clone over https (no ssh
 # key before the first switch); push goes over ssh (OMNI_PUSH).
 OMNI_REPO="${OMNI_REPO:-https://knot.0xbf.ch/0xbf.ch/omni}"
 OMNI_PUSH="${OMNI_PUSH:-git@knot.0xbf.ch:0xbf.ch/omni}"

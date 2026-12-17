@@ -29,7 +29,8 @@ work and for GUI apps that start a local agent.
   bf's account (`github/token` in `ai.sops.yaml`), only for these repos.
   A GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot on every push. Nobody pushes to the
   knot copy.
-- cv, omni and personal projects live only on the knot. ai pushes there with
+- cv, omni and personal projects live on the knot (cv and omni: a spindle
+  workflow mirrors them to GitHub). ai pushes to the knot with
   `push.pub`. The key on bf's profile gives push on every knot repo of bf:
   there is no per-repo access.
 
