@@ -111,8 +111,12 @@ pushes. Each GitHub delete needs one yes from bf per repo.
 - [x] Dry run, all 10 repos (2026-12-16): converted from fresh GitHub mirrors, `main`,
       every branch and tag (371 refs) has the same tree, `git fsck --strict` clean.
 - [x] Gate (2026-12-17): bf logged ai in to `tg` (`--insecure`: no keyring on devil); the
-      agent added ai's push key and made the 10 repos (`tg repo create --knot
-  knot.0xbf.ch`, GitHub descriptions).
+      agent added ai's push key and made the 10 repos with `tg repo create` (GitHub
+      descriptions).
+- [ ] ai commits as `Basil Feitknecht <io@0xbf.ch>` (`agent.nix`, needs a devil switch).
+      bf: `io@0xbf.ch` verified on GitHub and Tangled; GitHub "Keep my email private" on,
+      "Block command line pushes that expose my email" off; ai's `signing.pub` as signing
+      key on both profiles; delete the GitHub repos by hand, then knechtian.
 - [x] On the knot (2026-12-17): all 10 converted again, pushed (branches and tags), HEAD
       `main`, refs equal to the converted repo. knechtian became
       `Basil Feitknecht <io@0xbf.ch>` in the history (bf, 2026-12-17; 423 author,

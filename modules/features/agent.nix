@@ -7,9 +7,13 @@ let
   # Forgejo is SSO only and mirrors GitHub, so ai only reads there (tea).
   github = {
     user = "knechtian";
-    # gh api users/knechtian --jq .id
-    id = 365181190;
     owner = "bfeitknecht";
+  };
+  # ai commits as bf (2026-12-17): the address links the commits to bf's
+  # profile on Tangled and GitHub (verified email on both)
+  committer = {
+    name = "Basil Feitknecht";
+    email = "io@0xbf.ch";
   };
   forgejo = {
     host = "git.0xbf.ch";
@@ -58,16 +62,9 @@ in
     }:
     let
       home = config.home.homeDirectory;
-      email = "${toString github.id}+${github.user}@users.noreply.github.com";
+      inherit (committer) email;
 
       forgeConfig = {
-        assertions = [
-          {
-            assertion = github.id != null;
-            message = "agent.nix: set github.id (gh api users/${github.user} --jq .id)";
-          }
-        ];
-
         # one key to push, one to sign; the private halves from ai.sops.yaml
         sops.secrets = {
           "ssh/push".path = "${home}/.ssh/push";
@@ -91,11 +88,11 @@ in
           identitiesOnly = true;
         };
 
-        # every commit and tag signed with the SSH key: "Verified" on GitHub
-        # (signing key of knechtian)
+        # every commit and tag signed with ai's SSH key; "Verified" needs the
+        # key as a signing key on bf's GitHub and Tangled profiles
         programs.git.settings = {
           user = {
-            name = github.user;
+            inherit (committer) name;
             inherit email;
             signingkey = config.sops.secrets."ssh/signing".path;
           };
