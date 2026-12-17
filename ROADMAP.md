@@ -127,8 +127,9 @@ branch `main`.
       public HTTPS fetch). Live since 2026-12-17.
 - [x] knechtian out of omni (2026-12-17): `agent.nix` GitHub parts, `agent allow` /
       `agent revoke`, `github/token` in `ai.sops.yaml`; ai's `mirror` remotes removed.
-- [ ] bf: switch devil; ai's `signing.pub` as signing key on bf's GitHub profile; delete
-      knechtian on GitHub. Forgejo parts out of omni (2026-12-17).
+- [ ] bf: fine-grained token on bf's GitHub account for ai's `gh` (all repos; Contents read,
+      Actions, Issues, Pull requests), `sops set` as `github/token` in `ai.sops.yaml`; switch
+      devil; ai's `signing.pub` as signing key on bf's GitHub profile; delete knechtian. Forgejo parts out of omni (2026-12-17).
 
 **7. After the move**
 

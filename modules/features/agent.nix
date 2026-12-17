@@ -57,6 +57,7 @@ in
         sops.secrets = {
           "ssh/push".path = "${home}/.ssh/push";
           "ssh/signing".path = "${home}/.ssh/signing";
+          "github/token" = { };
         };
         home.file = {
           ".ssh/push.pub".source = ./ai/push.pub;
@@ -84,6 +85,20 @@ in
           tag.gpgsign = true;
         };
         xdg.configFile."git/allowed_signers".text = "${email} ${builtins.readFile ./ai/signing.pub}";
+
+        # gh as bf: a fine-grained token of bf's GitHub account (all repos;
+        # Contents read only, so ai cannot push to the mirror; Actions, Issues
+        # and Pull requests as bf allows). HTTPS: gh's credential helper gives
+        # git the same token. The file holds it, no env var.
+        sops.templates."gh-hosts" = {
+          path = "${config.xdg.configHome}/gh/hosts.yml";
+          content = ''
+            github.com:
+              user: bfeitknecht
+              oauth_token: ${config.sops.placeholder."github/token"}
+              git_protocol: https
+          '';
+        };
       };
 
       # kubectl as ai (infra applications/devil/rbac.yaml): context `view`

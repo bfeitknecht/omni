@@ -20,13 +20,16 @@ work and for GUI apps that start a local agent.
 
 ## Forges
 
-- Keys: `features/ai/*.pub`. The private halves are in `ai.sops.yaml`. On bf's Tangled profile, `push.pub` is an authentication
+- Keys: `features/ai/*.pub`. The private halves and the GitHub token are in
+  `ai.sops.yaml`. On bf's Tangled profile, `push.pub` is an authentication
   key and `signing.pub` a signing key. On GitHub, `signing.pub` is a signing
   key on bf's profile.
 - ai pushes to the knot (`origin`). The key on bf's profile gives push on
   every knot repo of bf: there is no per-repo access. ai clones a repo
   itself: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
 - GitHub is the mirror (bf's mirror timer on devil). ai never pushes there.
+- `gh` works as bf: a fine-grained token of bf's account, `github/token` in
+  `ai.sops.yaml`. Contents read only, so the token cannot push.
 
 ## Rex
 
