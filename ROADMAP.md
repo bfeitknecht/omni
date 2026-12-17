@@ -155,11 +155,11 @@ branch `main`.
       the LiteLLM gateway. Claude through the plan only. Design: `docs/pots.md`
       (2026-12-16; open decisions 1 to 6 for bf). Proposal: milestone 1 with opencode
       automations on `ai@devil`, a file queue in the todo repo, LiteLLM key `agent`
-      with its own budget, ntfy topic `agent`, Tangled PRs from `pots/*` branches. The
+      with its own budget, Discord `#pots`, Tangled PRs from `pots/*` branches. The
       Pots software (pi-durable-bot 0.9.7) later, for a chat channel.
-  - [ ] infra: LiteLLM virtual key `agent` (budget, rpm); ntfy token and topic `agent`.
+  - [ ] infra: LiteLLM virtual key `agent` (budget, rpm).
   - [ ] todo repo on the knot with `inbox/`, `doing/`, `done/`, `blocked/`.
-  - [ ] omni: key and ntfy token in `ai.sops.yaml`; `permission` block; `pre-push` hook.
+  - [ ] omni: key and Discord `#pots` webhook URL in `ai.sops.yaml`; `permission` block; `pre-push` hook.
   - [ ] Automations as ai: queue run, Claude warm-up. First task: finma.
 
 **9. Later**

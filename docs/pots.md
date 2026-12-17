@@ -36,7 +36,7 @@ Fit for us:
 | Self change      | edits its own persona, skills and routines      | config in omni, reviewed                |
 | Install, upgrade | `npm -g`, self-upgrade                          | Nix package, flake.lock                 |
 | Claude           | can log in to the Claude plan itself (pi OAuth) | Claude only through `claude` (the plan) |
-| Report           | chat apps; no ntfy, no Tangled                  | ntfy, Tangled PRs                       |
+| Report           | chat apps (Discord); no Tangled                 | Discord `#pots`, Tangled PRs            |
 | Task queue       | timers, routines, children                      | opencode automations do this too        |
 
 Result: opencode already does the core (a queue run on a timer, sessions
@@ -58,7 +58,7 @@ flowchart LR
   oc -->|Claude plan| claude[claude CLI]
   oc -->|key agent| gw[litellm.internal]
   oc -->|branch, PR| knot[knot.0xbf.ch]
-  auto -->|report| ntfy[ntfy.internal topic agent]
+  auto -->|report| discord[Discord #pots webhook]
   bf -.watch.-> oc
 ```
 
@@ -71,7 +71,7 @@ flowchart LR
   only drives ai's opencode through its API
   (`https://devil.tailac5960.ts.net/`, opencode password in its sops file).
   A VM with `tag:pots` gets these tailnet grants only: devil:443
-  (opencode), `litellm.internal`, `ntfy.internal`.
+  (opencode), `litellm.internal`. Discord is outside the tailnet (HTTPS egress).
 
 ### The inbox
 
@@ -149,12 +149,13 @@ Hard limits:
 
 ### How it reports
 
-- ntfy topic `agent` on `ntfy.internal`, write-only token in ai's sops file.
-  One message per task (done, blocked, failed) and one summary in the
-  morning. The tap opens the PR or the session. infra adds the token and
-  the ACL in `ntfy-config` (decision 6).
+- Discord `#pots` (private channel on bf's server; ntfy was removed on
+  2026-12-18): a channel webhook, its URL in ai's sops file. One message per
+  task (done, blocked, failed) and one summary in the morning, with the link
+  to the PR or the session (decision 6). The Pots software later gets its own
+  bot account with access to `#pots` only.
 - Code: a Tangled PR from `pots/<slug>` on the knot. Until the Tangled CLI
-  exists: the branch, and the ntfy message has the compare link.
+  exists: the branch, and the Discord message has the compare link.
 - The task file in `done/` or `blocked/` keeps the result. With Tangled
   issues later: a comment on the issue.
 
@@ -165,15 +166,15 @@ action between.
 
 1. todo repo on the knot with `inbox/`, `doing/`, `done/`, `blocked/` and a
    task template.
-2. infra: LiteLLM key `agent` with budget; ntfy token and topic `agent`.
-3. omni: the key and the ntfy token in `ai.sops.yaml`; opencode provider
+2. infra: LiteLLM key `agent` with budget.
+3. omni: the key and the `#pots` webhook URL in `ai.sops.yaml`; opencode provider
    `litellm` with the key `agent` for ai; the `permission` block; the
    `pre-push` hook.
 4. The two automations (queue run, Claude warm-up), created as ai.
 5. First task: `finma`. Goal: `just check` and the tests pass; the README
    says what finma does and how to run it; a list of gaps in
    `docs/gaps.md`. Done when: a PR on `pots/finma-iron-out` with green
-   checks, and an ntfy message.
+   checks, and a message in `#pots`.
 6. bf reads the PR and the report in the morning. Then: tune the prompt
    and the limits, add the next task.
 
@@ -193,5 +194,5 @@ Needs first: gateway step 1 (the gateway key on devil), knot push for ai
    no limit inside the budget.
 5. Plan window spent: wait for the next window (recommended); fall back to
    gateway `smart` inside the key budget.
-6. Report: ntfy topic `agent` plus PRs (recommended); also a chat app
-   through Pots (Telegram); PRs only.
+6. Report: Discord `#pots` plus PRs (recommended); also chat with the Pots
+   software in Discord; PRs only.
