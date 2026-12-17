@@ -51,6 +51,22 @@
           (lib.mkOrder 1000 ''
             alias nv='nvim'
 
+            # Ctrl, Alt and Shift combos without a binding do nothing, as in
+            # nushell. Ghostty and Rex send them as CSI u (`ESC[13;5u`) or
+            # modifyOtherKeys (`ESC[27;5;13~`) sequences; without a binding
+            # zle prints their tail (`;5u`). Keycodes 1-127, modifiers 2-8.
+            _omni-ignore() {}
+            zle -N _omni-ignore
+            () {
+              local c m
+              for c in {1..127}; do
+                for m in {2..8}; do
+                  bindkey "\e[$c;''${m}u" _omni-ignore
+                  bindkey "\e[27;$m;$c~" _omni-ignore
+                done
+              done
+            }
+
             # rm moves to the trash, as in nushell (tools.nix: `trash`).
             # The options (-rf) are dropped; `command rm` deletes for good.
             rm() {
