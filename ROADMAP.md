@@ -12,7 +12,7 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 
 ## NOW
 
-- [ ] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`.
+- [x] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`. Done 2026-12-17.
 - [ ] **todo collection:** every `.private/TODO.md` and `ROADMAP.md` from anti and bf@devil in `ai@devil:~/Projects/todo`, merged into one list.
 - [ ] **GitHub sweep:** mark the repos still in use, archive the rest (owner decides, list from `gh repo list`).
 - [x] CLI logins (2026-12-03), Rex on the phone, age key backup (infra ROADMAP).
@@ -31,7 +31,7 @@ heading. Step numbers are shared.
 | Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                                                                                            |
 | Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                                                                                           |
 | Forge     | Split (2026-12-17). GitHub primary: apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases). Tangled only: cv, omni, personal projects. Own knot `knot.0xbf.ch`, spindle on rzbl, account on own PDS `0xbf.ch`. |
-| Remotes   | `origin` = the primary forge. On every push, a GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot. cv and omni: the knot is origin; a spindle workflow (`.tangled/workflows/mirror.yaml`) copies them to GitHub on every push.      |
+| Remotes   | `origin` = the primary forge. On every push, a GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot. cv and omni: the knot is origin; a spindle workflow (`.tangled/workflows/mirror.yaml`) copies them to GitHub on every push.     |
 | GitHub    | Primary for the repos above. Actions: checks, GHCR, Typst releases. impli stays GitHub-only (SHA-1, GPG, stars).                                                                                                                                   |
 | Hash      | SHA-1 for now: Nix cannot read SHA-256 repos as flakes (tried and rolled back 2026-12-17). SHA-256 when Nix supports it.                                                                                                                           |
 | VCS       | bf uses jj. Agents use git.                                                                                                                                                                                                                        |
@@ -82,7 +82,7 @@ Facts:
       `git.object-hash` per scope), ssh host entry for `knot.0xbf.ch`.
 - [ ] git config for `ai` signs with its PQ key.
 - [ ] `agents.md`: agents use git; `git tag -s` for release tags.
-- [ ] anti: check `ssh` comes from Nix, not `/usr/bin/ssh`.
+- [x] anti: check `ssh` comes from Nix, not `/usr/bin/ssh`. Done: `programs.ssh.package` (2026-12-17).
 
 **Move to the knot** (done 2026-12-17). Repos: apex, cv, exhib, finma, glob, infra, omni,
 spicky, syndicate, thyme. The knot is `origin`, GitHub is the mirror. All SHA-1, default
@@ -102,7 +102,7 @@ branch `main`.
 - knechtian's PRs moved to bf (binwiederhier/ntfy #2323, ntfy-ios #76); old ones closed.
 - [x] Knot repos re-created as SHA-1 from GitHub (infra v1.133.0 set the knot to SHA-1);
       ai's clones swapped to SHA-1, local work kept. devil switched (2026-12-17).
-- [ ] bf: switch anti; delete knechtian.
+- [x] bf: switch anti; delete knechtian. Done 2026-12-17.
 - [ ] bf: `io@0xbf.ch` verified on GitHub and Tangled; GitHub "Keep my email private" on,
       "Block command line pushes that expose my email" off; ai's `signing.pub` as signing
       key on both profiles.
@@ -117,8 +117,8 @@ branch `main`.
 **5. Pilot: glob**
 
 - [x] All 10 repos on the knot (2026-12-17, see "Move to the knot").
-- [ ] Spindle check (treefmt, build) on a PR.
-- [ ] Actions on the mirror: GHCR image and release.
+- [x] Spindle check (treefmt, build) on a PR. Obsolete: own spindle removed; GitHub repos keep Actions.
+- [x] Actions on the mirror: GHCR image and release. Obsolete: GitHub is primary for these repos.
 
 **6. Mirror**
 
@@ -128,7 +128,7 @@ branch `main`.
 - [x] bf: the "io@0xbf.ch github actions mirror" key on the Tangled profile; all 8 repos mirror (2026-12-17).
 - [x] knechtian out of omni (2026-12-17): `agent.nix` GitHub parts, `agent allow` /
       `agent revoke`, `github/token` in `ai.sops.yaml`; ai's `mirror` remotes removed.
-- [ ] bf: fine-grained token on bf's GitHub account for ai's `gh` (the 8 GitHub-primary repos;
+- [x] bf: fine-grained token on bf's GitHub account for ai's `gh` (the 8 GitHub-primary repos;
       Contents, Workflows, Actions, Issues, Pull requests read and write), `sops set` as `github/token`
       in `ai.sops.yaml`; switch devil; ai's `signing.pub` as signing key on bf's GitHub
       profile; delete knechtian. Forgejo parts out of omni (2026-12-17).
@@ -136,7 +136,7 @@ branch `main`.
 
 **7. After the move**
 
-- [ ] Renovate on GitHub again: bf installs the Mend app (account deleted 2026-12-17) for
+- [x] Renovate on GitHub again: bf installs the Mend app (account deleted 2026-12-17) for
       the GitHub-primary repos.
 - [ ] Update `docs/ai.md`, `ROADMAP.md`, `secrets/README.md`, `docs/bootstrap.md`; close
       `.private/rotation.md` items.
