@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.homeManager.default = { pkgs, ... }: {
+  flake.modules.homeManager.default = { pkgs, lib, ... }: {
     programs.ripgrep.enable = true;
     programs.fd.enable = true;
     programs.jq.enable = true;
@@ -53,17 +53,23 @@
       };
     };
 
-    home.packages = with pkgs; [
-      dust
-      yq
-      sd
-      dysk
-      uutils-coreutils-noprefix
-      # age 1.4.0 until nixpkgs has it (packages/age.nix)
-      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.age
-      sops
-      lua
-    ];
+    home.packages =
+      with pkgs;
+      [
+        dust
+        yq
+        sd
+        dysk
+        uutils-coreutils-noprefix
+        # age 1.4.0 until nixpkgs has it (packages/age.nix)
+        inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.age
+        sops
+        lua
+      ]
+      # `trash <path>`: to the trash, not gone. macOS has /usr/bin/trash (the
+      # Finder Trash); Linux gets trash-cli (~/.local/share/Trash, the same
+      # place nushell's rm uses): trash-list, trash-restore, trash-empty.
+      ++ lib.optional stdenv.hostPlatform.isLinux trash-cli;
   };
 
   flake.modules.homeManager.user = { pkgs, ... }: {

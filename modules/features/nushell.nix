@@ -8,6 +8,9 @@
           edit_mode = "vi";
           show_banner = false;
           table.mode = "markdown";
+          # rm moves to the system trash (macOS: the Finder Trash; Linux:
+          # ~/.local/share/Trash). `rm -p` deletes for good.
+          rm.always_trash = true;
         };
         # after the features' own config, so the user module can override it
         extraConfig = lib.mkOrder 1400 ''
