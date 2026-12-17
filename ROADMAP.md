@@ -113,6 +113,11 @@ pushes. Each GitHub delete needs one yes from bf per repo.
 - [x] Gate (2026-12-17): bf logged ai in to `tg` (`--insecure`: no keyring on devil); the
       agent added ai's push key and made the 10 repos with `tg repo create` (GitHub
       descriptions).
+- [x] knechtian's commits in bfeitknecht (6 rewritten) and cheddar (3) now name bf
+      (force-push, bf yes 2026-12-17; trees same). typst/packages PRs stay (merged upstream).
+- [ ] knechtian's open PRs (binwiederhier/ntfy #2313, ntfy-ios #74): bf opens them again
+      from his forks; ai closes the old ones as knechtian with a link; then bf deletes
+      knechtian.
 - [ ] ai commits as `Basil Feitknecht <io@0xbf.ch>` (`agent.nix`, needs a devil switch).
       bf: `io@0xbf.ch` verified on GitHub and Tangled; GitHub "Keep my email private" on,
       "Block command line pushes that expose my email" off; ai's `signing.pub` as signing
