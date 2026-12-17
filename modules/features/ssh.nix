@@ -1,4 +1,14 @@
+let
+  # The Tangled knot, origin of the SHA-256 repos (infra applications/knot,
+  # /data/ssh_host_key; SHA256:yDjfzAh67p9+ESiLosC9FsPbBdeKtUfMCo7htczhgnY,
+  # confirmed by bf 2026-12-17). System-wide: bf and ai, anti and devil.
+  knot.programs.ssh.knownHosts."knot.0xbf.ch".publicKey =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBxKtMUCcwJlKyw714Xdnw9XfgBb4Hawn7ta4SnbvxjV";
+in
 {
+  flake.modules.nixos.default = knot;
+  flake.modules.darwin.default = knot;
+
   flake.modules.homeManager.default =
     { lib, pkgs, ... }:
     {

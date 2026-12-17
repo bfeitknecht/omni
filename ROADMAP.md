@@ -129,9 +129,10 @@ pushes. Each GitHub delete needs one yes from bf per repo.
 - [ ] Cutover: GitHub is now behind the knot. Every session and clone (bf@devil, anti)
       must push to the knot only. A commit pushed to GitHub before its re-create is ported
       by a re-run of the conversion.
-- [x] Knot host key pinned in omni (`agent.nix`, `SHA256:yDjfzAh6...`, seen from devil)
-      and ai's ssh entry for `knot.0xbf.ch` (push key). Needs a devil switch: until then
-      plain `git push` from ai's clones fails on the host key.
+- [x] Knot host key pinned in omni (`ssh.nix`, system-wide on anti and devil,
+      `SHA256:yDjfzAh6...`, confirmed by bf 2026-12-17) and ai's ssh entry for
+      `knot.0xbf.ch` (push key). Needs a switch of devil and anti: until then plain
+      `git push` from ai's clones fails on the host key.
 - [ ] bf: before the first delete, check in each GHCR package's settings that it is
       user-scoped (container packages are; the docs do not say a repo delete removes
       them; ai cannot list bf's packages). After the re-create, give the new repo write

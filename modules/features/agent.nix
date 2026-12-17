@@ -43,9 +43,6 @@ in
     # (api.github.com/meta, ssh_keys)
     programs.ssh.knownHosts."github.com".publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
-    # the Tangled knot (infra applications/knot, /data/ssh_host_key; seen 2026-12-17)
-    programs.ssh.knownHosts."knot.0xbf.ch".publicKey =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBxKtMUCcwJlKyw714Xdnw9XfgBb4Hawn7ta4SnbvxjV";
     home-manager.users.ai.imports = [
       modules.homeManager.default
       modules.homeManager.agent
