@@ -83,10 +83,70 @@ in
     };
   };
 
-  flake.modules.homeManager.devil = {
-    # Rex personal server for bf (systemd user service). Clients reach it
-    # through the login server (above) or over Tailscale SSH (ssh://devil):
-    # no own Rex tailnet node (`deviler` is gone since 2026-11-27).
-    services.rex.enable = true;
-  };
+  flake.modules.homeManager.devil =
+    { lib, pkgs, ... }:
+    let
+      # The knot is origin; GitHub is the mirror that runs Actions (GHCR,
+      # releases). Fetch over public HTTPS, push with bf's GitHub key. A push
+      # to a repo that is still SHA-1 on GitHub fails and the others go on.
+      repos = [
+        "apex"
+        "cv"
+        "exhib"
+        "finma"
+        "glob"
+        "infra"
+        "omni"
+        "spicky"
+        "syndicate"
+        "thyme"
+      ];
+      mirror = pkgs.writeShellApplication {
+        name = "mirror";
+        runtimeInputs = [
+          pkgs.git
+          pkgs.openssh
+        ];
+        text = ''
+          cache=''${XDG_CACHE_HOME:-$HOME/.cache}/mirror
+          status=0
+          for repo in ${lib.concatStringsSep " " repos}; do
+            dir=$cache/$repo.git
+            [ -d "$dir" ] || git init --quiet --bare --object-format=sha256 "$dir"
+            refs=('+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*')
+            if git -C "$dir" fetch --quiet --prune "https://knot.0xbf.ch/0xbf.ch/$repo" "''${refs[@]}" &&
+              git -C "$dir" push --quiet --prune "git@github.com:bfeitknecht/$repo.git" "''${refs[@]}"; then
+              :
+            else
+              echo "mirror: $repo failed" >&2
+              status=1
+            fi
+          done
+          exit "$status"
+        '';
+      };
+    in
+    {
+      # Rex personal server for bf (systemd user service). Clients reach it
+      # through the login server (above) or over Tailscale SSH (ssh://devil):
+      # no own Rex tailnet node (`deviler` is gone since 2026-11-27).
+      services.rex.enable = true;
+
+      # every 5 minutes, so a release tag reaches GitHub Actions soon
+      systemd.user.services.mirror = {
+        Unit.Description = "Mirror the knot repos to GitHub";
+        Service = {
+          Type = "oneshot";
+          ExecStart = lib.getExe mirror;
+        };
+      };
+      systemd.user.timers.mirror = {
+        Unit.Description = "Mirror the knot repos to GitHub";
+        Timer = {
+          OnCalendar = "*:0/5";
+          Persistent = true;
+        };
+        Install.WantedBy = [ "timers.target" ];
+      };
+    };
 }

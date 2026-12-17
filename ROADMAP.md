@@ -176,7 +176,8 @@ omni last.
 **6. Nightly mirror**
 
 - [ ] systemd user timer as `bf@devil` with bf's GitHub key: fetch each SHA-256 repo from the
-      knot, push branches and tags to `mirror`.
+      knot, push branches and tags to `mirror`. Written (2026-12-17, `hosts/devil.nix`,
+      `mirror.timer`, every 5 min, public HTTPS fetch); live after the devil switch.
 - [ ] Remove `knechtian`: collaborator on all repos, machine user, its keys and tokens in
       `ai.sops.yaml`, the GitHub and Forgejo parts of `agent.nix`, `agent allow` / `agent revoke`.
 
