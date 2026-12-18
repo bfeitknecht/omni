@@ -100,8 +100,9 @@ that exist.
 
 ## My system
 
-- Machines: `anti` (MacBook, nix-darwin), `devil` (NixOS VM in my cluster, my main dev
-  box, reached as `ssh bf@devil` over Tailscale). My cluster is the `infra` repository.
+- Machines: `anti` (MacBook, nix-darwin), `devil` (NixOS VM on VSOS at ETH, outside
+  the cluster; my main dev box, reached as `ssh bf@devil` over Tailscale). My cluster is
+  the `infra` repository.
 - Long-running processes (servers, watchers, builds that take minutes) go in a Rex
   session, not in the background of your shell. Use the `rex` skill and the `rex` CLI.
 - On anti, Rex also reaches devil (`ssh://devil`): run, watch and type into sessions
