@@ -69,6 +69,11 @@
           # HTML, JS, TS), else the language server
           format_on_save = "on";
           formatter = "auto";
+          # no marksman: it writes ~/.dotnet (languages.nix)
+          languages.Markdown.language_servers = [
+            "!marksman"
+            "..."
+          ];
           autosave = "on_focus_change";
           restore_on_startup = "last_session";
           on_last_window_closed = "quit_app";

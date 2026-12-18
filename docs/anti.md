@@ -62,6 +62,7 @@ or must find them before any config is read:
 | `.zshenv`                             | zsh reads it before `ZDOTDIR` is known; it only sets `ZDOTDIR`        |
 | `.hushlogin` (anti)                   | `login(1)` looks for it in ~ only                                     |
 | `.zed_server` (devil)                 | Zed remote puts its server binary there; no setting                   |
+| `.terminfo` (anti)                    | xterm-rex for macOS ncurses (hashed layout); Linux uses TERMINFO_DIRS |
 | `.agents/skills`                      | the shared agent skills directory (Rex skill); no setting             |
 | `.orbstack` (anti)                    | OrbStack's own state; `.docker` stays too (OrbStack's docker context) |
 | `Library`, `.Trash`                   | macOS                                                                 |

@@ -11,8 +11,8 @@
       home.packages = with pkgs; [
         nodejs
         prettier
-        # markdown
-        marksman
+        # markdown: no language server. marksman (.NET) writes ~/.dotnet
+        # and has no setting to move it; prettier formats markdown.
         # shell
         bash-language-server
         shellcheck

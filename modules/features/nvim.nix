@@ -193,6 +193,8 @@ let
           };
           markdown = {
             enable = true;
+            # no marksman: it writes ~/.dotnet (languages.nix)
+            lsp.enable = false;
             format.type = [ "prettier" ];
           };
           bash.enable = true;

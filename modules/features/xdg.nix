@@ -10,10 +10,17 @@
       ...
     }:
     let
-      inherit (config.xdg) configHome cacheHome;
+      inherit (config.xdg) configHome cacheHome dataHome;
     in
     {
+      # Rex: xterm-rex comes from the profiles in TERMINFO_DIRS on NixOS
+      # (home.packages and the system). macOS keeps ~/.terminfo: its ncurses
+      # also needs the hashed layout that only the module writes.
+      programs.rex.terminfo = lib.mkIf pkgs.stdenv.hostPlatform.isLinux false;
+
       home.sessionVariables = {
+        # cargo: the registry cache and installed binaries (~/.cargo)
+        CARGO_HOME = "${dataHome}/cargo";
         # kubectl: the discovery and http cache (~/.kube/cache) and the
         # default kubeconfig (~/.kube/config). infra passes its own
         # --kubeconfig, so this one is only the fallback.
