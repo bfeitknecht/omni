@@ -60,6 +60,11 @@ let
         };
         globals.mapleader = " ";
 
+        # nvf pins snacks 2.31.0, which calls the vim.uri_* functions that
+        # 0.13 deprecates; nixpkgs has 2.32.0 (vim.uri). Remove when nvf
+        # pins 2.32.0 or newer.
+        pluginOverrides.snacks-nvim = pkgs.vimPlugins.snacks-nvim;
+
         # nvim's default scheme in ANSI mode uses the bright colours (9-15)
         # and leaves comments and the cursor line without colour. Map it to
         # the normal colours, which read well on light and dark: the same
@@ -162,8 +167,12 @@ let
             '';
           }
           {
-            event = [ "TextYankPost" ];
-            callback = mkLuaInline "function() vim.hl.on_yank({ timeout = 150 }) end";
+            # flash the yanked and the put text (0.13: hl_op handles both)
+            event = [
+              "TextYankPost"
+              "TextPutPost"
+            ];
+            callback = mkLuaInline "function() vim.hl.hl_op({ timeout = 150 }) end";
           }
           # spell check only for prose
           {
@@ -181,6 +190,10 @@ let
         lsp = {
           enable = true;
           formatOnSave = true;
+          # nvf's rust-analyzer root_dir runs `rustc --print sysroot` when
+          # this is unset, and fails without rustc on PATH (no dev shell).
+          # "discover" is rust-analyzer's own default.
+          servers.rust-analyzer.settings.rust-analyzer.cargo.sysroot = "discover";
         };
         treesitter = {
           enable = true;

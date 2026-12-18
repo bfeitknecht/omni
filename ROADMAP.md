@@ -181,7 +181,6 @@ branch `main`.
 ## LATER
 
 - [ ] **ai account** (`docs/ai.md`): long-running agents (pi or similar) as services of ai; rootless podman for ai.
-- [ ] **nvim** — later: Neovim 0.13 when released (one line in `nvim.nix`).
 - [ ] **Make devil nicer** — shell and editor parity inside the VM.
 - [ ] **Expose apps/tools from the flake** — `packages`/`apps` outputs (nvim, home) runnable without a host switch.
 - [ ] vm stays the nixos iteration loop: stage devil changes in the microvm before the real VM.
