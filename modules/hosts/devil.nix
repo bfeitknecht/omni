@@ -184,6 +184,14 @@ in
       };
       nix.settings.auto-optimise-store = true;
 
+      # The agents (ai, uid 1001) get at most 5 of 8 GB. On 2026-12-18 an ai
+      # `nix eval` took all RAM and swap; tailscaled starved and devil was
+      # off the tailnet until a forced reboot. Over the limit the kernel kills
+      # ai's processes only. Drop-in: the systemd template user-.slice stays.
+      systemd.slices."user-1001" = {
+        overrideStrategy = "asDropin";
+        sliceConfig.MemoryMax = "5G";
+      };
     };
 
   flake.modules.homeManager.devil = {

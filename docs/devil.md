@@ -56,4 +56,6 @@ Serve config is per hostname: after a rename, `sudo tailscale serve reset`, then
   `10.10.20.128:443` (`*.internal`) and AGH `10.10.20.153:53` (split DNS), nothing else.
 - infra ns `devil` and `rbac.yaml` hold ai's cluster access (`ai-token`, omni
   `ai.sops.yaml`). Do not delete the namespace.
+- ai (uid 1001) has `MemoryMax=5G` on `user-1001.slice`. On 2026-12-18 an ai `nix eval`
+  took all RAM and swap, tailscaled starved, and devil needed a forced reboot.
 - Left for bf: restic backup of `/home` (Garage key in omni sops).
