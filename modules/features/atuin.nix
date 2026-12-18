@@ -11,7 +11,9 @@
           sync_address = "https://atuin.0xbf.ch";
           ai.enabled = false;
           key_path = config.sops.secrets."atuin/key".path;
-          # the logs (~/.atuin/logs); config and data already follow XDG
+          # XDG, no ~/.atuin (the default since 18.x). Config stays in
+          # ~/.config/atuin while ~/.atuin/config.toml does not exist.
+          data_dir = "${config.xdg.dataHome}/atuin";
           logs.dir = "${config.xdg.stateHome}/atuin/logs";
         };
         enableNushellIntegration = true;
