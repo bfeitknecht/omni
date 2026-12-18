@@ -8,7 +8,7 @@ The coding agents run on devil as the account `ai`. ai cannot read
 | Home    | `homeManager.default` + `user` | `homeManager.default` + `agent` + `opencode`                              |
 | Secrets | `secrets/secrets.sops.yaml`    | `secrets/ai.sops.yaml` (ai's age key + bf's keys)                         |
 | Commit  | GPG key                        | own SSH signing key ("Verified")                                          |
-| Push    | own SSH keys                   | bf's GitHub token (gh, HTTPS); own SSH key on bf's Tangled profile (knot) |
+| Push    | own SSH keys                   | own SSH key on bf's GitHub and Tangled profiles; bf's GitHub token for gh |
 | Rex     | own server                     | own server; bf connects to both                                           |
 | kubectl | topf admin kubeconfig (24 h)   | ServiceAccount `ai`: view always, admin on demand (8 h)                   |
 
@@ -22,11 +22,13 @@ work and for GUI apps that start a local agent.
 
 - Keys: `features/ai/*.pub`. The private halves and the GitHub token are in
   `ai.sops.yaml`. On bf's Tangled profile, `push.pub` is an authentication
-  key and `signing.pub` a signing key. On GitHub, `signing.pub` is a signing
-  key on bf's profile.
+  key and `signing.pub` a signing key. The same holds on bf's GitHub profile.
 - GitHub is primary for apex, exhib, finma, glob, infra, spicky, syndicate,
-  thyme. ai clones and pushes over HTTPS with `gh`: a fine-grained token of
-  bf's account (`github/token` in `ai.sops.yaml`), only for these repos.
+  thyme, and new repos such as audiopoly. ai clones and pushes over SSH with
+  `push.pub` (since 2026-12-18). The key on bf's profile gives push on every
+  GitHub repo of bf: there is no per-repo access. `gh` (API: workflows, issues,
+  pull requests) uses a fine-grained token of bf's account (`github/token` in
+  `ai.sops.yaml`), only for the listed repos.
   A GitHub workflow (infra `mirror-knot.yaml`) copies them to the knot on every push. Nobody pushes to the
   knot copy.
 - cv, omni and personal projects live on the knot (cv and omni: a spindle

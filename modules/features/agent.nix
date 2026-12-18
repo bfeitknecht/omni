@@ -3,9 +3,8 @@ let
   inherit (config.flake) modules;
   aiSopsFile = ../../secrets/ai.sops.yaml;
 
-  # ai on the forges (docs/ai.md): GitHub repos over HTTPS with bf's token
-  # (gh), knot repos (cv, omni, personal projects) with ai's own key on bf's
-  # Tangled profile.
+  # ai on the forges (docs/ai.md): git over SSH with ai's own push key, on
+  # bf's GitHub and Tangled profiles; gh (API) with bf's token.
   # ai commits as bf (2026-12-17): the address links the commits to bf's
   # profile on Tangled and GitHub (verified email on both)
   committer = {
@@ -71,6 +70,13 @@ in
           identityFile = "~/.ssh/push";
           identitiesOnly = true;
         };
+        # the GitHub repos; the key is an authentication key on bf's GitHub
+        # profile, so it pushes to every repo of bf
+        programs.ssh.settings."github.com" = {
+          user = "git";
+          identityFile = "~/.ssh/push";
+          identitiesOnly = true;
+        };
 
         # every commit and tag signed with ai's SSH key; "Verified" needs the
         # key as a signing key on bf's GitHub and Tangled profiles
@@ -89,15 +95,15 @@ in
 
         # gh as bf: a fine-grained token of bf's GitHub account (the GitHub
         # primary repos, docs/ai.md; Contents, Workflows, Actions, Issues and
-        # Pull requests read and write). HTTPS: gh's credential helper gives git
-        # the same token, so ai pushes with it. The file holds it, no env var.
+        # Pull requests read and write). git_protocol ssh: `gh repo clone` uses
+        # the push key. The file holds the token, no env var.
         sops.templates."gh-hosts" = {
           path = "${config.xdg.configHome}/gh/hosts.yml";
           content = ''
             github.com:
               user: bfeitknecht
               oauth_token: ${config.sops.placeholder."github/token"}
-              git_protocol: https
+              git_protocol: ssh
           '';
         };
       };

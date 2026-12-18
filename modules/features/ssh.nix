@@ -1,13 +1,20 @@
 let
-  # The Tangled knot, origin of the SHA-256 repos (infra applications/knot,
-  # /data/ssh_host_key; SHA256:yDjfzAh67p9+ESiLosC9FsPbBdeKtUfMCo7htczhgnY,
-  # confirmed by bf 2026-12-17). System-wide: bf and ai, anti and devil.
-  knot.programs.ssh.knownHosts."knot.0xbf.ch".publicKey =
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBxKtMUCcwJlKyw714Xdnw9XfgBb4Hawn7ta4SnbvxjV";
+  # Known host keys, system-wide: bf and ai, anti and devil.
+  knownHosts.programs.ssh.knownHosts = {
+    # The Tangled knot, origin of the SHA-256 repos (infra applications/knot,
+    # /data/ssh_host_key; SHA256:yDjfzAh67p9+ESiLosC9FsPbBdeKtUfMCo7htczhgnY,
+    # confirmed by bf 2026-12-17).
+    "knot.0xbf.ch".publicKey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBxKtMUCcwJlKyw714Xdnw9XfgBb4Hawn7ta4SnbvxjV";
+    # GitHub (api.github.com/meta; SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU,
+    # checked 2026-12-18).
+    "github.com".publicKey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+  };
 in
 {
-  flake.modules.nixos.default = knot;
-  flake.modules.darwin.default = knot;
+  flake.modules.nixos.default = knownHosts;
+  flake.modules.darwin.default = knownHosts;
 
   flake.modules.homeManager.default =
     { lib, pkgs, ... }:
