@@ -7,7 +7,7 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 - Flake: flake-parts + import-tree, lix overlay, home-manager as the config carrier, sops-nix for secrets. Classes in `modules/system/{linux,darwin,home}.nix`; features in `modules/features/` (one file per feature, for every class it touches): `default` for every host and account, homeManager `user` for bf, `agent` for ai, named ones imported by the hosts; packages in `modules/packages/`; `modules/flake/hosts.nix` builds each host and its standalone home (`nh home switch`) from the same modules.
 - Home modules: shell (zsh/zimfw + nushell `use user *`, starship), tools, theme (ANSI only), git (delta, gh, glab, tg), nvim (nvf, also `nix run .#nvim`), zed, languages (shared language servers), nix tooling, gpg, ssh (per-service keys, Tailscale SSH to devil and anti over `tailscale nc`, no agent forwarding), Rex, agents (`agents.md`, model keys from sops), xdg (tools out of ~), ghostty.
 - `anti` (darwin): live since 2026-11-25. Dock, empty desktop, no lock screen clock, Finder Quit, hushlogin, Ghostty and Zed riced (2026-11-27). Tailscale is the open-source tailscaled (user-owned, no tag) for its Tailscale SSH server; no app.
-- `devil` (NixOS VM on VSOS, `hosts/devil-vsos.nix`): Tailscale SSH only (`tag:devil`), Rex login server for bf and ai, the coding agents as the account `ai` (`features/agent.nix`, `docs/ai.md`: its own home, sops file and Rex server; push to the knot with its own key on bf's Tangled profile; kubectl view plus reconcile and restart; no sudo, no access to bf, no way to anti).
+- `devil` (NixOS VM on VSOS, `hosts/devil.nix`): Tailscale SSH only (`tag:devil`), Rex login server for bf and ai, the coding agents as the account `ai` (`features/agent.nix`, `docs/ai.md`: its own home, sops file and Rex server; push to the knot with its own key on bf's Tangled profile; kubectl view plus reconcile and restart; no sudo, no access to bf, no way to anti).
 - `vm`: the microvm test bed (aarch64-linux on the Mac).
 
 ## NOW
@@ -110,7 +110,7 @@ branch `main`.
 **devil on VSOS** (done, status 2026-12-16): devil runs as a plain NixOS VM on VSOS, 4 vCPU,
 8 GB RAM, 64 GB SSD. The old Kata devil, its PVC, `devil-old.nix` and `kata.nix` are gone
 (infra v1.130.0). bf deleted the GHCR package `devil` (2026-12-16). Runbook:
-`docs/devil-vm.md`.
+`docs/devil.md`.
 
 - [ ] restic backup of /home (Garage key in omni sops, bf).
 

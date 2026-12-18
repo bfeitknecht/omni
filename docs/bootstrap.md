@@ -55,7 +55,7 @@ so inside the vm: clone omni, `nh os switch .#vm`. Iterate on the host,
 ## devil: the VSOS VM
 
 devil is a NixOS VM on VSOS (Proxmox at ETH). Install and Tailscale first
-start: [devil-vm.md](devil-vm.md). After that, `nh os switch .#devil` in the VM.
+start: [devil.md](devil.md). After that, `nh os switch .#devil` in the VM.
 
 Access is tailnet only. There is no sshd.
 

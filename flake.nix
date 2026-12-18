@@ -49,7 +49,7 @@
       url = "github:astro/microvm.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # declarative disks for nixos-anywhere (hosts/devil-vsos.nix)
+    # declarative disks for nixos-anywhere (hosts/devil.nix)
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";

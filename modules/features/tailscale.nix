@@ -32,7 +32,7 @@
   # the cluster API and *.internal (the tailnet policy admits oci:6443, the
   # gateway :443 and AGH :53). First start (serial console, open the link):
   # `sudo tailscale up --ssh --accept-routes --accept-dns --hostname=devil
-  # --advertise-tags=tag:devil` (docs/devil-vm.md). Break-glass: the VSOS
+  # --advertise-tags=tag:devil` (docs/devil.md). Break-glass: the VSOS
   # serial console.
   flake.modules.nixos.tailscale = {
     services.tailscale = {
