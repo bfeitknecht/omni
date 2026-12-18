@@ -40,6 +40,9 @@ let
         options = {
           termguicolors = false;
           undofile = true;
+          # yank and delete go to the system clipboard (pbcopy on macOS,
+          # OSC 52 on devil: see the clipboard block below)
+          clipboard = "unnamedplus";
           ignorecase = true;
           smartcase = true;
           number = true;
@@ -109,9 +112,19 @@ let
 
           -- Linux without a display (devil over SSH, Rex): the clipboard goes
           -- to the terminal on the client (OSC 52), and `gx` opens on the
-          -- client through Rex
+          -- client through Rex. Paste reads nvim's own register: an OSC 52
+          -- read waits for the terminal, and many terminals ask or refuse.
+          -- Paste from the client clipboard with the terminal (cmd+v).
           if vim.fn.has("linux") == 1 and not os.getenv("DISPLAY") and not os.getenv("WAYLAND_DISPLAY") then
-            vim.g.clipboard = "osc52"
+            local osc52 = require("vim.ui.clipboard.osc52")
+            local function paste()
+              return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+            end
+            vim.g.clipboard = {
+              name = "OSC 52",
+              copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+              paste = { ["+"] = paste, ["*"] = paste },
+            }
             if vim.fn.executable("rex") == 1 then
               vim.ui.open = function(path)
                 return vim.system({ "rex", "open", path }), nil
