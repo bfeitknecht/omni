@@ -24,7 +24,7 @@ work and for GUI apps that start a local agent.
   `ai.sops.yaml`. On bf's Tangled profile, `push.pub` is an authentication
   key and `signing.pub` a signing key. The same holds on bf's GitHub profile.
 - GitHub is primary for apex, exhib, finma, glob, infra, spicky, syndicate,
-  thyme, and new repos such as audiopoly. ai clones and pushes over SSH with
+  thyme, and new repos such as polyphony. ai clones and pushes over SSH with
   `push.pub` (since 2026-12-18). The key on bf's profile gives push on every
   GitHub repo of bf: there is no per-repo access. `gh` (API: workflows, issues,
   pull requests) uses a fine-grained token of bf's account (`github/token` in
