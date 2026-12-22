@@ -1,12 +1,11 @@
 # Pots: the agent hub with a task inbox
 
-Design, 2026-12-16. Nothing is built yet. ROADMAP plan step 8. Open decisions
+Design, 2026-12-22. Start after the [supervised pilot](software-factory.md). ROADMAP step 8. Open decisions
 are at the end. Each one has a recommendation.
 
 Goal (bf): one agent hub. bf puts tasks in an inbox. The hub works on them
 without bf, for example at night, and reports back. The first task: iron out
-finma. Models go through the LiteLLM gateway. Claude goes only through the
-Claude plan.
+finma. Queued tasks use a separate LiteLLM budget.
 
 ## What Pots is
 
@@ -30,14 +29,13 @@ Pots is the npm package `pi-durable-bot` (Crokily, MIT, command `pots`).
 
 Fit for us:
 
-| Point            | Pots                                            | Our rule                                |
-| ---------------- | ----------------------------------------------- | --------------------------------------- |
-| Control          | full control of its user, no approval step      | no force-push, no push to main          |
-| Self change      | edits its own persona, skills and routines      | config in omni, reviewed                |
-| Install, upgrade | `npm -g`, self-upgrade                          | Nix package, flake.lock                 |
-| Claude           | can log in to the Claude plan itself (pi OAuth) | Claude only through `claude` (the plan) |
-| Report           | chat apps (Discord); no Tangled                 | Discord `#pots`, Tangled PRs            |
-| Task queue       | timers, routines, children                      | opencode automations do this too        |
+| Point            | Pots                                       | Our rule                            |
+| ---------------- | ------------------------------------------ | ----------------------------------- |
+| Control          | full control of its user, no approval step | no force-push, no push to main      |
+| Self change      | edits its own persona, skills and routines | config in omni, reviewed            |
+| Install, upgrade | `npm -g`, self-upgrade                     | Nix package, flake.lock             |
+| Report           | chat apps (Discord); no Tangled            | Discord `#pots`, primary forge link |
+| Task queue       | timers, routines, children                 | opencode automations do this too    |
 
 Result: opencode already does the core (a queue run on a timer, sessions
 that bf watches from the iPhone, Rex and the browser). Pots adds a chat
@@ -55,9 +53,8 @@ flowchart LR
   bf -->|task| inbox[(inbox)]
   auto[opencode automation, ai@devil] -->|read| inbox
   auto -->|one session per task| oc[opencode server :49375]
-  oc -->|Claude plan| claude[claude CLI]
   oc -->|key agent| gw[litellm.internal]
-  oc -->|branch, PR| knot[knot.0xbf.ch]
+  oc -->|branch| forge[Primary forge]
   auto -->|report| discord[Discord #pots webhook]
   bf -.watch.-> oc
 ```
@@ -65,7 +62,7 @@ flowchart LR
 ### Where it runs
 
 - Milestone 1: in the account `ai` on devil. No new account, no new tag.
-  ai already has the forge keys, the opencode server and the Claude login.
+  ai already has forge access and the opencode server.
 - With the Pots software (decision 1, decision 2): an own account `pots` on
   devil, or an own VSOS VM with `tag:pots`. Pots then has no forge keys. It
   only drives ai's opencode through its API
@@ -103,14 +100,8 @@ Recommendation: a file queue in the todo repo now, Tangled issues later.
   iPhone app, the browser, Rex and Zed. bf can stop it or write into it.
 - The run handles one task at a time. At most `N` tasks per night
   (decision 4).
-- A second automation: the Claude warm-up before the day (step 8). It
-  starts the 5 h window of the plan. One short prompt on the Claude plan.
-- The models:
-  - Code work: Claude through opencode's `claude-agent` provider (the
-    plan, `claude` CLI). Never through the gateway.
-  - The run prompt, triage, briefs: gateway alias `cheap` (Mistral first).
-  - When the plan window is spent: wait for the next window, or use
-    gateway `smart` (costs money; decision 5).
+- Use `cheap` for triage. Select the code model from the pilot results.
+  Stop when the time or cost limit expires. Keep subscription trials interactive.
 
 ### Permissions and limits
 
@@ -131,19 +122,16 @@ opencode (`opencode.json` of ai, from `features/opencode.nix`),
 
 Hard limits:
 
-- Branches: the agent pushes only `pots/<slug>` branches. A global
-  `pre-push` hook for ai (git `core.hooksPath`, from omni) refuses `main`,
-  `master` and non-fast-forward pushes. Check if the knot has branch rules;
-  if yes, protect `main` there too.
-- Merge: only bf merges a Tangled PR. Exception later: dependency PRs with
-  green spindle (step 8).
+- Require forge rules or scoped credentials for `pots/<slug>` only.
+  A local hook can catch mistakes. If the forge cannot enforce the limit,
+  keep the diff local.
+- Only bf merges queued work.
 - Spend: a separate LiteLLM virtual key `agent` with its own budget (for
   example 30 USD / 30 d), `rpm_limit` and `max_parallel_requests`. No
   `models` list (a key with a list cannot call the fallbacks, infra
   COMPONENTS.md). The `clients` key stays for bf's interactive use. When
   the budget is spent, the gateway refuses, and the run reports it.
-- Claude: the plan limits itself (5 h window, weekly limit). The run stops
-  a task after its `limit` minutes.
+- The run stops a task after its `limit` minutes.
 - Secrets: the agent reads no secrets (agents.md). ai has no sudo and no
   way to bf or anti (docs/ai.md).
 
@@ -154,14 +142,14 @@ Hard limits:
   task (done, blocked, failed) and one summary in the morning, with the link
   to the PR or the session (decision 6). The Pots software later gets its own
   bot account with access to `#pots` only.
-- Code: a Tangled PR from `pots/<slug>` on the knot. Until the Tangled CLI
-  exists: the branch, and the Discord message has the compare link.
+- Code: a compare link on the primary forge. GitHub for finma and infra.
+  The knot for omni. Open a PR only on request.
 - The task file in `done/` or `blocked/` keeps the result. With Tangled
   issues later: a comment on the issue.
 
 ## Milestone 1: one night run on finma
 
-Done when one task goes from the inbox to a PR and a report, with no bf
+Done when one task goes from the inbox to a checked diff and a report, with no bf
 action between.
 
 1. todo repo on the knot with `inbox/`, `doing/`, `done/`, `blocked/` and a
@@ -170,16 +158,13 @@ action between.
 3. omni: the key and the `#pots` webhook URL in `ai.sops.yaml`; opencode provider
    `litellm` with the key `agent` for ai; the `permission` block; the
    `pre-push` hook.
-4. The two automations (queue run, Claude warm-up), created as ai.
-5. First task: `finma`. Goal: `just check` and the tests pass; the README
-   says what finma does and how to run it; a list of gaps in
-   `docs/gaps.md`. Done when: a PR on `pots/finma-iron-out` with green
-   checks, and a message in `#pots`.
-6. bf reads the PR and the report in the morning. Then: tune the prompt
+4. One queue run as ai.
+5. Pick one gap from the finma pilot. Require `just check`, the user
+   scenario and a message in `#pots` with the evidence.
+6. bf reads the diff and the report in the morning. Then: tune the prompt
    and the limits, add the next task.
 
-Needs first: gateway step 1 (the gateway key on devil), knot push for ai
-(rehash of finma, step 7), and the `claude auth status` check on ai.
+Needs first: verify the worker budget and GitHub branch restrictions.
 
 ## Open decisions
 
@@ -192,7 +177,6 @@ Needs first: gateway step 1 (the gateway key on devil), knot push for ai
    CLI).
 4. Volume: one task per night (recommended for the first weeks); up to 3;
    no limit inside the budget.
-5. Plan window spent: wait for the next window (recommended); fall back to
-   gateway `smart` inside the key budget.
+5. Quota spent: block and report (recommended); retry next day.
 6. Report: Discord `#pots` plus PRs (recommended); also chat with the Pots
    software in Discord; PRs only.

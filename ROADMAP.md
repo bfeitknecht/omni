@@ -12,6 +12,9 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 
 ## NOW
 
+- [ ] [Software factory](docs/software-factory.md): verify a finma import preview
+      with synthetic data. Compare supervised runs before a Pots night run.
+
 - [x] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`. Done 2026-12-17.
 - [ ] **todo collection:** every `.private/TODO.md` and `ROADMAP.md` from anti and bf@devil in `ai@devil:~/Projects/todo`, merged into one list.
 - [ ] **GitHub sweep:** mark the repos still in use, archive the rest (owner decides, list from `gh repo list`).
@@ -27,7 +30,7 @@ heading. Step numbers are shared.
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | devil     | Two accounts stay: `bf` (Rex, Linux packages, backup way in) and `ai` (agents).                                                                                                                                                                    |
 | Models    | One LiteLLM gateway on the cluster at `litellm.internal` (also from devil). It holds all provider keys. Clients hold one gateway key `clients`. sops in omni holds no provider keys.                                                               |
-| Claude    | Claude plan through `claude auth login`, on `ai@devil` and on anti. Never through the gateway (OAuth, terms).                                                                                                                                      |
+| Trials    | Claude cancelled. Compare ChatGPT Plus and the Google student offer in supported clients. Track API spend separately.                                                                                                                              |
 | Routing   | Now: aliases `fast`, `cheap`, `smart` with fallbacks; Mistral first (cheapest). Later: a classifier, when opencode or LiteLLM ships it.                                                                                                            |
 | Agent hub | opencode on `ai@devil` (service 49375). Clients: iPhone, desktop, Zed ACP, Rex, browser.                                                                                                                                                           |
 | Forge     | Split (2026-12-17). GitHub primary: apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases). Tangled only: cv, omni, personal projects. Own knot `knot.0xbf.ch`, spindle on rzbl, account on own PDS `0xbf.ch`. |
@@ -146,21 +149,21 @@ branch `main`.
 - [ ] Tangled CLI (XRPC, own PDS): `pr open`, `ci status`, `pr merge`.
 - [ ] opencode automations on `ai@devil`: dependency updates (`upd`, `nix flake update`,
       build and test, branch, Tangled PR; auto-merge patch and minor when spindle is green;
-      majors get a note); Claude warm-up before the day (starts the 5 h window); task queue
+      majors get a note); task queue
       from `~/Projects/todo`; Typst research brief (gateway `cheap`), compiled, pushed.
 - [ ] opencode permissions for `ai`: deny force-push and direct push to main (rules in
       `docs/pots.md`).
 - [ ] Agent and AI unification with Pots: one agent hub with a task inbox. It works
       without bf on queued tasks (first: iron out finma) and reports back. Models through
-      the LiteLLM gateway. Claude through the plan only. Design: `docs/pots.md`
-      (2026-12-16; open decisions 1 to 6 for bf). Proposal: milestone 1 with opencode
+      the LiteLLM gateway. Design: `docs/pots.md`
+      (2026-12-22; open decisions 1 to 6 for bf). Proposal: milestone 1 with opencode
       automations on `ai@devil`, a file queue in the todo repo, LiteLLM key `agent`
-      with its own budget, Discord `#pots`, Tangled PRs from `pots/*` branches. The
+      with its own budget, Discord `#pots`, primary forge reviews from `pots/*` branches. The
       Pots software (pi-durable-bot 0.9.7) later, for a chat channel.
   - [ ] infra: LiteLLM virtual key `agent` (budget, rpm).
   - [ ] todo repo on the knot with `inbox/`, `doing/`, `done/`, `blocked/`.
   - [ ] omni: key and Discord `#pots` webhook URL in `ai.sops.yaml`; `permission` block; `pre-push` hook.
-  - [ ] Automations as ai: queue run, Claude warm-up. First task: finma.
+  - [ ] After the supervised pilot: one queue run as ai on finma.
 
 **9. Later**
 
