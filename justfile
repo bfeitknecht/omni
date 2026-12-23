@@ -10,15 +10,22 @@ fmt *flags:
 lint:
     shellcheck install.sh
 
-# Evaluate hosts without building or activating them.
-test:
-    nix flake check --no-build --no-write-lock-file
+# Evaluate hosts. On devil: --agent checks isolation; --infra tests ../infra HEAD in the guest.
+[arg("agent", long, value="yes")]
+[arg("infra", long, value="yes")]
+test agent="no" infra="no":
+    @case "{{ agent }}:{{ infra }}" in \
+        no:no) nix flake check --no-build --no-write-lock-file ;; \
+        yes:no) just _agent ;; \
+        no:yes) just _infra ;; \
+        *) echo "Choose either --agent or --infra" >&2; exit 2 ;; \
+    esac
 
 # Run the portable checks. The worker tests need KVM on devil.
 check: (fmt "--check") lint test
 
 # Test clean boots, failure, invalid input and cancellation.
-test-agent:
+_agent:
     #!/usr/bin/env bash
     set -euo pipefail
     worker=$(nix build --no-link --print-out-paths .#agent)/bin/agent
@@ -40,7 +47,7 @@ test-agent:
     echo "Two clean boots, exit 37, invalid archive and cancellation passed."
 
 # Test committed infra sources in a disposable KVM worker on devil.
-test-infra:
+_infra:
     #!/usr/bin/env bash
     set -euo pipefail
     work=$(mktemp -d /tmp/infra-test.XXXXXXXX)

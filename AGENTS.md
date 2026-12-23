@@ -12,5 +12,5 @@ Never push to the GitHub mirror. Only the owner activates a host or home.
   The host account and the worker have different permissions.
 - Never read keys, tokens or decrypted secrets. Keep host modules, credentials,
   personal home directories and live sockets out of worker images.
-- Run `just fmt` and `just check`. On devil run `just test-agent` after worker
+- Run `just fmt` and `just check`. On devil run `just test --agent` after worker
   changes. Report any untested platforms. Do not run a switch.

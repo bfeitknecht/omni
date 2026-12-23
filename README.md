@@ -35,7 +35,10 @@ build the same home.
 
 Run `just check` in the development shell to check the flake without
 activation. On devil, `nix run .#agent` starts a disposable offline worker.
-Run `just test-agent` to test isolation and exit codes.
+Run `just test --agent` to test isolation, exit codes and cancellation.
+Run `just test --infra` to test the latest local commit of `../infra` in
+the worker. It checks the Flux payload and Jellyfin adapter. For full CI,
+run `just check` in infra.
 
 ```sh
 nh darwin switch        # on anti
