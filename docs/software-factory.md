@@ -31,8 +31,11 @@ just test-infra
 `nix run .#agent` checks the boundary. With arguments it runs one command
 as `worker` and returns its exit status. `just test-infra` archives only
 the committed `kubernetes/`, `justfile`, artifact script and tests from
-`../infra`. It prints the revision and runs `just test` in the guest.
-It excludes local edits. Use `just check` in a trusted checkout for the
+`../infra`. It runs `just test` in the guest. The host emits a JSON report
+with the task, input revision, worker store path, elapsed seconds, exit
+status and output. Read it with `just test-infra | from json` in Nushell.
+The command returns the task's exit status. It excludes uncommitted edits.
+Use `just check` in a trusted checkout for the
 additional format, lint and docs checks.
 
 For another task use `nix run .#agent -- --archive project.tar command args`.
@@ -58,15 +61,15 @@ untrusted evidence. Never apply or execute it automatically.
 On 2026-12-23, two clean boots on devil passed. The second guest could
 not see the first marker. The worker had only loopback, no host home or
 SSH agent, and no host canary variable. A failing command returned 37.
-At infra `c45a3fa`, the guest built 36 Kustomizations and passed three
-Jellyfin regression tests. A separate fixture lost its PNG during Flux
-packaging. The new gate rejected it.
+The guest rejected an invalid tar. Cancellation stopped the VM and removed
+its scratch directory. At infra `d158909`, the guest built 36 Kustomizations
+and passed three Jellyfin regression tests in 8 seconds. A separate fixture
+lost its PNG during Flux packaging. The new gate rejected it.
 
-This is an offline command runner. The model and controller still run
-outside it. Next: give a supervised controller one fixed task and only the
-runner as an execution tool. Bind the report to the input revision.
-Verify that cancellation, invalid input and a failed check stop the task
-before adding any model endpoint, forge writer or night queue.
+The controller is a fixed Just recipe. A human starts it. The model still
+runs outside the VM. Next: review the evidence with bf and repeat on a
+second task. Require scoped model access and a worker-only execution boundary
+before giving a model control of a queue.
 
 ## Audit: where authority lives
 

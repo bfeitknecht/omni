@@ -22,6 +22,7 @@
           lixPackageSets.stable.nil
           treefmt
           just
+          jq
           nix-output-monitor
           sops
           self'.packages.age

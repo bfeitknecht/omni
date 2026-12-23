@@ -84,7 +84,7 @@ Recommendation: a file queue in the todo repo now, Tangled issues later.
 
 - `~/Projects/todo` becomes a git repo on the knot (`origin`).
 - `inbox/<date>-<slug>.md`: one task. Front matter: `repo`, `goal`,
-  `done-when`, `model` (`claude` or a gateway alias), `limit` (minutes).
+  `done-when`, `model` (approved gateway alias), `limit` (minutes).
 - The run moves the file to `doing/`, then to `done/` or `blocked/`, with a
   short result at the end of the file. The commit is the log.
 - bf adds a task: a commit from anti (jj), or a message in opencode on the

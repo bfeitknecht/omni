@@ -121,7 +121,20 @@
             fi
             [[ -r /dev/kvm && -w /dev/kvm ]] || { echo "agent: KVM required" >&2; exit 1; }
             work=$(mktemp -d /tmp/agent.XXXXXXXX)
-            trap 'rm -f "$work"/{task.sh,source.tar,task.tar,result.raw}; rmdir "$work"' EXIT
+            job=
+            # The EXIT trap calls this on success, failure and cancellation.
+            # shellcheck disable=SC2329
+            cleanup() {
+              if [[ -n $job ]]; then
+                kill -TERM "$job" 2>/dev/null || true
+                wait "$job" || true
+              fi
+              rm -f "$work"/{task.sh,source.tar,task.tar,result.raw}
+              rmdir "$work"
+            }
+            trap 'cleanup' EXIT
+            trap 'exit 130' INT
+            trap 'exit 143' TERM HUP
             files=(task.sh)
             if [[ ''${1:-} == --archive ]]; then
               [[ $# -ge 2 && -f $2 ]] || { echo "agent: expected a tar file" >&2; exit 1; }
@@ -159,7 +172,11 @@
             } > task.sh
             tar -cf task.tar "''${files[@]}"
             truncate -s 4M result.raw
-            timeout -k 5 330 env -i PATH="$PATH" ${runner}/bin/microvm-run </dev/null
+            # Bash can interrupt wait to forward cancellation to the VM.
+            timeout -k 5 330 env -i PATH="$PATH" ${runner}/bin/microvm-run </dev/null &
+            job=$!
+            wait "$job"
+            job=
             IFS= read -r -n 16 header <result.raw || true
             [[ $header =~ ^agent\ ([0-9]{1,3})$ ]] || { echo "agent: no result" >&2; exit 1; }
             status=$((10#''${BASH_REMATCH[1]}))

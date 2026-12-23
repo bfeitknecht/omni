@@ -14,8 +14,9 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 
 - [x] [Software factory](docs/software-factory.md): boot the disposable
       KVM worker on devil and run the infra tests offline (`just test-infra`).
-- [ ] Test a supervised controller with one fixed task. Bind the report to
+- [x] Test a supervised controller with one fixed task. Bind the report to
       the input revision. Stop on failure before adding a Pots night run.
+- [ ] Review the first JSON report and select a second supervised task.
 
 - [x] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`. Done 2026-12-17.
 - [ ] **todo collection:** every `.private/TODO.md` and `ROADMAP.md` from anti and bf@devil in `ai@devil:~/Projects/todo`, merged into one list.
@@ -71,7 +72,7 @@ Facts:
 - [ ] Remove `opencode/*` and `aichat/env` from `secrets.sops.yaml` and `ai.sops.yaml`;
       remove `.private/mistral.sops.yaml`.
 - [ ] raymarch quick AI: check if it takes an OpenAI-compatible chat URL.
-- [ ] bf: `claude auth status` on `ai@devil` and anti.
+- [ ] bf: check the remaining trial periods and available clients for ChatGPT and Gemini.
 - [ ] Test: one prompt from opencode (anti), opencode (`ai@devil`), aichat; check the
       LiteLLM logs.
 

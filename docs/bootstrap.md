@@ -33,8 +33,8 @@ After the first switch, by hand:
 5. Check the internal CA: `security verify-cert -c ~/Projects/omni/certs/internal-ca.crt`.
 6. atuin logs in from sops at the switch: check `atuin status`.
 7. CLI logins: `gh` (devil also `glab`). Rex app: add `ssh://bf@devil`.
-8. Claude plan, once on anti (as bf) and once on devil (as ai): `claude auth login`,
-   then `opencode auth login claude-agent`. The other models need no login: sops has the keys.
+8. Model access: use the configured API providers. The Claude subscription
+   ended. Keep personal trial logins out of unattended workers.
 
 New machine with a new age key instead of the shared one: `secrets/README.md`.
 

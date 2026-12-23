@@ -17,7 +17,7 @@ test:
 # Run the portable checks. The worker tests need KVM on devil.
 check: (fmt "--check") lint test
 
-# Test two clean boots and the exit status of a failed command.
+# Test clean boots, failure, invalid input and cancellation.
 test-agent:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -27,15 +27,32 @@ test-agent:
     result=0
     "$worker" bash -c 'exit 37' || result=$?
     [[ $result == 37 ]] || { echo "Expected 37, got $result" >&2; exit 1; }
-    echo "Two clean boots. The guest returned exit code 37."
+    bad=$(mktemp /tmp/bad-archive.XXXXXXXX)
+    trap 'rm -f "$bad"' EXIT
+    echo "not a tar file" >"$bad"
+    if "$worker" --archive "$bad" true; then
+      echo "Invalid archive accepted" >&2
+      exit 1
+    fi
+    result=0
+    timeout -k 10 3 "$worker" sleep 60 || result=$?
+    [[ $result == 124 ]] || { echo "Cancellation failed: $result" >&2; exit 1; }
+    echo "Two clean boots, exit 37, invalid archive and cancellation passed."
 
 # Test committed infra sources in a disposable KVM worker on devil.
 test-infra:
     #!/usr/bin/env bash
     set -euo pipefail
-    archive=$(mktemp /tmp/infra.XXXXXXXX)
-    trap 'rm -f "$archive"' EXIT
+    work=$(mktemp -d /tmp/infra-test.XXXXXXXX)
+    trap 'rm -f "$work"/{source.tar,output}; rmdir "$work"' EXIT
     rev=$(git -C ../infra rev-parse HEAD)
-    echo "Testing infra $rev"
-    git -C ../infra archive --format=tar "$rev" kubernetes justfile scripts/artifact.sh tests >"$archive"
-    nix run .#agent -- --archive "$archive" just test
+    worker=$(nix build --no-link --print-out-paths .#agent)/bin/agent
+    git -C ../infra archive --format=tar "$rev" kubernetes justfile scripts/artifact.sh tests >"$work/source.tar"
+    status=0
+    SECONDS=0
+    "$worker" --archive "$work/source.tar" just test >"$work/output" || status=$?
+    # The guest supplies text only. The host records identity, duration and exit status.
+    jq -Rs --arg revision "$rev" --arg worker "$worker" --argjson seconds "$SECONDS" \
+      --argjson status "$status" \
+      '{task: "infra: just test", $revision, $worker, $seconds, $status, output: .}' "$work/output"
+    exit "$status"
