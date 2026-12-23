@@ -20,8 +20,3 @@ includes = ["*.sh"]
 command = "just"
 options = ["--fmt", "--justfile"]
 includes = ["justfile"]
-
-[formatter.ruff]
-command = "ruff"
-options = ["format", "--no-cache"]
-includes = ["*.py"]

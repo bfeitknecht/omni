@@ -12,14 +12,10 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 
 ## NOW
 
-- [x] [Software factory](docs/software-factory.md): boot the disposable
-      KVM worker on devil and run the infra tests offline from infra.
-- [x] Test a supervised controller with one fixed task. Bind the report to
-      the input revision. Stop on failure before adding a Pots night run.
-- [x] Review the first JSON report and verify infra pin checks in the worker.
-- [x] Check that a failed supervised task reports and returns the same nonzero status.
-- [x] Use ordinary HTTPS clients with a developer allowlist. Test credential
-      substitution with synthetic values. Keep model services off by default.
+- [x] [Software factory](docs/software-factory.md): keep local checks in
+      each project. Retire the custom agent VM and proxy after the pilot.
+- [ ] [Pots](docs/pots.md): prepare a separate account on devil. Verify
+      Rex and OpenCode access before enabling an unattended task.
 
 - [x] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`. Done 2026-12-17.
 - [ ] **todo collection:** every `.private/TODO.md` and `ROADMAP.md` from anti and bf@devil in `ai@devil:~/Projects/todo`, merged into one list.
@@ -153,30 +149,15 @@ branch `main`.
 **8. Automations and Tangled CLI**
 
 - [ ] Tangled CLI (XRPC, own PDS): `pr open`, `ci status`, `pr merge`.
-- [ ] opencode automations on `ai@devil`: dependency updates (`upd`, `nix flake update`,
-      build and test, branch, Tangled PR; auto-merge patch and minor when spindle is green;
-      majors get a note); task queue
-      from `~/Projects/todo`; Typst research brief (gateway `cheap`), compiled, pushed.
-- [ ] opencode permissions for `ai`: deny force-push and direct push to main (rules in
-      `docs/pots.md`).
-- [ ] Agent and AI unification with Pots: one agent hub with a task inbox. It works
-      without bf on queued tasks (first: validate infra offline) and reports back. Models through
-      the LiteLLM gateway. Design: `docs/pots.md`
-      (2026-12-22; open decisions 1 to 6 for bf). Proposal: milestone 1 with opencode
-      automations on `ai@devil`, a file queue in the todo repo, LiteLLM key `agent`
-      with its own budget, Discord `#pots`, primary forge reviews from `pots/*` branches. The
-      Pots software (pi-durable-bot 0.9.7) later, for a chat channel.
-  - [ ] infra: LiteLLM virtual key `agent` (budget, rpm).
-  - [ ] todo repo on the knot with `inbox/`, `doing/`, `done/`, `blocked/`.
-  - [ ] omni: key and Discord `#pots` webhook URL in `ai.sops.yaml`; `permission` block; `pre-push` hook.
-  - [ ] After the supervised pilot: one isolated queue run on infra.
+- [ ] Test one supervised infra check as `pots@devil` with a capped
+      LiteLLM key. Review the result in Rex and OpenCode.
+- [ ] After review, try one unattended task. Later candidates:
+      dependency updates and a Typst research brief.
 
 **9. Later**
 
 - Classifier routing in the gateway.
-- Pots software (pi-durable-bot) as a chat partner for the hub, when bf wants a chat
-  channel: own account `pots` or a VM with `tag:pots`, Nix package, no forge keys; it
-  drives ai's opencode through the API (`docs/pots.md`).
+- Consider pi-durable-bot for a chat channel only if OpenCode needs one.
 - Home Assistant, read only first.
 - PQ: GitHub and sos SSH keys, HTTPS, Tailscale when PQ types exist.
 

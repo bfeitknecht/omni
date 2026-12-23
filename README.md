@@ -34,17 +34,7 @@ build the same home.
 ## Use
 
 Run `just check` in the development shell to check the flake without
-activation. On devil, `nix run .#agent` starts a disposable offline worker.
-Run `just test --agent` to test isolation, exit codes and cancellation.
-Use `--online` for normal HTTPS tools with the developer allowlist:
-
-```nu
-nix run .#agent -- --policy | from json
-nix run .#agent -- --online curl -I https://kubernetes.io/
-nix run .#agent -- --online git ls-remote https://github.com/octocat/Hello-World.git HEAD
-```
-
-See [worker access and limits](docs/software-factory.md#online-mode).
+activation. `just test` evaluates the flake alone.
 
 ```sh
 nh darwin switch        # on anti
@@ -82,7 +72,7 @@ install.sh           first install on macOS
 - [docs/bootstrap.md](docs/bootstrap.md): first install of anti, vm and devil
 - [docs/anti.md](docs/anti.md): window keys, apps, paths that stay in the home directory
 - [docs/ai.md](docs/ai.md): the agent account on devil
-- [docs/software-factory.md](docs/software-factory.md): isolated workers and the supervised pilot
+- [docs/software-factory.md](docs/software-factory.md): repository conventions and supervised trials
 - [docs/pots.md](docs/pots.md): the agent hub with a task inbox (design)
 - [docs/starship.md](docs/starship.md): prompt specification
 - [secrets/README.md](secrets/README.md): age keys

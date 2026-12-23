@@ -8,10 +8,7 @@ Never push to the GitHub mirror. Only the owner activates a host or home.
   `modules/` is a flake-parts module. Stage new modules before evaluation.
 - Put project tools in project flakes. Keep the global shell small.
 - Read the relevant host note under `docs/`. For the `ai` account read
-  `docs/ai.md`. For the worker read `docs/software-factory.md`.
-  The host account and the worker have different permissions.
-- Never read keys, tokens or decrypted secrets. Keep host modules, credentials,
-  personal home directories and live sockets out of worker images.
-- Run `just fmt` and `just check`. On devil run `just test --agent` after worker
-  changes. Keep tests offline by default. Use `just test --agent --online`
-  for network changes. Report untested platforms. Do not run a switch.
+  `docs/ai.md`. For the planned `pots` account read `docs/pots.md`.
+- Never read keys, tokens or decrypted secrets. Keep user credentials,
+  OpenCode services and Rex sockets separate.
+- Run `just fmt` and `just check`. Report untested platforms. Do not run a switch.

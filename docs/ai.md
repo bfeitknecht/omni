@@ -54,7 +54,7 @@ work and for GUI apps that start a local agent.
   routes; read only). `ai-operate` also grants patch access to Flux objects
   and workloads across namespaces. RBAC does not restrict patches to restart
   or reconcile annotations. The `view` context can write. Never give this
-  context to a disposable worker. Its token is in Secret `ai-token`. Delete the Secret to
+  context to Pots. Its token is in Secret `ai-token`. Delete the Secret to
   revoke the token. ServiceAccount `ai-admin` has `cluster-admin` and no
   stored token.
 - ai's `~/.config/kube/config` (sops template) has the contexts `view`
@@ -63,12 +63,10 @@ work and for GUI apps that start a local agent.
   `kubectl --context admin ...`.
 - The audit log names `system:serviceaccount:devil:ai` or `...:ai-admin`.
 
-## Disposable worker
+## Unattended tasks
 
-`nix run .#agent` runs one command in an independent guest on devil.
-The guest is offline unless the launcher selects the [HTTPS policy](software-factory.md#online-mode).
-It does not change `agent kube admin` on anti. See the
-[worker boundary](software-factory.md) before passing a project archive.
+Plan: [Pots](pots.md) gets its own account, OpenCode service, clones
+and Rex server on devil. Keep `ai` for supervised work.
 
 ## opencode
 
