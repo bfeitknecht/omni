@@ -9,6 +9,10 @@
     }:
     lib.optionalAttrs (system == "x86_64-linux") (
       let
+        policy = builtins.fromJSON (builtins.readFile ./agent/policy.json);
+        domains = lib.unique (
+          policy.docs ++ policy.github ++ policy.registries ++ builtins.attrNames policy.services
+        );
         # A separate system keeps host users, Home Manager and sops out of the guest.
         guest = inputs.nixpkgs.lib.nixosSystem {
           modules = [
@@ -19,6 +23,9 @@
               system.stateVersion = "26.05";
               networking.hostName = "agent";
               networking.useDHCP = false;
+              # Only online runs start the local TLS relay. No upstream DNS in the VM.
+              networking.hosts."127.0.0.1" = domains;
+              system.nssDatabases.hosts = lib.mkForce [ "files" ];
               nix.enable = false;
               security.sudo.enable = false;
               users.users.worker.isNormalUser = true;
@@ -48,9 +55,7 @@
                     ];
               };
               environment.systemPackages = with pkgs; [
-                (writeShellScriptBin "agent-get" ''
-                  exec ${python3}/bin/python3 -I ${./agent/get.py} "$@"
-                '')
+                curl
                 bun
                 gitMinimal
                 just
@@ -76,6 +81,7 @@
                   util-linux
                   gnutar
                   bash
+                  socat
                 ];
                 unitConfig = {
                   SuccessAction = "poweroff";
@@ -100,11 +106,17 @@
             coreutils
             gnutar
             gnused
+            openssl
+            jq
             runner
           ];
           inheritPath = false;
           text = ''
-            proxy=( ${pkgs.python3}/bin/python3 -I ${./agent/proxy.py} ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt )
+            policy=${./agent/policy.json}
+            sans=${lib.escapeShellArg (lib.concatMapStringsSep "," (host: "DNS:${host}") domains)}
+            proxy=( ${
+              pkgs.python3.withPackages (p: [ p.aiohttp ])
+            }/bin/python3 -s ${./agent/proxy.py} ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt "$policy" )
           ''
           + builtins.readFile ./agent/run.sh;
         };

@@ -66,7 +66,7 @@ work and for GUI apps that start a local agent.
 ## Disposable worker
 
 `nix run .#agent` runs one command in an independent guest on devil.
-The guest is offline unless the launcher approves one HTTPS host.
+The guest is offline unless the launcher selects the [HTTPS policy](software-factory.md#online-mode).
 It does not change `agent kube admin` on anti. See the
 [worker boundary](software-factory.md) before passing a project archive.
 

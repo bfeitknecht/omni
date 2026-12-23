@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export PATH=/run/current-system/sw/bin
+if [[ -f bindings ]]; then
+  export SSL_CERT_FILE=/run/ca-bundle.crt
+  export NODE_EXTRA_CA_CERTS=/home/worker/cert.pem
+  while read -r var; do
+    export "$var=proxy-managed"
+  done <bindings
+fi
 
 mapfile -d '' -t args <argv
 mkdir repo

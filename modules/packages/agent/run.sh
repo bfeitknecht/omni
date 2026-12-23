@@ -2,8 +2,14 @@
 set -euo pipefail
 
 if [[ ${1:-} == --help ]]; then
-  echo "Usage: agent [--allow host] [--archive project.tar] [command [args...]]"
-  echo "Offline by default. --allow enables agent-get for one public HTTPS host."
+  echo "Usage: agent [--online] [--archive project.tar] [command [args...]]"
+  echo "Offline by default. --online allows HTTPS according to the developer policy."
+  echo "Use --policy to print the domains and credential bindings."
+  exit 0
+fi
+if [[ ${1:-} == --policy ]]; then
+  # shellcheck disable=SC2154 # Nix pins the policy outside the guest.
+  cat "$policy"
   exit 0
 fi
 [[ -r /dev/kvm && -w /dev/kvm ]] || {
@@ -23,7 +29,7 @@ cleanup() {
     kill "$broker" 2>/dev/null || true
     wait "$broker" || true
   fi
-  rm -f "$work"/{argv,source.tar,task.tar,result.raw,fetch,fetch_8080}
+  rm -f "$work"/{argv,source.tar,task.tar,result.raw,fetch,fetch_8080,cert.pem,tls.key,bindings}
   rmdir "$work"
 }
 trap 'cleanup' EXIT
@@ -31,19 +37,39 @@ trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
 vm=()
-if [[ ${1:-} == --allow ]]; then
-  [[ $# -ge 3 && ${#2} -le 253 && $2 =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || {
-    echo "agent: expected --allow hostname and a command" >&2; exit 2
-  }
-  # Cloud Hypervisor maps CID 2, port 8080 to fetch_8080 in this task's directory.
-  vm=(--vsock "cid=3,socket=fetch")
-  # shellcheck disable=SC2154
-  env -i "${proxy[@]}" "$work/fetch_8080" "$2" &
-  broker=$!
-  shift 2
-fi
-
 files=(argv)
+if [[ ${1:-} == --online ]]; then
+  shift
+  (($#)) || {
+    echo "agent: --online requires a command" >&2; exit 2
+  }
+  # Only the public certificate enters the VM. Issue a fresh one per run.
+  # shellcheck disable=SC2154
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 \
+    -subj /CN=agent -addext "subjectAltName=$sans" -addext "basicConstraints=critical,CA:FALSE" \
+    -keyout "$work/tls.key" -out "$work/cert.pem" -quiet
+  jq -r '.services[].env' "$policy" >"$work/bindings"
+  while read -r var; do
+    [[ $var =~ ^[A-Z][A-Z0-9_]+_API_KEY$ ]] || {
+      echo "agent: invalid binding" >&2; exit 2
+    }
+    binding=AGENT_$var
+    [[ ${!binding:-} =~ ^[[:graph:]]+$ ]] || {
+      echo "agent: missing or invalid $binding" >&2; exit 2
+    }
+  done <"$work/bindings"
+  files+=(cert.pem bindings)
+  vm=(--vsock "cid=3,socket=fetch")
+  # Only explicitly bound host credentials go to the proxy. Never put them in argv.
+  # shellcheck disable=SC2154
+  env -i "${proxy[@]}" "$work" < <(
+    while read -r var; do
+      binding=AGENT_$var
+      printf '%s\n' "${!binding}"
+    done <"$work/bindings"
+  ) &
+  broker=$!
+fi
 if [[ ${1:-} == --archive ]]; then
   [[ $# -ge 2 && -f $2 ]] || {
     echo "agent: expected a tar file" >&2; exit 1

@@ -27,7 +27,7 @@
           sops
           self'.packages.age
           shellcheck
-          python3
+          (python3.withPackages (p: [ p.aiohttp ]))
           uv
           ruff
           ty

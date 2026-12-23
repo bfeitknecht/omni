@@ -4,9 +4,10 @@
 
 ### Reference repositories
 
-1. Give a trusted launcher one optional, exact HTTPS host per task. Keep
-   the default VM offline. Check a real download, a denied host, a private
-   address, cancellation and a subsequent offline boot.
+1. Replace the custom downloader with normal HTTPS tools. Keep the default
+   VM offline. Use a developer policy for docs, GitHub and registries.
+   Test curl, Git, package downloads, denied destinations, placeholder
+   substitution with synthetic keys, cancellation and an offline reboot.
 2. Check internal routes in the Flux payload. Reject a missing filter on
    any rule. Test the policy with synthetic data in CI and in the guest.
 3. Link each boundary to its source, test and failure case. Record the
@@ -94,37 +95,65 @@ The guest loses all changes at shutdown. Print `git diff --no-color` from
 the guest if a task needs a reviewable text diff. Treat its output as
 untrusted evidence. Never apply or execute it automatically.
 
-### Approved HTTPS downloads
+### Online mode
 
-Use a trusted checkout on devil. Choose one exact public hostname on the
-host. Never take this flag from a project archive, model output or issue.
+From a trusted omni checkout on devil:
 
 ```nu
-nix run .#agent -- --allow kubernetes.io agent-get https://kubernetes.io/
+nix run .#agent -- --policy | from json
+nix run .#agent -- --online curl -I https://kubernetes.io/
+nix run .#agent -- --online git ls-remote https://github.com/octocat/Hello-World.git HEAD
 just test --agent --online
 ```
 
-`--allow` comes before `--archive`. Only `agent-get` provides downloads.
-It writes the response body to stdout. A task can save it inside the VM.
-Use a URL with a slash after the hostname. Ordinary HTTP clients, package
-managers and model SDKs still have no network. Infra tests stay offline.
+`--online` comes before `--archive`. The guest runs one command as `worker`.
+The coding model stays outside. Infra tests still use the offline default.
 
-The guest has only loopback. The launcher adds a private VM socket for
-this task. [The host proxy](../modules/packages/agent/proxy.py) checks the
-URL before DNS. It checks the public IPv4 address before connecting and
-verifies TLS against the approved name. It makes a GET on port 443 without
-credentials, cookies or redirects. It accepts HTTP 200 only. The limit is
-32 connections and 4 MiB per response. The separate task output cap still
-applies. The launcher stops the proxy when the VM exits or is cancelled.
+Edit [policy.json](../modules/packages/agent/policy.json) in omni. Nix
+packages it with the launcher. Project files cannot change the host policy.
+This follows the default-deny approach of [Docker Balanced](https://docs.docker.com/ai-governance/local/#start-from-a-preset).
+Our list covers documentation, public GitHub and npm, PyPI and crates.io.
+It grants GET and HEAD. GitHub also accepts POST to `git-upload-pack` for
+clones and fetches. Push and package publication stay blocked.
 
-The site sees the path and query. A task can send data there. Use online
-mode only with inputs that the approved site may receive. Treat downloads
-as untrusted data. Keep private work offline.
+1. Approved names resolve to guest loopback. Only online boots start a
+   relay on port 443. It passes TLS through a private VM socket.
+2. The [host proxy](../modules/packages/agent/proxy.py) terminates TLS.
+   The guest trusts a new certificate for those names for this run only.
+   The signing key stays outside. Clients with their own trust store or
+   pinned certificates may fail. There is no direct network fallback.
+3. The proxy checks every request before DNS, connects to a checked public
+   IPv4 address and verifies upstream TLS against the requested hostname.
+   Clients handle redirects. Each new destination must pass policy.
+4. The proxy allows eight concurrent requests, up to 8 MiB per request
+   and 64 MiB per response. The task output limit still applies. Approved
+   sites can receive data through URL paths and queries. Use offline mode
+   for inputs those sites must not receive.
 
-`just test` runs [offline proxy tests](../modules/packages/agent/test_proxy.py)
-for malformed destinations, private addresses, DNS pinning, redirects,
-oversized bodies and short reads. The live test fetches Kubernetes docs,
-rejects a second site, checks the next offline boot and cancels an online VM.
+#### Credential bindings
+
+`services` is empty by default. No provider or personal key is enabled.
+For a dedicated service, use a separate hostname and exact POST paths.
+This example shows the format with a fictional endpoint:
+
+```json
+{
+  "services": {
+    "model.example": { "env": "MODEL_API_KEY", "paths": ["/v1/chat"] }
+  }
+}
+```
+
+The trusted launcher takes `AGENT_MODEL_API_KEY` from its environment.
+It passes the value through a pipe to the host proxy. Never put a key in
+Nix, Git or the command line. The guest sees `MODEL_API_KEY=proxy-managed`.
+Only `Authorization: Bearer proxy-managed` on the bound endpoint triggers
+replacement. Public reads drop credentials. A binding grants permission
+to use the service. Only bind trusted endpoints that cannot echo secrets.
+
+`just test` runs [proxy tests](../modules/packages/agent/test_proxy.py)
+with synthetic values. The live VM suite checks curl, Git, package access,
+blocked requests, offline reset and cancellation.
 
 ## Evidence and next step
 
@@ -163,7 +192,7 @@ a model control of a queue.
 | Host     | `ai` has its own home and no sudo. Sessions share the same UID, files and network.                                           | Keep the host controller trusted. Run project commands inside the guest.                                       |
 | Forge    | The SSH push identity covers bf's repos. The GitHub API token also permits writes.                                           | Send a reviewed archive. Never forward SSH, Git credentials or the home directory. Return evidence for review. |
 | Cluster  | The `view` context has `ai-operate` too. RBAC permits whole-object patches. The temporary `admin` context has cluster-admin. | Give the worker neither. Use local builds. Reserve live actions for the operator.                              |
-| Network  | The host can reach internal services over Tailscale.                                                                         | No guest NIC or DNS. Optional per-task HTTPS proxy for one public name.                                        |
+| Network  | The host can reach internal services over Tailscale.                                                                         | No guest NIC or upstream DNS. Optional developer-controlled HTTPS policy.                                      |
 | Models   | Interactive clients share a budget. Host apps can use file credentials.                                                      | Test a separate metered endpoint before introducing networked agents.                                          |
 
 See `modules/features/agent.nix`, `docs/ai.md` and

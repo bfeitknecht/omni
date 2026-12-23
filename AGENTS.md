@@ -13,5 +13,5 @@ Never push to the GitHub mirror. Only the owner activates a host or home.
 - Never read keys, tokens or decrypted secrets. Keep host modules, credentials,
   personal home directories and live sockets out of worker images.
 - Run `just fmt` and `just check`. On devil run `just test --agent` after worker
-  changes. Keep tests offline by default. Only the trusted launcher can
-  select an approved host. Report untested platforms. Do not run a switch.
+  changes. Keep tests offline by default. Use `just test --agent --online`
+  for network changes. Report untested platforms. Do not run a switch.

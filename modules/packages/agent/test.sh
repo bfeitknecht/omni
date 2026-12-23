@@ -17,15 +17,24 @@ expect_exit() {
 AGENT_CANARY=host-only "$worker"
 if [[ ${1:-} == --online ]]; then
   # shellcheck disable=SC2016 # Inspect the guest's interfaces.
-  "$worker" --allow kubernetes.io bash -ec '
+  "$worker" --online bash -euo pipefail -c '
     [[ $(ls /sys/class/net) == lo ]]
-    if agent-get https://example.org/; then exit 1; fi
-    agent-get https://kubernetes.io/ > page
+    if curl -fsS https://example.org/; then exit 1; fi
+    [[ $(curl -sS -o /dev/null -w "%{http_code}" -X POST https://kubernetes.io/) == 403 ]]
+    [[ $(curl -sS -o /dev/null -w "%{http_code}" -H "Host: example.org" https://kubernetes.io/) == 403 ]]
+    curl -fsS https://kubernetes.io/ > page
     grep -qi kubernetes page
+    git clone -q --depth=1 https://github.com/octocat/Hello-World.git checkout
+    test -f checkout/README
+    curl -fsS https://pypi.org/pypi/pip/json -o pip.json
+    curl -fsS https://index.crates.io/config.json -o crates.json
+    echo "{}" >package.json
+    bun add --ignore-scripts is-number@7.0.0
+    test -f node_modules/is-number/package.json
   '
-  expect_exit 1 "$worker" agent-get https://kubernetes.io/
-  expect_exit 124 timeout -k 10 3 "$worker" --allow kubernetes.io sleep 60
-  echo "Approved download, denied host, offline reset and proxy cancellation passed."
+  expect_exit 7 "$worker" curl -fsS https://kubernetes.io/
+  expect_exit 124 timeout -k 10 3 "$worker" --online sleep 60
+  echo "HTTPS policy, Git clone, registries, offline reset and cancellation passed."
 fi
 "$worker"
 expect_exit 37 "$worker" bash -c 'exit 37'
