@@ -63,9 +63,10 @@ work and for GUI apps that start a local agent.
   `kubectl --context admin ...`.
 - The audit log names `system:serviceaccount:devil:ai` or `...:ai-admin`.
 
-## Offline worker
+## Disposable worker
 
 `nix run .#agent` runs one command in an independent guest on devil.
+The guest is offline unless the launcher approves one HTTPS host.
 It does not change `agent kube admin` on anti. See the
 [worker boundary](software-factory.md) before passing a project archive.
 

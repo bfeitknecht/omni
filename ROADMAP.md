@@ -18,6 +18,7 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
       the input revision. Stop on failure before adding a Pots night run.
 - [x] Review the first JSON report and verify infra pin checks in the worker.
 - [x] Check that a failed supervised task reports and returns the same nonzero status.
+- [x] Allow one approved HTTPS host per worker run. Test denial and offline reset.
 
 - [x] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`. Done 2026-12-17.
 - [ ] **todo collection:** every `.private/TODO.md` and `ROADMAP.md` from anti and bf@devil in `ai@devil:~/Projects/todo`, merged into one list.

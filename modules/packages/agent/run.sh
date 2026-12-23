@@ -2,8 +2,8 @@
 set -euo pipefail
 
 if [[ ${1:-} == --help ]]; then
-  echo "Usage: agent [--archive project.tar] [command [args...]]"
-  echo "Run one command offline. Without a command, check the guest boundary."
+  echo "Usage: agent [--allow host] [--archive project.tar] [command [args...]]"
+  echo "Offline by default. --allow enables agent-get for one public HTTPS host."
   exit 0
 fi
 [[ -r /dev/kvm && -w /dev/kvm ]] || {
@@ -12,18 +12,36 @@ fi
 
 work=$(mktemp -d /tmp/agent.XXXXXXXX)
 job=
+broker=
 # shellcheck disable=SC2329 # Called by the EXIT trap.
 cleanup() {
   if [[ -n $job ]]; then
     kill -TERM "$job" 2>/dev/null || true
     wait "$job" || true
   fi
-  rm -f "$work"/{argv,source.tar,task.tar,result.raw}
+  if [[ -n $broker ]]; then
+    kill "$broker" 2>/dev/null || true
+    wait "$broker" || true
+  fi
+  rm -f "$work"/{argv,source.tar,task.tar,result.raw,fetch,fetch_8080}
   rmdir "$work"
 }
 trap 'cleanup' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
+
+vm=()
+if [[ ${1:-} == --allow ]]; then
+  [[ $# -ge 3 && ${#2} -le 253 && $2 =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || {
+    echo "agent: expected --allow hostname and a command" >&2; exit 2
+  }
+  # Cloud Hypervisor maps CID 2, port 8080 to fetch_8080 in this task's directory.
+  vm=(--vsock "cid=3,socket=fetch")
+  # shellcheck disable=SC2154
+  env -i "${proxy[@]}" "$work/fetch_8080" "$2" &
+  broker=$!
+  shift 2
+fi
 
 files=(argv)
 if [[ ${1:-} == --archive ]]; then
@@ -51,7 +69,7 @@ tar -cf task.tar "${files[@]}"
 truncate -s 4M result.raw
 
 # Bash can interrupt wait to forward cancellation to the VM.
-timeout -k 5 330 env -i PATH="$PATH" microvm-run </dev/null &
+timeout -k 5 330 env -i PATH="$PATH" microvm-run "${vm[@]}" </dev/null &
 job=$!
 wait "$job"
 job=

@@ -48,6 +48,9 @@
                     ];
               };
               environment.systemPackages = with pkgs; [
+                (writeShellScriptBin "agent-get" ''
+                  exec ${python3}/bin/python3 -I ${./agent/get.py} "$@"
+                '')
                 bun
                 gitMinimal
                 just
@@ -100,7 +103,10 @@
             runner
           ];
           inheritPath = false;
-          text = builtins.readFile ./agent/run.sh;
+          text = ''
+            proxy=( ${pkgs.python3}/bin/python3 -I ${./agent/proxy.py} ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt )
+          ''
+          + builtins.readFile ./agent/run.sh;
         };
       }
     );

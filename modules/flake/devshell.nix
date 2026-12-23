@@ -10,6 +10,7 @@
           nixfmt
           prettier
           shfmt
+          ruff
           just
         ];
         text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
@@ -26,6 +27,10 @@
           sops
           self'.packages.age
           shellcheck
+          python3
+          uv
+          ruff
+          ty
         ];
       };
 

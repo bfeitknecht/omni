@@ -15,6 +15,18 @@ expect_exit() {
 }
 
 AGENT_CANARY=host-only "$worker"
+if [[ ${1:-} == --online ]]; then
+  # shellcheck disable=SC2016 # Inspect the guest's interfaces.
+  "$worker" --allow kubernetes.io bash -ec '
+    [[ $(ls /sys/class/net) == lo ]]
+    if agent-get https://example.org/; then exit 1; fi
+    agent-get https://kubernetes.io/ > page
+    grep -qi kubernetes page
+  '
+  expect_exit 1 "$worker" agent-get https://kubernetes.io/
+  expect_exit 124 timeout -k 10 3 "$worker" --allow kubernetes.io sleep 60
+  echo "Approved download, denied host, offline reset and proxy cancellation passed."
+fi
 "$worker"
 expect_exit 37 "$worker" bash -c 'exit 37'
 [[ $("$worker" printf '<%s>' 'a b' '' '*' "\$HOME") == "<a b><><*><\$HOME>" ]]

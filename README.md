@@ -36,6 +36,13 @@ build the same home.
 Run `just check` in the development shell to check the flake without
 activation. On devil, `nix run .#agent` starts a disposable offline worker.
 Run `just test --agent` to test isolation, exit codes and cancellation.
+For a public HTTPS download, grant one host for one run:
+
+```nu
+nix run .#agent -- --allow kubernetes.io agent-get https://kubernetes.io/
+```
+
+See [worker access and limits](docs/software-factory.md#approved-https-downloads).
 
 ```sh
 nh darwin switch        # on anti
