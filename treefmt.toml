@@ -15,3 +15,8 @@ includes = ["*.md", "*.json", "*.yaml", "*.yml"]
 command = "shfmt"
 options = ["--write", "--indent", "2"]
 includes = ["*.sh"]
+
+[formatter.just]
+command = "just"
+options = ["--fmt", "--justfile"]
+includes = ["justfile"]

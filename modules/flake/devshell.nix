@@ -10,6 +10,7 @@
           nixfmt
           prettier
           shfmt
+          just
         ];
         text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
       };
@@ -20,6 +21,7 @@
           # nil links libnixexpr -- take the lix-built one
           lixPackageSets.stable.nil
           treefmt
+          just
           nix-output-monitor
           sops
           self'.packages.age

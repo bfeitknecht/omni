@@ -1,8 +1,88 @@
 # Software factory: prove one change first
 
-Proposal, 2026-12-22. Start with one supervised change in finma.
-Repeat it from a clean checkout. Add a queue only when another person
-can check the result without the agent's chat history.
+## Work plan, 2026-12-23
+
+Start with omni and infra. Defer finma. Add a queue only when another
+person can check the result without the agent's chat history.
+
+1. Audit the host account, cluster permissions and network boundary. Record
+   the authority each worker needs. Do not copy the host account into a VM.
+2. Build `nix run .#agent` for x86_64 Linux on devil. Require KVM. Boot
+   a disposable guest with a private workspace and no network. Verify the
+   boundary, execution, output and a second clean boot.
+3. Give omni and infra consistent Just commands. Make `just serve` preview
+   infra. Keep validation local and independent of production credentials.
+4. Shorten agent entry points. Keep component rules and incident details
+   available on demand. Add checks for defects that have escaped review.
+5. Record evidence, gaps and the next supervised task. Keep releases,
+   host activation and unattended execution behind owner approval.
+
+## Run a worker
+
+From a trusted omni checkout on devil, use the flake shell:
+
+```nu
+nix run .#agent
+nix run .#agent -- id
+just test-agent
+just test-infra
+```
+
+`nix run .#agent` checks the boundary. With arguments it runs one command
+as `worker` and returns its exit status. `just test-infra` archives only
+the committed `kubernetes/`, `justfile`, artifact script and tests from
+`../infra`. It prints the revision and runs `just test` in the guest.
+It excludes local edits. Use `just check` in a trusted checkout for the
+additional format, lint and docs checks.
+
+For another task use `nix run .#agent -- --archive project.tar command args`.
+Supply a reviewed tar file with only the necessary sources. Do not include
+credentials, `.git`, private data or a home directory. The guest extracts
+the archive into its own workspace. Pass arguments directly. Use `bash -c`
+explicitly for a shell script. The guest cannot prompt for input.
+
+| Limit          | Enforcement                                                                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CPU and memory | Cloud Hypervisor, KVM, 2 vCPU, 2560 MiB. Run one worker at a time on devil.                                                                                |
+| Input          | 128 MiB maximum archive. Read-only task disk. No host directory mounts.                                                                                    |
+| Tools          | Nix builds a read-only guest image. No guest Nix daemon or network. Add tools to `modules/packages/agent.nix`.                                             |
+| Output         | A separate 4 MiB disk carries status and combined stdout/stderr. The host prints plain ASCII. Over 4 MB fails. No guest filesystem is mounted on the host. |
+| Time           | Five minutes for the task. The host stops the VM after 330 seconds.                                                                                        |
+
+The guest loses all changes at shutdown. Print `git diff --no-color` from
+the guest if a task needs a reviewable text diff. Treat its output as
+untrusted evidence. Never apply or execute it automatically.
+
+## Evidence and next step
+
+On 2026-12-23, two clean boots on devil passed. The second guest could
+not see the first marker. The worker had only loopback, no host home or
+SSH agent, and no host canary variable. A failing command returned 37.
+At infra `c45a3fa`, the guest built 36 Kustomizations and passed three
+Jellyfin regression tests. A separate fixture lost its PNG during Flux
+packaging. The new gate rejected it.
+
+This is an offline command runner. The model and controller still run
+outside it. Next: give a supervised controller one fixed task and only the
+runner as an execution tool. Bind the report to the input revision.
+Verify that cancellation, invalid input and a failed check stop the task
+before adding any model endpoint, forge writer or night queue.
+
+## Audit: where authority lives
+
+| Boundary | Finding                                                                                                                      | Worker rule                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Host     | `ai` has its own home and no sudo. Sessions share the same UID, files and network.                                           | Keep the host controller trusted. Run project commands inside the guest.                                       |
+| Forge    | The SSH push identity covers bf's repos. The GitHub API token also permits writes.                                           | Send a reviewed archive. Never forward SSH, Git credentials or the home directory. Return evidence for review. |
+| Cluster  | The `view` context has `ai-operate` too. RBAC permits whole-object patches. The temporary `admin` context has cluster-admin. | Give the worker neither. Use local builds. Reserve live actions for the operator.                              |
+| Network  | The host can reach internal services over Tailscale.                                                                         | No guest network interface, host socket, DNS service or model key.                                             |
+| Models   | Interactive clients share a budget. Host apps can use file credentials.                                                      | Test a separate metered endpoint before introducing networked agents.                                          |
+
+See `modules/features/agent.nix`, `docs/ai.md` and
+`infra/kubernetes/applications/devil/rbac.yaml`. A project checkout can
+execute code during Nix evaluation, dependency installation or a test.
+Build the runner only from a trusted omni revision. Never run a task's own
+flake on the host as a shortcut.
 
 ## What to take from the talks
 
@@ -16,12 +96,15 @@ can check the result without the agent's chat history.
   Verify the running result. Reserve formal models for costly failures such
   as duplicate job execution.
 
-## Pilot: finma, then infra, then a UI
+## Supervised scenarios
 
 1. **Measure a manual run.** Record revision, elapsed time, model, cost,
    initial context size and corrections from bf. Use a fresh checkout and
    invented data. Record a failing check as well as the passing run.
-2. **finma:** check that an import preview leaves the ledger unchanged.
+2. **omni:** run a known command in a disposable worker. Prove that a file
+   created by the first worker does not exist in the second. Check that the
+   guest cannot reach the host's home, credentials or network.
+   **Later, finma:** check that an import preview leaves the ledger unchanged.
    Extend `tests/test_api.py::test_import_dry_run_and_write` only if needed.
    It checks one inbox string and the duplicate count. Use a copy of `example/` and a
    synthetic statement. Call `POST /api/v1/import` with `dry_run`. Check the

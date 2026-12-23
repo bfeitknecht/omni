@@ -12,8 +12,10 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 
 ## NOW
 
-- [ ] [Software factory](docs/software-factory.md): verify a finma import preview
-      with synthetic data. Compare supervised runs before a Pots night run.
+- [x] [Software factory](docs/software-factory.md): boot the disposable
+      KVM worker on devil and run the infra tests offline (`just test-infra`).
+- [ ] Test a supervised controller with one fixed task. Bind the report to
+      the input revision. Stop on failure before adding a Pots night run.
 
 - [x] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`. Done 2026-12-17.
 - [ ] **todo collection:** every `.private/TODO.md` and `ROADMAP.md` from anti and bf@devil in `ai@devil:~/Projects/todo`, merged into one list.
@@ -154,7 +156,7 @@ branch `main`.
 - [ ] opencode permissions for `ai`: deny force-push and direct push to main (rules in
       `docs/pots.md`).
 - [ ] Agent and AI unification with Pots: one agent hub with a task inbox. It works
-      without bf on queued tasks (first: iron out finma) and reports back. Models through
+      without bf on queued tasks (first: validate infra offline) and reports back. Models through
       the LiteLLM gateway. Design: `docs/pots.md`
       (2026-12-22; open decisions 1 to 6 for bf). Proposal: milestone 1 with opencode
       automations on `ai@devil`, a file queue in the todo repo, LiteLLM key `agent`
@@ -163,7 +165,7 @@ branch `main`.
   - [ ] infra: LiteLLM virtual key `agent` (budget, rpm).
   - [ ] todo repo on the knot with `inbox/`, `doing/`, `done/`, `blocked/`.
   - [ ] omni: key and Discord `#pots` webhook URL in `ai.sops.yaml`; `permission` block; `pre-push` hook.
-  - [ ] After the supervised pilot: one queue run as ai on finma.
+  - [ ] After the supervised pilot: one isolated queue run on infra.
 
 **9. Later**
 

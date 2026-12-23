@@ -1,11 +1,11 @@
 # Pots: the agent hub with a task inbox
 
-Design, 2026-12-22. Start after the [supervised pilot](software-factory.md). ROADMAP step 8. Open decisions
+Design, 2026-12-23. Start after the [supervised pilot](software-factory.md). ROADMAP step 8. Open decisions
 are at the end. Each one has a recommendation.
 
 Goal (bf): one agent hub. bf puts tasks in an inbox. The hub works on them
-without bf, for example at night, and reports back. The first task: iron out
-finma. Queued tasks use a separate LiteLLM budget.
+without bf, for example at night, and reports back. The first task is an
+offline infra validation. Queued tasks need a separate LiteLLM budget.
 
 ## What Pots is
 
@@ -54,7 +54,9 @@ flowchart LR
   auto[opencode automation, ai@devil] -->|read| inbox
   auto -->|one session per task| oc[opencode server :49375]
   oc -->|key agent| gw[litellm.internal]
-  oc -->|branch| forge[Primary forge]
+  oc -->|fixed task| worker[Disposable offline worker]
+  worker -->|text evidence| oc
+  oc -->|reviewed proposal| bf
   auto -->|report| discord[Discord #pots webhook]
   bf -.watch.-> oc
 ```
@@ -105,8 +107,10 @@ Recommendation: a file queue in the todo repo now, Tangled issues later.
 
 ### Permissions and limits
 
-Two layers. opencode's rules are soft: a model can find a way around a
-pattern. So the hard limits sit outside the agent.
+The controller must not give a queued model the host shell. Run project
+commands in `nix run .#agent` only. Use `just test-infra` for the first
+supervised run. The guest has no forge access. Keep any future writer
+outside the guest. Host permission rules below are a second check.
 
 opencode (`opencode.json` of ai, from `features/opencode.nix`),
 `permission.bash`:
@@ -147,7 +151,7 @@ Hard limits:
 - The task file in `done/` or `blocked/` keeps the result. With Tangled
   issues later: a comment on the issue.
 
-## Milestone 1: one night run on finma
+## Milestone 1: one night run on infra
 
 Done when one task goes from the inbox to a checked diff and a report, with no bf
 action between.
@@ -159,8 +163,8 @@ action between.
    `litellm` with the key `agent` for ai; the `permission` block; the
    `pre-push` hook.
 4. One queue run as ai.
-5. Pick one gap from the finma pilot. Require `just check`, the user
-   scenario and a message in `#pots` with the evidence.
+5. Run the offline infra check in `nix run .#agent` on devil. Require the
+   input revision, a negative case and a message in `#pots` with evidence.
 6. bf reads the diff and the report in the morning. Then: tune the prompt
    and the limits, add the next task.
 

@@ -51,7 +51,10 @@ work and for GUI apps that start a local agent.
 
 - infra (`applications/devil/rbac.yaml`): ServiceAccount `ai` has ClusterRole
   `view` plus `ai-view-cluster` (nodes, PVs, StorageClasses, CRDs, Gateway API
-  routes; read only). Its token is in Secret `ai-token`. Delete the Secret to
+  routes; read only). `ai-operate` also grants patch access to Flux objects
+  and workloads across namespaces. RBAC does not restrict patches to restart
+  or reconcile annotations. The `view` context can write. Never give this
+  context to a disposable worker. Its token is in Secret `ai-token`. Delete the Secret to
   revoke the token. ServiceAccount `ai-admin` has `cluster-admin` and no
   stored token.
 - ai's `~/.config/kube/config` (sops template) has the contexts `view`
@@ -59,6 +62,12 @@ work and for GUI apps that start a local agent.
 - Admin for 8 h: bf runs `agent kube admin` on anti. ai then runs
   `kubectl --context admin ...`.
 - The audit log names `system:serviceaccount:devil:ai` or `...:ai-admin`.
+
+## Offline worker
+
+`nix run .#agent` runs one command in an independent guest on devil.
+It does not change `agent kube admin` on anti. See the
+[worker boundary](software-factory.md) before passing a project archive.
 
 ## opencode
 
