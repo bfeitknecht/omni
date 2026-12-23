@@ -25,15 +25,16 @@ From a trusted omni checkout on devil, use the flake shell:
 nix run .#agent
 nix run .#agent -- id
 just test --agent
-just test --infra
 ```
 
 `nix run .#agent` checks the boundary. With arguments it runs one command
-as `worker` and returns its exit status. `just test --infra` archives only
-the committed `kubernetes/`, `justfile`, artifact script and tests from
-`../infra`. It runs `just test` in the guest. The host emits a JSON report
+as `worker` and returns its exit status. Omni tests the worker itself.
+
+Each project owns its tests. In infra, `just test --agent` archives only
+the committed `kubernetes/`, `justfile`, artifact script and tests.
+It runs `just test` in the guest. The host emits a JSON report
 with the task, input revision, worker store path, elapsed seconds, exit
-status and output. Read it with `just test --infra | from json` in Nushell.
+status and output. Read it with `just test --agent | from json` in Nushell.
 The command returns the task's exit status. It excludes uncommitted edits.
 Use `just check` in a trusted checkout for the
 additional format, lint and docs checks.

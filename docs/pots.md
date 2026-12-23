@@ -108,7 +108,7 @@ Recommendation: a file queue in the todo repo now, Tangled issues later.
 ### Permissions and limits
 
 The controller must not give a queued model the host shell. Run project
-commands in `nix run .#agent` only. Use `just test --infra` for the first
+commands in the disposable worker. Use `just test --agent` in infra for the first
 supervised run. The guest has no forge access. Keep any future writer
 outside the guest. Host permission rules below are a second check.
 

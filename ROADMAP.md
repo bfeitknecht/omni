@@ -13,7 +13,7 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 ## NOW
 
 - [x] [Software factory](docs/software-factory.md): boot the disposable
-      KVM worker on devil and run the infra tests offline (`just test --infra`).
+      KVM worker on devil and run the infra tests offline from infra.
 - [x] Test a supervised controller with one fixed task. Bind the report to
       the input revision. Stop on failure before adding a Pots night run.
 - [ ] Review the first JSON report and select a second supervised task.
