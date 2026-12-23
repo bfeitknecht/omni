@@ -2,6 +2,29 @@
 
 ## Work plan, 2026-12-23
 
+### Second pass: maintainability
+
+Use the following checks instead of percentage estimates. Start with the
+code that runs for every task. Keep each change independently reviewable.
+
+| Area                 | Change                                                                               | Acceptance evidence                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Context              | Give each rule one home. Link the entry point to relevant sections.                  | Compare word counts for the same task before and after. Keep safety rules visible.            |
+| Comments             | Audit the worker, recipes and validation scripts. Keep failure modes and reasons.    | Remove narration and stale references. Check that each retained constraint still applies.     |
+| Architecture         | Separate the host launcher, guest task and VM definition.                            | Check the scripts independently. Repeat the KVM tests.                                        |
+| Anti-patterns        | Replace shell text matching on structured manifests and implicit container ordering. | Reorder a fixture, remove a required field and mismatch a pin. Only the valid case passes.    |
+| Self-validation      | Keep regression fixtures in the repo. Check both positive and negative cases.        | Run the same tests locally and in the offline guest.                                          |
+| Developer experience | Keep public commands local to each repo. Give failures a path and repair.            | Compare `just --list` and run `just check` in each checkout.                                  |
+| Living docs          | Connect a feature to its test, source and manual steps. Check rendered navigation.   | Build the site. Verify the links and exercise a local preview.                                |
+| Isolation            | Bound archive and output handling. Test the boundary on failed tasks.                | Check rejection, exit status, cancellation and clean boots on devil.                          |
+| Pots                 | Define the supervised report contract and exercise a second task.                    | Verify revision, worker and status outside the guest. Keep network access and scheduling off. |
+
+For each later repo, record the baseline, a failing example, the repair and
+the result. After five supervised tasks compare review time, regressions and
+initial context. Require owner approval before host activation or release.
+
+### First pass: foundations
+
 Start with omni and infra. Defer finma. Add a queue only when another
 person can check the result without the agent's chat history.
 
@@ -30,14 +53,18 @@ just test --agent
 `nix run .#agent` checks the boundary. With arguments it runs one command
 as `worker` and returns its exit status. Omni tests the worker itself.
 
-Each project owns its tests. In infra, `just test --agent` archives only
-the committed `kubernetes/`, `justfile`, artifact script and tests.
+Each project owns its tests. In infra, `scripts/agent.sh` selects the
+committed manifests, LAN template, recipes, checks and tests for `just test --agent`.
 It runs `just test` in the guest. The host emits a JSON report
 with the task, input revision, worker store path, elapsed seconds, exit
 status and output. Read it with `just test --agent | from json` in Nushell.
 The command returns the task's exit status. It excludes uncommitted edits.
-Use `just check` in a trusted checkout for the
-additional format, lint and docs checks.
+Use `just check` in a trusted checkout for format, lint and docs checks.
+
+Under `modules/packages/agent/`, `run.sh` passes NUL-separated arguments
+to the VM. `guest.sh` limits output and drops privileges. `task.sh` extracts
+the project as `worker` and runs the command. `test.sh` exercises that path
+with literal shell characters, empty arguments and oversized input and output.
 
 For another task use `nix run .#agent -- --archive project.tar command args`.
 Supply a reviewed tar file with only the necessary sources. Do not include
