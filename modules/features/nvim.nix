@@ -1,12 +1,6 @@
 { inputs, ... }:
 let
-  # The whole nvim config, as an nvf module. Built once as packages.nvim
-  # (`nix run github:bfeitknecht/omni#nvim`); every home installs that package.
-  # Calm: the 16 ANSI colours of the terminal (theme.nix), colour only for
-  # state. Nerd Font icons where they help wayfinding (picker, oil, breadcrumbs,
-  # statusline, which-key, completion); plain text where an icon is noise.
-  # Plugins load lazily (nvf's lz.n)
-  # unless they must be there at startup.
+  # All homes use packages.nvim. Use the terminal palette from theme.nix.
   nvim =
     { lib, pkgs, ... }:
     let
@@ -20,7 +14,6 @@ let
     {
       vim = {
         viAlias = false;
-        # byte-code cache for Lua modules: faster start
         enableLuaLoader = true;
         vimAlias = true;
 
@@ -34,8 +27,6 @@ let
           tree-sitter
         ];
 
-        # ANSI colours: Ghostty (Rex, Zed) maps the 16 to Builtin Light or
-        # Dark, so nvim follows the system appearance with no plugin
         theme.enable = false;
         options = {
           termguicolors = false;
@@ -65,10 +56,7 @@ let
         # pins 2.32.0 or newer.
         pluginOverrides.snacks-nvim = pkgs.vimPlugins.snacks-nvim;
 
-        # nvim's default scheme in ANSI mode uses the bright colours (9-15)
-        # and leaves comments and the cursor line without colour. Map it to
-        # the normal colours, which read well on light and dark: the same
-        # indices as the shells (theme.nix).
+        # Use the same ANSI indices as the shells for contrast in both themes.
         luaConfigRC.ansi = ''
           local function ansi()
             for name, hl in pairs(vim.api.nvim_get_hl(0, {})) do
@@ -186,7 +174,6 @@ let
           }
         ];
 
-        # languages: treesitter, LSP and format on save (conform)
         lsp = {
           enable = true;
           formatOnSave = true;
@@ -250,7 +237,6 @@ let
           nu.enable = true;
         };
 
-        # picker, lazygit/lazydocker, notifications, indent guides, big files
         utility.snacks-nvim = {
           enable = true;
           setupOpts = {
@@ -313,9 +299,7 @@ let
             enable = true;
             setupOpts = {
               use_icons = true;
-              # the filename is path:line:col, copyable and jumpable with gF
-              # (nvim itself takes `nvim +line path`); the location is
-              # line/total. fileinfo (encoding, size) is dropped: crowded.
+              # Keep path:line:col together so gF can follow a copied location.
               content.active = mkLuaInline ''
                 function()
                   local mode, mode_hl = MiniStatusline.section_mode({ trunc_width = 120 })
@@ -342,7 +326,6 @@ let
           };
         };
 
-        # jk leaves insert mode
         lazy.plugins."better-escape.nvim" = {
           package = pkgs.vimPlugins.better-escape-nvim;
           setupModule = "better_escape";

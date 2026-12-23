@@ -54,7 +54,7 @@ work and for GUI apps that start a local agent.
   routes; read only). `ai-operate` also grants patch access to Flux objects
   and workloads across namespaces. RBAC does not restrict patches to restart
   or reconcile annotations. The `view` context can write. Never give this
-  context to Pots. Its token is in Secret `ai-token`. Delete the Secret to
+  context to unattended agents. Its token is in Secret `ai-token`. Delete the Secret to
   revoke the token. ServiceAccount `ai-admin` has `cluster-admin` and no
   stored token.
 - ai's `~/.config/kube/config` (sops template) has the contexts `view`
@@ -63,12 +63,7 @@ work and for GUI apps that start a local agent.
   `kubectl --context admin ...`.
 - The audit log names `system:serviceaccount:devil:ai` or `...:ai-admin`.
 
-## Unattended tasks
-
-Plan: [Pots](pots.md) gets its own account, OpenCode service, clones
-and Rex server on devil. Keep `ai` for supervised work.
-
-## opencode
+## OpenCode
 
 - One server: ai's managed background service on 127.0.0.1:49375. The user
   unit `opencode-serve` starts it at boot (`features/agent.nix`, linger).

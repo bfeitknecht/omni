@@ -1,10 +1,6 @@
 {
-  # How every tool gets its colours. One rule: shells and CLI tools use the 16
-  # ANSI colours only, never hex. The frontend (Ghostty, Rex, Zed's terminal)
-  # maps the 16 to its theme, light or dark, so everything follows the
-  # system appearance from one place.
-  # Ghostty and Rex use their built-in themes (Builtin Dark, Builtin Light).
-  # Zed uses "ANSI Dark" and "ANSI Light" (below): the same 16 colours.
+  # Use ANSI colours in shells and CLI tools. The terminal selects the
+  # light or dark palette. Zed uses the same 16 colours as Ghostty and Rex.
   flake.modules.homeManager.default =
     { lib, pkgs, ... }:
     let
@@ -156,7 +152,6 @@
             "editor.document_highlight.read_background" = b.base01;
             "editor.document_highlight.write_background" = b.base01;
             "link_text.hover" = b.base0C;
-            # the terminal: exactly Ghostty's 16
             "terminal.background" = "#${bg}";
             "terminal.foreground" = "#${fg}";
             "terminal.bright_foreground" = b.base07;
@@ -231,7 +226,6 @@
         };
     in
     {
-      # Zed follows the system appearance, like Ghostty and Rex
       programs.zed-editor.themes.ansi = {
         "$schema" = "https://zed.dev/schema/themes/v0.2.0.json";
         name = "ANSI";
@@ -251,21 +245,13 @@
       programs.bat.config.theme = "ansi";
       programs.delta.options.syntax-theme = "ansi";
 
-      # LS_COLORS for ls, eza, fd, yazi: vivid's ANSI theme. Called by store
-      # path (HM's vivid module calls a bare `vivid`, which breaks nushell
-      # when the profile is not on PATH yet); generating it at build time
-      # would need a builder of each host's platform during evaluation.
-      # zsh: in the command-line block below.
+      # Use the store path. Nushell can start before the profile is on PATH.
+      # Build-time generation would require a builder for each host platform.
       programs.nushell.extraEnv = ''
         $env.LS_COLORS = (^${pkgs.vivid}/bin/vivid generate ansi)
       '';
 
-      # Command line in both shells: ANSI indices only, never hex. Unknown/incomplete
-      # command red bold (1), existing command green (2), keywords/strings/redirs yellow (3),
-      # globs blue (4), variables in strings cyan (6), paths underlined, comments/hints
-      # bright black (8), rest foreground.
-      # zsh: zsh-syntax-highlighting and zsh-autosuggestions (zimfw). Set
-      # after zimfw's init (order 1500; zim is at 960, zsh.nix).
+      # Apply the palette after zimfw loads its highlighting plugins.
       programs.zsh.initContent = lib.mkOrder 1500 ''
         typeset -gA ZSH_HIGHLIGHT_STYLES
         ZSH_HIGHLIGHT_STYLES=(

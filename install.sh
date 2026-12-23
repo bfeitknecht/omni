@@ -1,25 +1,10 @@
 #!/bin/sh
-# omni installer: a factory-fresh Mac to a configured host in one command.
-#   curl -fsSL https://tangled.org/0xbf.ch/omni/raw/main/install.sh | sh -s -- anti
-# Steps (each is skipped when it is already done, so a re-run is safe):
-#   1. checks: macOS on Apple silicon, not root, a known host, network
-#   2. the Mac's names (ComputerName, HostName, LocalHostName) to the host
-#   3. Xcode Command Line Tools (git, compilers; Homebrew needs them)
-#   4. Lix, the nix implementation omni uses (its own installer, verbatim)
-#   5. the age key (~/.config/sops/age/keys.txt), for omni's secrets
-#   6. clone omni to ~/Projects/omni
-#   7. the internal CA (certs/internal-ca.crt) into the System keychain, trusted
-#   8. the first switch: nix-darwin, home-manager, Homebrew and the casks
-#   9. the wallpaper (apex NULL, one light/dark HEIC)
-# Options: --dry-run (print the commands, change nothing), --yes (no
-# confirmation prompt), --help. Env: OMNI_REPO (clone URL), OMNI_PUSH (push
-# URL), OMNI_DIR (path).
+# Install anti on a new Mac. See docs/bootstrap.md and --help.
 # Everything is in main(), called on the last line: a download cut short runs nothing.
 
 set -eu
 
-# The knot is omni's home; GitHub is a mirror. Clone over https (no ssh
-# key before the first switch); push goes over ssh (OMNI_PUSH).
+# Clone over HTTPS before the first switch installs SSH credentials.
 OMNI_REPO="${OMNI_REPO:-https://knot.0xbf.ch/0xbf.ch/omni}"
 OMNI_PUSH="${OMNI_PUSH:-git@knot.0xbf.ch:0xbf.ch/omni}"
 OMNI_DIR="${OMNI_DIR:-$HOME/Projects/omni}"
@@ -38,8 +23,6 @@ DARWIN_HOSTS="anti"
 DRY_RUN=0
 ASSUME_YES=0
 HOST=""
-
-# ---- output ---------------------------------------------------------------
 
 if [ -t 1 ]; then
   BOLD="$(printf '\033[1m')"
@@ -102,8 +85,6 @@ Options:
 EOF
 }
 
-# ---- steps ----------------------------------------------------------------
-
 checks() {
   step "Checks"
   [ "$(uname -s)" = "Darwin" ] || die "this installer is for macOS (uname -s: $(uname -s)). NixOS hosts: see docs/bootstrap.md."
@@ -153,9 +134,7 @@ EOF
 
 host_names() {
   step "Names: $HOST"
-  # ComputerName (Sharing, AirDrop), HostName (the shell), LocalHostName
-  # (Bonjour, $HOST.local). The switch sets them too (anti.nix), but only
-  # when it gets that far.
+  # Set all three names even if the first switch fails.
   for name in ComputerName HostName LocalHostName; do
     if [ "$(scutil --get "$name" 2>/dev/null || true)" = "$HOST" ]; then
       ok "$name: $HOST"
@@ -192,8 +171,7 @@ lix() {
     info "The Lix installer runs now with its own output and questions."
     info "It creates the /nix volume and the nix daemon, and asks for sudo."
     info "Source: $LIX_URL"
-    # Downloaded first, then run with the terminal as stdin: its questions
-    # need the keyboard, and this script's stdin is the `curl | sh` pipe.
+    # The installer needs a terminal because the shell reads this script from stdin.
     lix_installer="$TMP/lix-installer.sh"
     run curl -sSf -L -o "$lix_installer" "$LIX_URL"
     if [ "$DRY_RUN" -eq 1 ]; then
@@ -291,20 +269,13 @@ first_switch() {
   step "First switch: nix-darwin, home-manager, Homebrew"
   info "Builds the whole system (several GB on a fresh machine), then activates it."
   info "Homebrew is installed by nix-homebrew, the casks after it; this takes a while."
-  # Build as the user first (output below), then activate with the
-  # darwin-rebuild of that build: the nix-darwin version omni's flake.lock
-  # pins. sudo resets PATH: give it nix and the system dirs.
+  # Activate with the pinned darwin-rebuild. sudo resets PATH.
   system="$TMP/omni-$HOST-system"
   run nix build --print-out-paths -o "$system" "$OMNI_DIR#darwinConfigurations.$HOST.system"
 
-  # nix-darwin owns /etc/zshrc, /etc/bashrc, /etc/zshenv, /etc/zprofile (and
-  # the other files under its etc/). It refuses to replace a file it does not
-  # know, and Lix's installer has added its lines to the shell files. Those
-  # lines only put nix on PATH; nix-darwin's own environment does that too
-  # (and the daemon is a launchd job, not a shell line). So every real file
-  # the new system manages is kept as <file>.before-nix-darwin (the name
-  # nix-darwin uses itself) and replaced. A backup that exists is never
-  # overwritten: a later one gets a date.
+  # nix-darwin refuses to replace unmanaged files, including shell files
+  # that Lix modified. Save each original before activation. Add a date
+  # if the default backup name is in use.
   info "Files in /etc that nix-darwin takes over (originals kept as .before-nix-darwin):"
   if [ "$DRY_RUN" -eq 1 ]; then
     run sudo mv /etc/zshrc /etc/zshrc.before-nix-darwin

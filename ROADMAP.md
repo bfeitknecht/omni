@@ -14,8 +14,6 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 
 - [x] [Software factory](docs/software-factory.md): keep local checks in
       each project. Retire the custom agent VM and proxy after the pilot.
-- [ ] [Pots](docs/pots.md): prepare a separate account on devil. Verify
-      Rex and OpenCode access before enabling an unattended task.
 
 - [x] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`. Done 2026-12-17.
 - [ ] **todo collection:** every `.private/TODO.md` and `ROADMAP.md` from anti and bf@devil in `ai@devil:~/Projects/todo`, merged into one list.
@@ -43,7 +41,7 @@ heading. Step numbers are shared.
 | Signing   | Knot-primary repos: SSH PQ keys (`ssh-mldsa44-ed25519`) for `bf` and `ai` on the Tangled profile. GitHub repos: GPG (bf), ai's Ed25519 signing key. impli and mail: GPG.                                                                           |
 | Identity  | One account per forge. No machine users: `knechtian` goes away. Commit email `io@0xbf.ch`; ETH and sos repos by jj scope.                                                                                                                          |
 | Dropped   | Delta, 9router, Aperture, Forgejo.                                                                                                                                                                                                                 |
-| Parked    | Home Assistant. Pots moved to step 8 (task inbox).                                                                                                                                                                                                 |
+| Parked    | Home Assistant and [Pots](docs/pots.md).                                                                                                                                                                                                           |
 
 Facts:
 
@@ -146,18 +144,14 @@ branch `main`.
 - [ ] Update `docs/ai.md`, `ROADMAP.md`, `secrets/README.md`, `docs/bootstrap.md`; close
       `.private/rotation.md` items.
 
-**8. Automations and Tangled CLI**
+**8. Tangled CLI**
 
 - [ ] Tangled CLI (XRPC, own PDS): `pr open`, `ci status`, `pr merge`.
-- [ ] Test one supervised infra check as `pots@devil` with a capped
-      LiteLLM key. Review the result in Rex and OpenCode.
-- [ ] After review, try one unattended task. Later candidates:
-      dependency updates and a Typst research brief.
 
 **9. Later**
 
 - Classifier routing in the gateway.
-- Consider pi-durable-bot for a chat channel only if OpenCode needs one.
+- [Pots](docs/pots.md): revisit Discord and task handoff after supervised trials.
 - Home Assistant, read only first.
 - PQ: GitHub and sos SSH keys, HTTPS, Tailscale when PQ types exist.
 

@@ -1,7 +1,5 @@
 {
-  # Tools that put a directory in ~ by default, moved to the XDG base
-  # directories. Only what each tool supports itself (an env var or a
-  # setting); no wrappers. What stays in ~ and why: docs/anti.md (XDG).
+  # Use native XDG settings. See docs/anti.md for exceptions.
   flake.modules.homeManager.default =
     {
       config,
@@ -29,7 +27,7 @@
         # npm: the package cache (~/.npm) and the user npmrc (~/.npmrc)
         NPM_CONFIG_CACHE = "${cacheHome}/npm";
         NPM_CONFIG_USERCONFIG = "${configHome}/npm/npmrc";
-        # Claude Code (Zed's agent): config, sessions, .claude.json (~/.claude)
+        # Claude Code stores its sessions and .claude.json here.
         CLAUDE_CONFIG_DIR = "${configHome}/claude";
         # Mistral Vibe: config, sessions and logs (~/.vibe)
         VIBE_HOME = "${configHome}/vibe";

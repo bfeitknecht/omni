@@ -11,15 +11,12 @@
           # the cask updates Ghostty, not Ghostty itself
           auto-update = "off";
 
-          # follow the system appearance
           theme = "light:Builtin Light,dark:Builtin Dark";
           font-family = "CommitMono Nerd Font";
           # gamma-correct blending: anti-aliased text without the thin, light
           # edges of the native blending (dark text on light most of all)
           alpha-blending = "linear-corrected";
 
-          # A bare window: no title bar, no traffic-light buttons, no size
-          # overlay. Even padding all round.
           macos-titlebar-style = "hidden";
           resize-overlay = "never";
           window-padding-x = 10;
@@ -42,10 +39,8 @@
         };
       };
 
-      # HM's darwin fonts module rsyncs /share/fonts from home.packages into
-      # ~/Library/Fonts (coretext ignores nix profiles -- and symlinked
-      # fonts). Filtered copy: base family only, the Mono/Propo variants
-      # stay out of the font picker.
+      # CoreText ignores profile symlinks. Copy only the base family to
+      # the user font directory to avoid duplicate variants in the picker.
       home.packages = [
         (pkgs.runCommand "commit-mono-nerd-font" { } ''
           mkdir -p $out/share/fonts/opentype/NerdFonts/CommitMono

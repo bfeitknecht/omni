@@ -45,7 +45,6 @@
             status = {
               # off by default in starship: without this [ERR] never shows
               disabled = false;
-              # the one colour in the prompt: bold red on error (ANSI red)
               format = ''\[$status\]($style)'';
               style = "bold red";
             };
@@ -82,14 +81,13 @@
               description = "The left prompt (conditional)";
               format = "$output";
               when = fullPrompt;
-              command = ''printf '%s@%s:%s' "$USER" "$HOST" '' + "\"\${PWD/#$HOME/~}\""; # holy abomination
+              command = ''printf '%s@%s:%s' "$USER" "$HOST" '' + "\"\${PWD/#$HOME/~}\"";
               inherit shell;
             };
             custom.time = {
               format = "$output";
               description = "The current time (conditional)";
               when = fullPrompt;
-              # command = "date +'%Y-%m-%dT%H:%M:%S%z'";
               command = "date -Iseconds";
               inherit shell;
             };

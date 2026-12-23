@@ -9,9 +9,7 @@
         VISUAL = "/opt/homebrew/bin/zed --wait";
       };
 
-      # darwin: Zed is the default app for plain text. GUI apps do not read
-      # VISUAL: Ghostty's Settings (Cmd-,) runs `open -t` on its config,
-      # and that opens the plain-text handler (TextEdit before this).
+      # Ghostty opens settings with `open -t`, which ignores VISUAL.
       home.activation.zedPlainText = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
         lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           run ${lib.getExe pkgs.duti} -s dev.zed.Zed public.plain-text all \
@@ -19,11 +17,8 @@
         ''
       );
 
-      # Zed: app from the homebrew cask on darwin; HM writes only user settings (merged
-      # into Zed's own file). Per project:
-      # .zed/settings.json.
-      # anti: the remote projects of ai, the agents' account on devil
-      # (features/agent.nix); the agent panel runs there as ai
+      # Keep project settings in .zed/settings.json. For remote projects
+      # the agent runs as ai on devil.
       programs.zed-editor.userSettings.ssh_connections = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin [
         {
           host = "devil";
@@ -47,10 +42,8 @@
           "dockerfile"
           "nu"
         ];
-        # Cmd-K in the terminal: Zed clears its buffer behind the shell's back,
-        # so nushell (reedline) still has its old prompt row and jumps back
-        # there on Enter. Send ctrl-l instead: the shell clears the screen,
-        # keeps the scrollback and redraws its prompt itself.
+        # Send Ctrl-L so Nushell redraws its prompt. Clearing only the terminal
+        # buffer leaves the shell pointing at the previous prompt row.
         userKeymaps = [
           {
             context = "Terminal";
@@ -61,7 +54,6 @@
           }
         ];
         userSettings = {
-          # editor (from the old settings, .private/settings.json)
           vim_mode = true;
           vim.toggle_relative_line_numbers = true;
           which_key.enabled = false;
@@ -104,7 +96,6 @@
           # the cask updates Zed (brew), not Zed itself
           auto_update = false;
 
-          # fonts (anti's current settings)
           buffer_font_family = "CommitMono Nerd Font";
           buffer_font_size = 15;
           buffer_font_features.calt = false;

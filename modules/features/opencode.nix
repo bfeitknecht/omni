@@ -1,15 +1,12 @@
 { lib, ... }:
 let
-  # the only unfree package
   unfree.nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "claude-code";
 in
 {
   flake.modules.nixos.default = unfree;
   flake.modules.darwin.default = unfree;
 
-  # opencode is the one coding agent (pkgs.opencode). Zed reaches it over ACP, aichat
-  # (aichat.nix) is the one-off CLI. No MCP servers: the agent uses the CLIs agents.md names.
-  # Who runs it: bf on anti (hosts/anti.nix), ai on devil (agent.nix).
+  # Zed uses OpenCode over ACP. See agents.md for the project CLI rules.
   flake.modules.homeManager.opencode =
     {
       config,
@@ -20,16 +17,15 @@ in
     }:
     let
       providers = [
-        "anthropic" # the spare key; the Claude plan is claude-agent below
+        "anthropic"
         "mistral" # the Vibe sign-in key
         "openrouter"
       ];
-      # an account without a sops file yet (a new ai) runs on the Claude plan only
+      # Skip file-based providers until the account has a SOPS file.
       keys = options.sops.defaultSopsFile.isDefined;
     in
     {
-      # sops renders each key to a file; opencode reads it at start
-      # ({file:...}), so no key sits in an env var a command could print.
+      # File references keep API keys out of child process environments.
       sops.secrets = lib.mkIf keys (lib.genAttrs (map (p: "opencode/${p}") providers) (_: { }));
 
       xdg.configFile = {
@@ -43,8 +39,7 @@ in
               })
             )
             // {
-              # the Claude plan: opencode runs `claude` from PATH for the model
-              # calls only. Login once per account: docs/bootstrap.md.
+              # Use the same config directory as the Claude CLI.
               claude-agent.settings.configDir = config.home.sessionVariables.CLAUDE_CONFIG_DIR;
             };
         };
@@ -56,18 +51,14 @@ in
         mistral-vibe
       ];
 
-      # Zed starts this opencode from PATH, on the machine that has the
-      # project. Not the one from Zed's registry: a prebuilt binary, which
-      # NixOS cannot run.
+      # Use the project host’s Nix binary. Zed’s prebuilt binary may fail on NixOS.
       programs.zed-editor.userSettings.agent_servers = {
         opencode = {
           type = "custom";
           command = "opencode";
           args = [ "acp" ];
         };
-        # Mistral's own agent: only Mistral's products use the Vibe plan
-        # allowance (since 2026-12-01; opencode and aichat use the API
-        # allowance). Login once per account: `vibe --setup`.
+        # Vibe and the Mistral API have separate usage limits.
         mistral-vibe = {
           type = "custom";
           command = "vibe-acp";

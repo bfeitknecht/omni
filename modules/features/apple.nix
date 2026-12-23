@@ -3,22 +3,16 @@ let
   user = config.username;
 in
 {
-  # The macOS experience: the native menu bar, the Control Center, the
-  # Dock, the window manager (dinky) and kindaVim. The apps are the host's
-  # (hosts/anti.nix).
   flake.modules.darwin.apple =
     { config, lib, ... }:
     {
-      # sudo with Touch ID (also inside multiplexers)
       security.pam.services.sudo_local = {
         touchIdAuth = true;
         reattach = true;
       };
 
       system.defaults = {
-        # The Dock: hidden when not in use, and only these apps in this
-        # order. macOS adds Finder first and Trash last; no folders, no
-        # recent apps. Big tiles, no magnification.
+        # macOS adds Finder and Trash to this list.
         dock = {
           autohide = true;
           show-recents = false;
@@ -45,9 +39,7 @@ in
           mru-spaces = false;
         };
 
-        # An empty desktop: no icons, no widgets, and a click on the
-        # wallpaper does not move the windows away. Tiled windows keep
-        # their margins so dinky's border ring is not clipped.
+        # Keep desktop margins so macOS does not clip the dinky border.
         WindowManager = {
           StandardHideDesktopIcons = true;
           HideDesktop = true;
@@ -95,16 +87,12 @@ in
           # Cmd-Tab and Dock clicks switch Spaces the fast way (dinky's
           # follow-app-activation needs this off)
           AppleSpacesSwitchOnActivate = false;
-          # the native menu bar: visible on the desktop, hidden only in
-          # full screen ("In Full Screen Only", the macOS default; pinned
-          # so a switch does not re-hide it)
+          # Pin the menu bar setting so a switch cannot hide it on the desktop.
           _HIHideMenuBar = false;
         };
       };
 
-      # the menu bar, as specced: wifi, bluetooth and battery always; focus,
-      # screen mirroring, display, sound and timer only when active; the
-      # rest hidden. 2 = show, 18 = show when active, 24 = hide.
+      # Control Center: 2 = show, 18 = show when active, 24 = hide.
       system.defaults.CustomUserPreferences."com.apple.controlcenter" = {
         "modules.wifi" = 2;
         "modules.bluetooth" = 2;

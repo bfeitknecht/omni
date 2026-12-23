@@ -1,7 +1,6 @@
 # Software factory: prove one change first
 
-Use `ai@devil` for supervised work. Give [Pots](pots.md) a separate
-persistent account on the same machine. Each project owns its tests.
+Use `ai@devil` for supervised work. Each project owns its tests.
 Run `just test` for a quick check and `just check` before commit.
 
 The 2026-12-23 pilot tested the disposable VM and HTTPS proxy. Infra
@@ -29,16 +28,9 @@ negative case. Record the revision, commands, diff and remaining risks.
 1. **Measure a manual run.** Record revision, elapsed time, model, cost,
    initial context size and corrections from bf. Use a fresh checkout and
    invented data. Record a failing check as well as the passing run.
-2. **omni:** verify that bf can rejoin a Pots terminal after disconnecting.
-   Verify that Pots cannot control the supervised OpenCode or Rex server.
-   **Later, finma:** check that an import preview leaves the ledger unchanged.
-   Extend `tests/test_api.py::test_import_dry_run_and_write` only if needed.
-   It checks one inbox string and the duplicate count. Use a copy of `example/` and a
-   synthetic statement. Call `POST /api/v1/import` with `dry_run`. Check the
-   proposed amount and compare all ledger files before and after. Import on
-   the copy twice. Verify that the amount appears once. Use the test client.
-   Run `just check` (format, Ruff, ty, pytest, example ledger). If tests
-   already cover this, link the evidence and pick a gap.
+2. **omni:** start a named Rex session as `ai` on devil. Disconnect and
+   rejoin from anti. Verify the working directory and terminal output.
+   Confirm that `ai` cannot control the personal Rex server of `bf`.
 3. **infra:** compare Kustomize inputs with files in the OCI artifact.
    Use a missing branding asset as a negative case. For an approved release
    record the Flux revision and probe one user path. Example: after a Jellyfin

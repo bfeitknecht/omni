@@ -3,15 +3,13 @@ let
   inherit (config.flake) modules;
   aiSopsFile = ../../secrets/ai.sops.yaml;
 
-  # ai on the forges (docs/ai.md): git over SSH with ai's own push key, on
-  # bf's GitHub and Tangled profiles; gh (API) with bf's token.
-  # ai commits as bf (2026-12-17): the address links the commits to bf's
-  # profile on Tangled and GitHub (verified email on both)
+  # The ai account uses its own SSH keys. The commit address links
+  # commits to bf on both forges. See docs/ai.md for access.
   committer = {
     name = "Basil Feitknecht";
     email = "io@0xbf.ch";
   };
-  # phase 2 (push, signing, forge logins) turns on with ai's public keys
+  # Enable forge access only when the public keys exist.
   forges = builtins.pathExists ./ai/signing.pub;
   # the cluster (infra): API on oci's tailnet address; CA from the ConfigMap
   # kube-root-ca.crt
@@ -27,12 +25,10 @@ in
   flake.modules.nixos.agent = { pkgs, ... }: {
     users.users.ai = {
       isNormalUser = true;
-      # pinned, bf is 1000 (hosts/devil.nix: devil allocates uids at each boot)
+      # Keep this UID in sync with the memory limit in hosts/devil.nix.
       uid = 1001;
-      # the same login shell as bf (system/linux.nix): zsh, then the HM shell setup
       shell = pkgs.zsh;
-      # its Rex server and long-running agents keep running while nobody is
-      # logged in
+      # Keep sessions alive after logout.
       linger = true;
     };
     home-manager.users.ai.imports = [
@@ -93,10 +89,7 @@ in
         };
         xdg.configFile."git/allowed_signers".text = "${email} ${builtins.readFile ./ai/signing.pub}";
 
-        # gh as bf: a fine-grained token of bf's GitHub account (the GitHub
-        # primary repos, docs/ai.md; Contents, Workflows, Actions, Issues and
-        # Pull requests read and write). git_protocol ssh: `gh repo clone` uses
-        # the push key. The file holds the token, no env var.
+        # gh uses a file token for API calls as bf. Clones use the SSH push key.
         sops.templates."gh-hosts" = {
           path = "${config.xdg.configHome}/gh/hosts.yml";
           content = ''
@@ -108,9 +101,8 @@ in
         };
       };
 
-      # kubectl as ai (infra applications/devil/rbac.yaml): context `view`
-      # (default) with the long-lived token of ServiceAccount ai; context
-      # `admin` with a short ai-admin token that bf hands over (`agent kube admin`)
+      # The default view context can patch workloads. See docs/ai.md for
+      # the exact grants and the temporary admin context.
       kubeConfig = {
         home.packages = [ pkgs.kubectl ];
         sops.secrets."kube/token" = { };
@@ -173,13 +165,9 @@ in
             sops.defaultSopsFile = lib.mkIf (builtins.pathExists aiSopsFile) aiSopsFile;
           }
           {
-            # docs/ai.md: start the managed background service
-            # (127.0.0.1:49375, API + web UI) at boot (linger), so the
-            # browser finds it before any CLI ran. One server for CLI, Zed,
-            # browser and remote TUI: same sessions, live, one stored
-            # password (`opencode service set password`). A separate
-            # `opencode serve` makes a new password at each start.
-            # Tailscale Serve is the one way in (hosts/devil.nix).
+            # Start the shared service before the first CLI session. A separate
+            # `opencode serve` would generate a new password on every start.
+            # See docs/ai.md for pairing and hosts/devil.nix for Tailscale Serve.
             systemd.user.services.opencode-serve = {
               Unit = {
                 Description = "opencode background service (port 49375)";
@@ -206,10 +194,7 @@ in
       if ("/home/ai" | path exists) { ^sudo -iu ai ...$cmd } else { ^ssh ai@devil ...$cmd }
     }
 
-    # cluster-admin for ai for 8 h (on anti, with infra's kubeconfig): ai then
-    # runs kubectl --context admin
-    # Rex carries it: the Rex login server lets bf's devices act as ai (host
-    # label `ai`). `ssh ai@devil` works too (tailnet policy, since 2026-12).
+    # Transfer temporary admin access from anti through the ai Rex server.
     def "agent kube admin" [] {
       let infra = ($env.HOME | path join Projects infra)
       let f = (mktemp)
