@@ -41,7 +41,7 @@
             ZIM_HOME="${config.xdg.cacheHome}/zsh/zim"
             # installs missing modules and (re)builds init.zsh when outdated
             if [[ ! -e "''${ZIM_HOME}/init.zsh" ]] || [[ "''${ZIM_CONFIG_FILE}" -nt "''${ZIM_HOME}/init.zsh" ]]; then
-              source ${pkgs.zimfw}/zimfw.zsh init 2>/dev/null || true
+              source ${pkgs.zimfw}/zimfw.zsh init || print -u2 "Zim failed to update the shell modules."
             fi
             [[ -e "''${ZIM_HOME}/init.zsh" ]] && source "''${ZIM_HOME}/init.zsh"
           '')

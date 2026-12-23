@@ -32,7 +32,7 @@ After the first switch, by hand:
 4. infra: `cd talos; topf talosconfig` and `topf kubeconfig | save -f ../kubeconfig`.
 5. Check the internal CA: `security verify-cert -c ~/Projects/omni/certs/internal-ca.crt`.
 6. atuin logs in from sops at the switch: check `atuin status`.
-7. CLI logins: `gh` (devil also `glab`). Rex app: add `ssh://bf@devil`.
+7. Sign in to `gh`. In Rex, select `devil` for personal work or `ai` for agent sessions.
 8. Model access: use the configured API providers. The Claude subscription
    ended. Keep personal trial logins out of unattended workers.
 

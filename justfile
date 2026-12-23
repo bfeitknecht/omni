@@ -3,8 +3,9 @@ default:
     @just --list
 
 # Format sources. Use --check to report differences.
+[positional-arguments]
 fmt *flags:
-    @treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
+    @if [ "$#" -eq 1 ] && [ "$1" = "--check" ]; then treefmt --ci; else treefmt "$@"; fi
 
 # Check the bootstrap script.
 lint:

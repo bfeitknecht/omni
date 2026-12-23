@@ -10,7 +10,7 @@ The coding agents run on devil as the account `ai`. ai cannot read
 | Commit  | GPG key                        | own SSH signing key ("Verified")                                          |
 | Push    | own SSH keys                   | own SSH key on bf's GitHub and Tangled profiles; bf's GitHub token for gh |
 | Rex     | own server                     | own server; bf connects to both                                           |
-| kubectl | topf admin kubeconfig (24 h)   | ServiceAccount `ai`: view always, admin on demand (8 h)                   |
+| kubectl | topf admin kubeconfig (24 h)   | `view` includes patch access to workloads and Flux. Admin lasts 8 h.      |
 
 Modules: `homeManager.user` (bf: identity, keys, atuin, gpg, aichat, Tailscale
 SSH entries, Rex hosts), `homeManager.opencode` (bf on anti, ai on devil),
