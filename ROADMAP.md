@@ -16,7 +16,8 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
       KVM worker on devil and run the infra tests offline from infra.
 - [x] Test a supervised controller with one fixed task. Bind the report to
       the input revision. Stop on failure before adding a Pots night run.
-- [ ] Review the first JSON report and select a second supervised task.
+- [x] Review the first JSON report and verify infra pin checks in the worker.
+- [x] Check that a failed supervised task reports and returns the same nonzero status.
 
 - [x] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`. Done 2026-12-17.
 - [ ] **todo collection:** every `.private/TODO.md` and `ROADMAP.md` from anti and bf@devil in `ai@devil:~/Projects/todo`, merged into one list.

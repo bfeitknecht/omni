@@ -94,10 +94,25 @@ its scratch directory. At infra `d158909`, the guest built 36 Kustomizations
 and passed three Jellyfin regression tests in 8 seconds. A separate fixture
 lost its PNG during Flux packaging. The new gate rejected it.
 
-The controller is a fixed Just recipe. A human starts it. The model still
-runs outside the VM. Next: review the evidence with bf and repeat on a
-second task. Require scoped model access and a worker-only execution boundary
-before giving a model control of a queue.
+The second task checked named image and CRD pins at infra `cd8f8f3`.
+The host compared the reported revision with HEAD and the worker path
+with the local build of omni `0133159`. Exit status was 0 in 10 seconds.
+The guest built 36 Kustomizations and passed four tests. A sidecar before
+the server passed. Missing and mismatched images and a wrong CRD tag failed
+as expected. The local preview served all nine pages.
+
+For a naming change, reading both naming sections used to cost 360 extra
+words in Components. It now takes a link and a note about the directory
+on disk. The whole file fell from 11,237 to 10,598 words. These are file
+counts. Measure actual context and review time on the next three tasks.
+
+In a disposable Git fixture, an Immich deployment without a web image
+failed in five seconds. The report named the file and matched the fixture
+revision. Both the report and `just test --agent` returned status 1.
+
+A human starts the fixed recipe. The model runs outside the VM. Require
+scoped model access and a worker-only execution boundary before giving
+a model control of a queue.
 
 ## Audit: where authority lives
 
