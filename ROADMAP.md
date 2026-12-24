@@ -12,8 +12,7 @@ Status as of 2026-12-07. omni is the nix lane: one dendritic flake for the MacBo
 
 ## NOW
 
-- [x] [Software factory](docs/software-factory.md): keep local checks in
-      each project. Retire the custom agent VM and proxy after the pilot.
+- [x] Keep local checks in each project. Retire the custom agent VM and proxy after the pilot.
 
 - [x] **Switch devil and anti** for jq, `agent allow` (clones too) and the new commit rule in `agents.md`. Done 2026-12-17.
 - [ ] **todo collection:** every `.private/TODO.md` and `ROADMAP.md` from anti and bf@devil in `ai@devil:~/Projects/todo`, merged into one list.

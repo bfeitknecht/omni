@@ -72,7 +72,6 @@ install.sh           first install on macOS
 - [docs/bootstrap.md](docs/bootstrap.md): first install of anti, vm and devil
 - [docs/anti.md](docs/anti.md): window keys, apps, paths that stay in the home directory
 - [docs/ai.md](docs/ai.md): the agent account on devil
-- [docs/software-factory.md](docs/software-factory.md): repository conventions and supervised trials
 - [docs/pots.md](docs/pots.md): deferred Discord integration
 - [docs/starship.md](docs/starship.md): prompt specification
 - [secrets/README.md](secrets/README.md): age keys
