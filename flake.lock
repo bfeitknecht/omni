@@ -211,6 +211,22 @@
         "type": "github"
       }
     },
+    "homebrew-jump": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797633481,
+        "narHash": "sha256-MPoblgN9DfMZU0oCAYE+eLmU61Fe2Cq1VbHCq7XBu68=",
+        "owner": "alvaldes",
+        "repo": "homebrew-tap",
+        "rev": "3616bc6bc7af43f147a8876d54dc0295b63311f5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alvaldes",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "homebrew-raymarch": {
       "flake": false,
       "locked": {
@@ -496,6 +512,7 @@
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
         "homebrew-dinky": "homebrew-dinky",
+        "homebrew-jump": "homebrew-jump",
         "homebrew-raymarch": "homebrew-raymarch",
         "homebrew-sill": "homebrew-sill",
         "import-tree": "import-tree",

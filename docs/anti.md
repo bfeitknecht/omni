@@ -31,7 +31,13 @@ The native menu bar shows on the desktop and hides in full screen.
   now.
 - The workspaces, gaps, rules and keys are in `features/apple.nix`; dinky
   reloads the config when the switch retargets the link.
-- kindaVim: vim motions in every text field.
+- JUMP: press ⌘⇧Space in the active window. Type a label to click or press
+  Esc to cancel. Apps keep ⌘⇧F and ⌘⇧J. On macOS 26 or later, open JUMP
+  once. If macOS blocks it, select Privacy & Security > Open Anyway.
+  Allow Accessibility and enable Launch at Login in JUMP.
+- Use kindaVim for text after JUMP selects a field. Return to Insert mode
+  before typing JUMP labels. Exclude Zed, Rex and Ghostty in kindaVim
+  so Zed and Neovim handle their own Vim keys.
 - Vorssaint: the menu bar toolkit (volume mixer, system monitor, clipboard
   history, snippets). `features/vorssaint.nix` owns the settings. The app
   applies them at every launch, so a change in the app lasts until it quits.

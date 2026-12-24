@@ -46,6 +46,7 @@ in
       "sylvanfranklin/raymarch/raymarch"
       "mikker/tap/dinky"
       "kindavim"
+      "alvaldes/tap/jump"
       "vorssaint"
       "karabiner-elements"
     ];

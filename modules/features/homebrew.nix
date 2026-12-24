@@ -18,6 +18,7 @@ in
         taps = {
           "homebrew/homebrew-core" = inputs.homebrew-core;
           "homebrew/homebrew-cask" = inputs.homebrew-cask;
+          "alvaldes/homebrew-tap" = inputs.homebrew-jump;
           "mikker/homebrew-tap" = inputs.homebrew-dinky;
           "saffsanity/homebrew-sill" = inputs.homebrew-sill;
           "sylvanfranklin/homebrew-raymarch" = inputs.homebrew-raymarch;
@@ -67,6 +68,12 @@ in
               DisableAppUpdate = true;
             })
         // {
+          "com.alvaldes.jump" = {
+            updateCheckSchedule = "off";
+            # Keep Cmd-Shift-F and Cmd-Shift-J available to apps.
+            KeyboardShortcuts_activateSearch = false;
+            KeyboardShortcuts_activateScroll = false;
+          };
           # its own updater
           "me.saffer.sill.mac".updateCheck = false;
         };

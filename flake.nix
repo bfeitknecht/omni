@@ -33,6 +33,10 @@
       url = "github:mikker/homebrew-tap";
       flake = false;
     };
+    homebrew-jump = {
+      url = "github:alvaldes/homebrew-tap";
+      flake = false;
+    };
     homebrew-sill = {
       url = "github:saffsanity/homebrew-sill";
       flake = false;
