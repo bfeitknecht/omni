@@ -47,7 +47,27 @@ in
 
       home.packages = with pkgs; [
         opencode
-        claude-code
+        # Opus and Sonnet 5.6 need Claude Code >= 2.1.354.
+        (
+          if lib.versionAtLeast claude-code.version "2.1.354" then
+            claude-code
+          else
+            claude-code.override {
+              manifest = {
+                version = "2.1.358";
+                platforms = {
+                  linux-x64 = {
+                    binary = "claude.zst";
+                    checksum = "b6c7bb2d1f4e027908d26d995486368c4e28b394a9f2534d3dadfbc1660b3612";
+                  };
+                  darwin-arm64 = {
+                    binary = "claude.zst";
+                    checksum = "10d701d71c8f1905ae74e59ce61f726a2a2e728f4759c0d3d8e700e15ea6d817";
+                  };
+                };
+              };
+            }
+        )
         mistral-vibe
       ];
 
