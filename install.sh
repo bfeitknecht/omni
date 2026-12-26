@@ -10,15 +10,9 @@ OMNI_PUSH="${OMNI_PUSH:-git@knot.0xbf.ch:0xbf.ch/omni}"
 OMNI_DIR="${OMNI_DIR:-$HOME/Projects/omni}"
 LIX_URL="https://install.lix.systems/lix"
 AGE_KEY="$HOME/.config/sops/age/keys.txt"
-# the cluster's CA for *.internal (public certificate, in the repository)
 CA_CERT="certs/internal-ca.crt"
 SYSTEM_KEYCHAIN=/Library/Keychains/System.keychain
-TMP="${TMPDIR:-/tmp}"
-TMP="${TMP%/}"
 NIX_BIN=/nix/var/nix/profiles/default/bin
-# darwin hosts in modules/hosts/; NixOS hosts (devil, vm) are not installed
-# with this script
-DARWIN_HOSTS="anti"
 
 DRY_RUN=0
 ASSUME_YES=0
@@ -64,6 +58,7 @@ run() {
 
 # Prompts read from the terminal: with `curl | sh`, stdin is the script.
 ask() {
+  [ "$DRY_RUN" -eq 1 ] && return 0
   [ "$ASSUME_YES" -eq 1 ] && return 0
   printf '    %s [y/N] ' "$1"
   read -r answer </dev/tty || die "no terminal to ask on; re-run with --yes"
@@ -77,7 +72,7 @@ omni installer
   curl -fsSL https://tangled.org/0xbf.ch/omni/raw/main/install.sh | sh -s -- <host> [options]
   sh install.sh <host> [options]
 
-Hosts: $DARWIN_HOSTS
+Host: anti
 Options:
   --dry-run   print every command, change nothing
   --yes       do not ask before starting
@@ -87,17 +82,14 @@ EOF
 
 checks() {
   step "Checks"
+  [ "$HOST" = anti ] || die "unknown host '$HOST'. Use anti."
+  [ "$DRY_RUN" -eq 0 ] || return 0
   [ "$(uname -s)" = "Darwin" ] || die "this installer is for macOS (uname -s: $(uname -s)). NixOS hosts: see docs/bootstrap.md."
   [ "$(uname -m)" = "arm64" ] || die "omni's darwin hosts are aarch64-darwin (uname -m: $(uname -m))."
   ok "macOS $(sw_vers -productVersion) on Apple silicon ($(sysctl -n hw.model 2>/dev/null || echo unknown model))"
 
   [ "$(id -u)" -ne 0 ] || die "do not run as root or with sudo: the installer asks for sudo itself where it needs it."
   ok "running as $(id -un); sudo is asked for when needed (Lix, the first switch, Homebrew)"
-
-  case " $DARWIN_HOSTS " in
-  *" $HOST "*) ok "host: $HOST" ;;
-  *) die "unknown host '$HOST'. Darwin hosts: $DARWIN_HOSTS" ;;
-  esac
 
   curl -fsS -o /dev/null --max-time 10 https://knot.0xbf.ch ||
     die "no connection to knot.0xbf.ch: connect to the network first."
@@ -124,11 +116,6 @@ manual_notice() {
       - a macOS dialog to let the terminal control System Events (wallpaper)
       - the age key: paste it when asked (Proton Pass), or put it at
         $AGE_KEY before you start
-    After:
-      - log out and in once (Finder and trackpad settings apply then)
-      - Tailscale: sudo tailscale up --ssh --accept-routes --hostname=$HOST --advertise-tags=tag:$HOST
-      - App Store sign-in for store apps
-      - docs/bootstrap.md "After the first switch" has the rest (repos, kubeconfig, CLI logins)
 EOF
 }
 
@@ -153,9 +140,12 @@ xcode_tools() {
   fi
   info "Not installed. macOS opens a dialog: click Install and accept the licence."
   info "This script waits until the install is done (a few minutes)."
-  run xcode-select --install || true
+  run xcode-select --install || die "Install the Xcode Command Line Tools and run this script again."
   [ "$DRY_RUN" -eq 1 ] && return 0
+  tries=90
   while ! xcode-select -p >/dev/null 2>&1; do
+    [ "$tries" -gt 0 ] || die "Finish the installation and run this script again."
+    tries=$((tries - 1))
     sleep 10
     printf '.'
   done
@@ -172,7 +162,7 @@ lix() {
     info "It creates the /nix volume and the nix daemon, and asks for sudo."
     info "Source: $LIX_URL"
     # The installer needs a terminal because the shell reads this script from stdin.
-    lix_installer="$TMP/lix-installer.sh"
+    lix_installer="$workdir/lix-installer.sh"
     run curl -sSf -L -o "$lix_installer" "$LIX_URL"
     if [ "$DRY_RUN" -eq 1 ]; then
       run sh "$lix_installer" install
@@ -180,10 +170,9 @@ lix() {
       printf '    %s$ sh %s install%s\n' "$DIM" "$lix_installer" "$RESET"
       sh "$lix_installer" install </dev/tty
     fi
-    run rm -f "$lix_installer"
   fi
   # this shell does not have nix on PATH yet
-  if [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
+  if [ "$DRY_RUN" -eq 0 ] && [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
     # shellcheck disable=SC1091
     . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
   fi
@@ -195,6 +184,10 @@ lix() {
 
 age_key() {
   step "age key (secrets)"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    info "Check the age key. Ask for it if missing."
+    return 0
+  fi
   if [ -s "$AGE_KEY" ]; then
     ok "found: $AGE_KEY"
     return 0
@@ -202,16 +195,15 @@ age_key() {
   info "omni's secrets (ssh keys, gpg, model keys) are encrypted to this key."
   info "Without it the switch still runs, but no secret is written."
   if ask "Paste the age key now (input hidden)?"; then
-    [ "$DRY_RUN" -eq 1 ] && {
-      info "(dry run: nothing read)"
-      return 0
-    }
     mkdir -p "$(dirname "$AGE_KEY")"
     chmod 700 "$(dirname "$AGE_KEY")"
-    info "Paste the whole key file (the AGE-SECRET-KEY-PQ-1... line is enough), then Enter:"
+    info "Paste only the AGE-SECRET-KEY-PQ-1... line. Press Enter."
+    tty_state=$(stty -g </dev/tty)
+    trap 'stty "$tty_state" </dev/tty; exit 1' HUP INT TERM
     stty -echo </dev/tty
-    read -r key </dev/tty || true
-    stty echo </dev/tty
+    read -r key </dev/tty || key=""
+    stty "$tty_state" </dev/tty
+    trap - HUP INT TERM
     case "$key" in
     AGE-SECRET-KEY-PQ-1*) ;;
     AGE-SECRET-KEY-1*) die "that is a legacy (non post-quantum) age key; omni needs AGE-SECRET-KEY-PQ-1..." ;;
@@ -235,14 +227,7 @@ clone() {
     run git clone "$OMNI_REPO" "$OMNI_DIR"
     run git -C "$OMNI_DIR" remote set-url --push origin "$OMNI_PUSH"
   fi
-  # the host must exist in the flake, not only in this script's list
-  if [ "$DRY_RUN" -eq 0 ]; then
-    hosts="$(nix eval --raw "$OMNI_DIR#darwinConfigurations" --apply 'c: builtins.concatStringsSep " " (builtins.attrNames c)')"
-    case " $hosts " in
-    *" $HOST "*) ok "flake has darwinConfigurations.$HOST" ;;
-    *) die "the flake has no darwinConfigurations.$HOST (has: $hosts)" ;;
-    esac
-  fi
+  run nix eval "$OMNI_DIR#darwinConfigurations.$HOST.config.networking.hostName"
 }
 
 internal_ca() {
@@ -270,7 +255,7 @@ first_switch() {
   info "Builds the whole system (several GB on a fresh machine), then activates it."
   info "Homebrew is installed by nix-homebrew, the casks after it; this takes a while."
   # Activate with the pinned darwin-rebuild. sudo resets PATH.
-  system="$TMP/omni-$HOST-system"
+  system="$workdir/system"
   run nix build --print-out-paths -o "$system" "$OMNI_DIR#darwinConfigurations.$HOST.system"
 
   # nix-darwin refuses to replace unmanaged files, including shell files
@@ -281,17 +266,19 @@ first_switch() {
     run sudo mv /etc/zshrc /etc/zshrc.before-nix-darwin
     info "(dry run: the real list comes from the build)"
   else
-    managed="$(cd "$system/etc" && find -L . -type f | sed 's|^\./||')"
-    for f in $managed; do
-      target="/etc/$f"
+    (cd "$system/etc" && find -L . -type f) >"$workdir/managed"
+    while IFS= read -r f; do
+      target="/etc/${f#./}"
       [ -e "$target" ] && [ ! -L "$target" ] || continue
       backup="$target.before-nix-darwin"
-      [ -e "$backup" ] && backup="$backup.$(date +%Y%m%d%H%M%S)"
+      if [ -e "$backup" ] || [ -L "$backup" ]; then
+        backup="$backup.$(date +%Y%m%d%H%M%S)"
+        [ ! -e "$backup" ] && [ ! -L "$backup" ] || die "Backup already exists: $backup"
+      fi
       run sudo mv "$target" "$backup"
-    done
+    done <"$workdir/managed"
   fi
   run sudo -H env PATH="$NIX_BIN:/usr/bin:/bin:/usr/sbin:/sbin" NIX_CONFIG="$NIX_CONFIG" "$system/sw/bin/darwin-rebuild" switch --flake "$OMNI_DIR#$HOST"
-  run rm -f "$system"
 }
 
 wallpaper() {
@@ -322,8 +309,7 @@ done_notice() {
     Now:
       1. Open a new terminal (Ghostty), so the new shell and PATH load.
       2. Log out and in once.
-      3. Tailscale: sudo tailscale up --ssh --accept-routes --hostname=$HOST --advertise-tags=tag:$HOST
-      4. The rest: $OMNI_DIR/docs/bootstrap.md, "After the first switch".
+      3. Follow "After the first switch" in $OMNI_DIR/docs/bootstrap.md.
 EOF
 }
 
@@ -361,6 +347,12 @@ main() {
   printf '\n'
   ask "Start? This installs Lix and Homebrew and changes system settings." || die "stopped, nothing changed."
 
+  if [ "$DRY_RUN" -eq 1 ]; then
+    workdir="<temporary-directory>"
+  else
+    workdir=$(mktemp -d "${TMPDIR:-/tmp}/omni.XXXXXXXX")
+    trap 'rm -f "$workdir/managed" "$workdir/lix-installer.sh" "$workdir/system"; rmdir "$workdir"' EXIT
+  fi
   host_names
   xcode_tools
   lix
@@ -369,7 +361,7 @@ main() {
   internal_ca
   first_switch
   wallpaper
-  done_notice
+  if [ "$DRY_RUN" -eq 0 ]; then done_notice; fi
 }
 
 main "$@"

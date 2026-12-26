@@ -17,9 +17,10 @@ is missing, clones omni to `~/Projects/omni`, trusts the internal CA
 nix-darwin that `flake.lock` pins. Each step is skipped when it is done, so a
 re-run is safe. `--dry-run` prints the commands without running them.
 
-From then on, from anywhere: `nh darwin switch`.
+Preview with `sh install.sh anti --dry-run`. The preview skips machine
+and network checks. For later updates, run `nh darwin switch`.
 
-After the first switch, by hand:
+### After the first switch
 
 1. Open Ghostty; log out and in once (Finder and trackpad apply then).
 2. Tailscale (the open-source tailscaled, no app):
@@ -33,14 +34,13 @@ After the first switch, by hand:
 5. Check the internal CA: `security verify-cert -c ~/Projects/omni/certs/internal-ca.crt`.
 6. atuin logs in from sops at the switch: check `atuin status`.
 7. Sign in to `gh`. In Rex, select `devil` for personal work or `ai` for agent sessions.
-8. Model access: use the configured API providers. The Claude subscription
-   ended. Keep personal trial logins out of unattended workers.
+8. Check the [configured providers](../modules/features/opencode.nix).
 
-New machine with a new age key instead of the shared one: `secrets/README.md`.
+For a new age identity, see [secret management](../secrets/README.md).
 
 ## vm: the microvm test bed
 
-Run it on a NixOS host, for example the OrbStack NixOS VM.
+Use an `aarch64-linux` host, for example NixOS in OrbStack on anti.
 
 ```nu
 git clone https://knot.0xbf.ch/0xbf.ch/omni ~/Projects/omni
@@ -54,15 +54,5 @@ so inside the vm: clone omni, `nh os switch .#vm`. Iterate on the host,
 
 ## devil: the VSOS VM
 
-devil is a NixOS VM on VSOS (Proxmox at ETH). Install and Tailscale first
-start: [devil.md](devil.md). After that, `nh os switch .#devil` in the VM.
-
-Access is tailnet only. There is no sshd.
-
-- SSH: Tailscale SSH on the node `devil` (`ssh bf@devil`, `ssh ai@devil`).
-  No key: the tailnet policy admits bf's own devices. Zed remote and ish use
-  it too.
-- Rex: the login server on devil (`rex -S devil`, `rex -S ai`). Fallback:
-  `ssh://devil`, `ssh://ai@devil`. See [ai.md](ai.md).
-- anti runs Tailscale SSH too (`ssh anti`, `ssh://anti`).
-- Break-glass: the VSOS serial console, `ssh devil@sshportal.sos.ethz.ch`.
+Follow the [installation and recovery guide](devil.md).
+Check [Rex and SSH access](ai.md#access-from-anti) from anti.
