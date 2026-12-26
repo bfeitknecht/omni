@@ -22,6 +22,7 @@ in
       "ghostty"
       "rex-app"
       "opencode-desktop"
+      "anomaly-hex"
       "orbstack"
       "utm"
       "saffsanity/sill/sill"
