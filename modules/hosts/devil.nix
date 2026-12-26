@@ -165,12 +165,6 @@ in
       };
       nix.settings.auto-optimise-store = true;
 
-      # Leave memory for tailscaled and recovery shells during large Nix evaluations.
-      # Keep the user slice template and limit only UID 1001.
-      systemd.slices."user-1001" = {
-        overrideStrategy = "asDropin";
-        sliceConfig.MemoryMax = "5G";
-      };
     };
 
   flake.modules.homeManager.devil = {

@@ -111,10 +111,7 @@ that exist.
 - On devil, agents run as the account `ai`: its own home, keys and Rex server. It
   cannot read my home (`/home/bf`), use my Rex sessions or reach anti. My repositories
   come to it as git clones.
-- On `ai@devil`, only the parent agent runs builds, tests, linters and Nix
-  evaluations. Run one at a time with `agent-check`, for example
-  `agent-check just check`. Do not run `deadcode` on devil. If the scope is busy
-  or a check exceeds its limit, report it. Never bypass the guard.
+- On devil, run memory-intensive checks one at a time. Leave room for SSH.
 - My shells: nushell (interactive), zsh (login). Your own commands run in bash; that is
   fine. Write commands for me in nushell.
 - My shell history is in atuin. To find how I did something before:
