@@ -37,8 +37,8 @@ open secrets/secrets.sops.yaml | get sops.age.enc | each { $in | age-inspect --j
 
 The account `ai` has its own age key (`/home/ai/.config/sops/age/keys.txt`)
 and its own file, `secrets/ai.sops.yaml`, encrypted to ai's key and to bf's.
-ai cannot read `secrets.sops.yaml`. Home Manager reads `ai.sops.yaml` once
-the file exists (`features/agent.nix`).
+The [agent module](../modules/features/agent.nix) uses only this file.
+The key for `ai` cannot decrypt `secrets.sops.yaml`.
 
 ## Gotchas
 

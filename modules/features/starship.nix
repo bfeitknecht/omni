@@ -1,4 +1,3 @@
-# the prompt; specification: docs/starship.md
 {
   flake.modules.homeManager.default =
     {
@@ -10,11 +9,6 @@
     {
       programs.starship =
         let
-          # starship interpolates ${count}-style variables in format strings;
-          # built by concatenation so nix ${ interpolation stays out of the way
-          count = "$" + "{count}";
-          ahead = "$" + "{ahead_count}";
-          behind = "$" + "{behind_count}";
           # compact in Zed and Rex (Rex blocks set REX_BLOCK)
           fullPrompt = ''[[ -z "$ZED_TERM" && -z "$REX_BLOCK" && "$TERM" != *rex* ]]'';
           shell = [
@@ -43,7 +37,6 @@
               threshold = 1;
             };
             status = {
-              # off by default in starship: without this [ERR] never shows
               disabled = false;
               format = ''\[$status\]($style)'';
               style = "bold red";
@@ -62,26 +55,22 @@
             git_status = {
               format = "( $all_status)( $ahead_behind)";
               up_to_date = "=";
-              # ahead and behind know only ${count}; ${ahead_count} and
-              # ${behind_count} exist in diverged alone (behind showed a bare <)
-              ahead = ">" + count;
-              behind = "<" + count;
-              diverged = ">" + ahead + "<" + behind;
-              untracked = "%" + count;
-              # a literal $ must be escaped (\$) in a starship format string;
-              # "$${count}" failed to parse and hid the stash count
-              stashed = "\\$" + count;
-              conflicted = "!" + count;
-              modified = "*" + count;
-              staged = "+" + count;
-              deleted = "-" + count;
-              renamed = "~" + count;
+              ahead = ">\${count}";
+              behind = "<\${count}";
+              diverged = ">\${ahead_count}<\${behind_count}";
+              untracked = "%\${count}";
+              stashed = "\\$\${count}";
+              conflicted = "!\${count}";
+              modified = "*\${count}";
+              staged = "+\${count}";
+              deleted = "-\${count}";
+              renamed = "~\${count}";
             };
             custom.prompt = {
               description = "The left prompt (conditional)";
               format = "$output";
               when = fullPrompt;
-              command = ''printf '%s@%s:%s' "$USER" "$HOST" '' + "\"\${PWD/#$HOME/~}\"";
+              command = ''printf '%s@%s:%s' "$USER" "$HOST" "''${PWD/#$HOME/~}"'';
               inherit shell;
             };
             custom.time = {

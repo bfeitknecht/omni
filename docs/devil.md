@@ -1,13 +1,11 @@
 # devil
 
-devil is a plain NixOS VM on VSOS (SOSETH, Proxmox at ETH), outside the cluster since
-2026-12-16. Host config: `modules/hosts/devil.nix`. VM: 4 vCPU, 8 GB RAM, 64 GB SSD
-(`sda`), 512 MB swap disk (`sdb`), UEFI, static `192.33.91.34/24` and
-`2001:67c:10ec:49c3::8b/118`. Serial console: `ssh devil@sshportal.sos.ethz.ch` (key
-`~/.ssh/vsos` from sops, registered in vmwiz; `features/ssh.nix` sets it).
+If Tailscale fails, run `ssh devil@sshportal.sos.ethz.ch` on anti.
+Select **Attach**. Register the [VSOS key](../modules/features/ssh.nix) in vmwiz first.
 
-Commands are nushell. The migration off the Kata devil on rzbl (2026-12-16) is in git
-history.
+The VSOS VM at ETH has 4 vCPUs, 8 GiB of RAM, a 64 GB system disk and
+a 512 MB swap disk. See the [host module](../modules/hosts/devil.nix)
+for the UEFI disk layout and static addresses.
 
 ## Reinstall
 
@@ -31,7 +29,8 @@ installs `devil` and reboots. Run it from an x86_64 Nix machine that holds devil
    mkdir ($x | path join home/bf/.config/sops/age)
    cp ~/.config/sops/age/keys.txt ($x | path join home/bf/.config/sops/age/keys.txt)
    nix run github:nix-community/nixos-anywhere -- --flake .#devil --target-host debian@devil.vsos.ethz.ch -i ~/.ssh/vsos-install --extra-files $x --chown /home/bf 1000:100
-   rm -r $x; rm ~/.ssh/vsos-install ~/.ssh/vsos-install.pub
+   rm --permanent --recursive $x
+   rm --permanent ~/.ssh/vsos-install ~/.ssh/vsos-install.pub
    ```
 3. Watch the reboot on the serial console: `ssh devil@sshportal.sos.ethz.ch`, option "Attach".
 
@@ -56,6 +55,4 @@ Serve config is per hostname: after a rename, `sudo tailscale serve reset`, then
   `10.10.20.128:443` (`*.internal`) and AGH `10.10.20.153:53` (split DNS), nothing else.
 - infra ns `devil` and `rbac.yaml` hold ai's cluster access (`ai-token`, omni
   `ai.sops.yaml`). Do not delete the namespace.
-- ai (uid 1001) has `MemoryMax=5G` on `user-1001.slice`. On 2026-12-18 an ai `nix eval`
-  took all RAM and swap, tailscaled starved, and devil needed a forced reboot.
-- Left for bf: restic backup of `/home` (Garage key in omni sops).
+- Check [agent access](ai.md) after the first boot.

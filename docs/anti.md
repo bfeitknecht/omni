@@ -29,7 +29,7 @@ The native menu bar shows on the desktop and hides in full screen.
   the move); dinky leaves floating windows alone — drag and size them by
   hand. Focus the open one and run `dinky layout floating` once to float it
   now.
-- The workspaces, gaps, rules and keys are in `features/apple.nix`; dinky
+- The workspaces, gaps, rules and keys are in [apple.nix](../modules/features/apple.nix); dinky
   reloads the config when the switch retargets the link.
 - JUMP: press ⌘⇧Space in the active window. Type a label to click or press
   Esc to cancel. Apps keep ⌘⇧F and ⌘⇧J. On macOS 26 or later, open JUMP
@@ -39,14 +39,14 @@ The native menu bar shows on the desktop and hides in full screen.
   before typing JUMP labels. Exclude Zed, Rex and Ghostty in kindaVim
   so Zed and Neovim handle their own Vim keys.
 - Vorssaint: the menu bar toolkit (volume mixer, system monitor, clipboard
-  history, snippets). `features/vorssaint.nix` owns the settings. The app
+  history). [vorssaint.nix](../modules/features/vorssaint.nix) owns the settings. The app
   applies them at every launch, so a change in the app lasts until it quits.
   Settings that the file does not list stay in the app. To keep a change,
   export the settings
   (`/Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings /tmp/vorssaint.plist`)
   and copy the value to the file. omni is public: no snippets, no device ids.
-- Rex: sessions, tabs and panes over Tailscale (`rex hosts`, `rex new`; the
-  agent skill: `rex __internal skill`). Turn on copy on selection once in
+- [Rex](ai.md#access-from-anti): sessions, tabs and panes over Tailscale
+  (`rex hosts`, `rex new`). Turn on copy on selection once in
   Settings > Terminal > Selection. Nix cannot set it: `rex.set` covers only
   the resume rules.
 - The wallpaper: the NULL HEIC from apex `brand/`. install.sh sets it once.
@@ -59,7 +59,7 @@ The native menu bar shows on the desktop and hides in full screen.
 ## XDG: what stays in ~
 
 Everything that can move lives under `~/.config`, `~/.cache`, `~/.local`
-(`features/xdg.nix`). These stay, because the tool has no setting for it
+([xdg.nix](../modules/features/xdg.nix)). These stay, because the tool has no setting for it
 or must find them before any config is read:
 
 | Path                                  | Why                                                                   |
@@ -73,8 +73,3 @@ or must find them before any config is read:
 | `.orbstack` (anti)                    | OrbStack's own state; `.docker` stays too (OrbStack's docker context) |
 | `Library`, `.Trash`                   | macOS                                                                 |
 | `.nix-profile`, `.nix-defexpr` (anti) | the lix installer owns `/etc/nix/nix.conf`; bf is not trusted         |
-
-After a switch, move or delete the old copies by hand: `~/.vibe` to
-`~/.config/vibe`; delete `~/.kube/cache`, `~/.npm`, `~/.atuin`,
-devil's `~/.nix-defexpr` and `~/.nix-profile`, and its stale `~/.terminfo` (devil has
-ghostty's terminfo system-wide).
