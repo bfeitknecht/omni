@@ -49,14 +49,9 @@ in
           EnableTiledWindowMargins = true;
         };
 
-        # The lock screen without the large clock. Not verified on macOS 26
-        # (the key is from Sonoma). If the clock stays: System Settings >
-        # Wallpaper > Clock Appearance > Show large clock: Never.
         CustomSystemPreferences."/Library/Preferences/com.apple.loginwindow".UsesLargeDateTime = false;
 
         finder = {
-          # Finder > Quit (Cmd-Q): a quit Finder leaves Cmd-Tab and the Dock
-          # dot. Read at Finder start: after the first switch, log out once.
           QuitMenuItem = true;
           CreateDesktop = false;
           ShowPathbar = true;
@@ -120,10 +115,10 @@ in
       };
       system.defaults.CustomUserPreferences."com.apple.Siri".StatusMenuVisible = false;
 
-      # GUI apps (Zed and its agent servers) start from launchd, not from a
-      # shell: give them the XDG locations of features/xdg.nix too.
+      # GUI apps start outside the login shell.
       launchd.user.envVariables = lib.getAttrs [
         "SHELL"
+        "CARGO_HOME"
         "KUBECONFIG"
         "KUBECACHEDIR"
         "NPM_CONFIG_CACHE"
@@ -182,8 +177,6 @@ in
       ];
     in
     {
-      # NULL wallpaper (apex, packages/wallpaper.nix): one light/dark HEIC, macOS swaps
-      # it with the appearance. install.sh sets it once (no plain setting exists).
       home.file = {
         "Pictures/Wallpapers/NULL.heic".source =
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.wallpaper;
@@ -192,27 +185,17 @@ in
         ".hushlogin".text = "";
       };
 
-      # dinky's config (it reloads on save). Only keys from dinky's docs:
-      # an unknown key makes dinky keep the previous config.
       xdg.configFile."dinky/dinky.toml".text = ''
         #:schema https://dinky.rodeo/schemas/dinky.json
         workspaces = ${toString workspaces}
 
-        # only the right Option key drives dinky; the left one still types
-        # the Swiss German characters (@, [, ], {, }, |)
         [modifiers]
         alt = 'right'
 
-        # one app per workspace: a lone window fills the workspace, with a
-        # little air so dinky's window borders don't clip at the screen
-        # edges or hide behind the notch
         [gaps]
         inner = 0
         outer = 6
 
-        # the border ring draws over the window (click-through): the
-        # focused window gets a red ring that reads on light and dark;
-        # the background windows' ring is fully transparent (invisible)
         [borders]
         order = 'above'
         active-color = '#ff0000'
@@ -229,22 +212,15 @@ in
             "'move-window-to-workspace ${toString r.workspace}'"
         }
       '') appWorkspaces
-      # dinky's default bindings, trimmed to this setup: right Option, 5
-      # workspaces. fullscreen fills the workspace; it is not macOS's
-      # full screen. Every key and command: https://dinky.rodeo/configuration/
       + ''
 
         [mode.main]
-        alt-1 = 'workspace 1'
-        alt-2 = 'workspace 2'
-        alt-3 = 'workspace 3'
-        alt-4 = 'workspace 4'
-        alt-5 = 'workspace 5'
-        alt-shift-1 = 'move-window-to-workspace 1'
-        alt-shift-2 = 'move-window-to-workspace 2'
-        alt-shift-3 = 'move-window-to-workspace 3'
-        alt-shift-4 = 'move-window-to-workspace 4'
-        alt-shift-5 = 'move-window-to-workspace 5'
+      ''
+      + lib.concatMapStrings (i: ''
+        alt-${toString i} = 'workspace ${toString i}'
+        alt-shift-${toString i} = 'move-window-to-workspace ${toString i}'
+      '') (lib.range 1 workspaces)
+      + ''
         alt-tab = 'workspace-back-and-forth'
         alt-h = 'focus left'
         alt-j = 'focus down'
