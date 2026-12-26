@@ -31,6 +31,9 @@ The native menu bar shows on the desktop and hides in full screen.
   now.
 - The workspaces, gaps, rules and keys are in [apple.nix](../modules/features/apple.nix); dinky
   reloads the config when the switch retargets the link.
+- Hex: hold Fn (Globe) to dictate. Release it to paste. Right Option
+  stays free for dinky. Restart macOS after the first switch to disable
+  the system Globe action.
 - JUMP: press ⌘⇧Space in the active window. Type a label to click or press
   Esc to cancel. Apps keep ⌘⇧F and ⌘⇧J. On macOS 26 or later, open JUMP
   once. If macOS blocks it, select Privacy & Security > Open Anyway.

@@ -15,6 +15,14 @@
       ...
     }:
     let
+      hexSettings = pkgs.writeText "hex-shortcuts.json" (
+        builtins.toJSON {
+          dictation_hotkey = "fn";
+          shortcut_mode = "hold";
+          double_tap_lock = false;
+          double_tap_only = false;
+        }
+      );
       deadKeys = [
         {
           key = "equal_sign"; # ^
@@ -164,6 +172,16 @@
       );
     in
     {
+      # Hex owns its settings file. Apply only the dictation shortcuts.
+      home.activation.hex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        hex=/Applications/Hex.app/Contents/MacOS/hex
+        if [[ -x "$hex" ]]; then
+          run "$hex" settings apply ${hexSettings}
+        else
+          echo "After installing Hex, run: hex settings apply ${hexSettings}"
+        fi
+      '';
+
       # after linkGeneration: it removes the old store link
       home.activation.karabiner = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         run install -D -m 600 ${karabiner} "${config.xdg.configHome}/karabiner/karabiner.json"

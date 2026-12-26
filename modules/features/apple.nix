@@ -12,6 +12,9 @@ in
       };
 
       system.defaults = {
+        # Hex uses Fn for dictation.
+        hitoolbox.AppleFnUsageType = "Do Nothing";
+
         # macOS adds Finder and Trash to this list.
         dock = {
           autohide = true;
