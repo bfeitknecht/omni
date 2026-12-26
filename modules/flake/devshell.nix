@@ -18,7 +18,7 @@
     {
       devShells.default = pkgs.mkShellNoCC {
         packages = with pkgs; [
-          # nil links libnixexpr -- take the lix-built one
+          deadnix
           lixPackageSets.stable.nil
           treefmt
           just
