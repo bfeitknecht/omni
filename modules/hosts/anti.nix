@@ -43,7 +43,7 @@ in
       "whatsapp"
       "signal"
       "discord"
-      ## rice: the tiler and the vim motions
+      ## rice
       "sylvanfranklin/raymarch/raymarch"
       "mikker/tap/dinky"
       "kindavim"
