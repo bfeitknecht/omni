@@ -16,7 +16,7 @@ installs `devil` and reboots. Run it from an x86_64 Nix machine that holds devil
 1. A one-time SSH key on the install machine, allowed on the VM through anti:
    ```nu
    # install machine (bf)
-   ssh-keygen -t ed25519 -N "" -f ~/.ssh/vsos-install -C vsos-install
+   ssh-keygen -t ecdsa -b 384 -N "" -f ~/.ssh/vsos-install -C vsos-install
    cat ~/.ssh/vsos-install.pub
    # anti: paste the line from above in place of KEY
    "KEY" | ssh debian@devil.vsos.ethz.ch 'cat >> ~/.ssh/authorized_keys'
