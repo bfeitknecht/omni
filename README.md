@@ -12,7 +12,8 @@ manages the user accounts. Only the owner activates changes.
 ## Change a feature
 
 1. Edit the [feature](modules/features/). Keep its system and home settings
-   together. For example, see the [shell prompt](modules/features/starship.nix).
+   together. See the [Starship specification](docs/starship.md) and
+   [prompt configuration](modules/features/starship.nix).
 2. Use `default` for all hosts of a class. For an optional feature, import
    it from the [host](modules/hosts/). The [host builder](modules/flake/hosts.nix)
    uses the same modules for embedded and standalone homes.
