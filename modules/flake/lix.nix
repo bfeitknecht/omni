@@ -3,9 +3,7 @@ let
   inherit (config.flake.overlays) lix;
 in
 {
-  # Bind the nix-ecosystem tools to lixPackageSets.stable variants. nixos-rebuild-ng,
-  # nix-direnv and nil must stay out: binding them forces the lix scope during config
-  # eval -- infinite recursion. (nixos-rebuild-ng is re-bound by installer-tools anyway.)
+  # Select nil and nix-direnv at their call sites to avoid overlay recursion.
   flake.overlays.lix =
     _final: prev:
     lib.genAttrs [

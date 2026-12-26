@@ -1,10 +1,16 @@
 {
   flake.modules.homeManager.default =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       programs.direnv = {
         enable = true;
         nix-direnv.enable = true;
+        nix-direnv.package = pkgs.lixPackageSets.stable.nix-direnv;
         # HM's nushell hook redirects to /dev/stderr; when stderr is a pipe
         # (Zed's remote terminal) nushell cannot open it. Own hook below.
         enableNushellIntegration = false;

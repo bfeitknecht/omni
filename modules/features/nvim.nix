@@ -51,9 +51,7 @@ let
         };
         globals.mapleader = " ";
 
-        # nvf pins snacks 2.31.0, which calls the vim.uri_* functions that
-        # 0.13 deprecates; nixpkgs has 2.32.0 (vim.uri). Remove when nvf
-        # pins 2.32.0 or newer.
+        # nvf pins Snacks 2.31, which uses deprecated URI functions.
         pluginOverrides.snacks-nvim = pkgs.vimPlugins.snacks-nvim;
 
         # Use the same ANSI indices as the shells for contrast in both themes.
@@ -103,26 +101,20 @@ let
           -- no intro screen
           vim.opt.shortmess:append("I")
 
-          -- Linux without a display (devil over SSH, Rex): the clipboard goes
-          -- to the terminal on the client (OSC 52), and `gx` opens on the
-          -- client through Rex. Paste reads nvim's own register: an OSC 52
-          -- read waits for the terminal, and many terminals ask or refuse.
-          -- Paste from the client clipboard with the terminal (cmd+v).
+          -- Keep puts local. A terminal can refuse OSC 52 reads.
           if vim.fn.has("linux") == 1 and not os.getenv("DISPLAY") and not os.getenv("WAYLAND_DISPLAY") then
+            if vim.fn.executable("rex") == 1 then
+              vim.env.PATH = vim.env.PATH .. ":${pkgs.writeShellScriptBin "xdg-open" ''exec rex open -- "$@"''}/bin"
+            end
             local osc52 = require("vim.ui.clipboard.osc52")
             local function paste()
-              return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+              return { vim.fn.getreg("", 1, true), vim.fn.getregtype("") }
             end
             vim.g.clipboard = {
               name = "OSC 52",
               copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
               paste = { ["+"] = paste, ["*"] = paste },
             }
-            if vim.fn.executable("rex") == 1 then
-              vim.ui.open = function(path)
-                return vim.system({ "rex", "open", path }), nil
-              end
-            end
           end
         '';
 
@@ -177,9 +169,8 @@ let
         lsp = {
           enable = true;
           formatOnSave = true;
-          # nvf's rust-analyzer root_dir runs `rustc --print sysroot` when
-          # this is unset, and fails without rustc on PATH (no dev shell).
-          # "discover" is rust-analyzer's own default.
+          servers.nil.cmd = lib.mkForce [ (lib.getExe pkgs.lixPackageSets.stable.nil) ];
+          # Let rust-analyzer find the sysroot outside a Rust shell.
           servers.rust-analyzer.settings.rust-analyzer.cargo.sysroot = "discover";
         };
         treesitter = {
