@@ -79,6 +79,16 @@ work and for GUI apps that start a local agent.
 - Do not start a separate `opencode serve`: it makes a new password at each
   start.
 
+## Resource limits
+
+On devil, run heavy commands as `ai` with `agent-check`, for example
+`agent-check just check`. All sessions share one scope. A second check fails
+while the first runs. The scope allows 2500 MiB of RAM, no swap and two CPUs.
+This leaves room for SSH and OpenCode under the 5 GiB account limit.
+The scope covers the command and its children. It cannot limit work that a
+separate daemon runs. Go tools also get a soft 1500 MiB heap target and two
+execution threads by default.
+
 ## Switches
 
 `nh os switch` needs root, so only bf runs it. ai changes the flake and

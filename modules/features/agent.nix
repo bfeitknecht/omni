@@ -165,6 +165,24 @@ in
             sops.defaultSopsFile = lib.mkIf (builtins.pathExists aiSopsFile) aiSopsFile;
           }
           {
+            # Keep Go tools small even outside agent-check.
+            home.sessionVariables = {
+              GOMEMLIMIT = "1500MiB";
+              GOMAXPROCS = "2";
+            };
+
+            # A fixed scope name excludes concurrent checks across sessions.
+            home.packages = [
+              (pkgs.writeShellApplication {
+                name = "agent-check";
+                text = ''
+                  export GOMEMLIMIT=1500MiB GOMAXPROCS=2
+                  exec ${pkgs.systemd}/bin/systemd-run --user --scope --unit=agent-check \
+                    --collect -p MemoryMax=2500M -p MemorySwapMax=0 -p CPUQuota=200% -- "$@"
+                '';
+              })
+            ];
+
             # Start the shared service before the first CLI session. A separate
             # `opencode serve` would generate a new password on every start.
             # See docs/ai.md for pairing and hosts/devil.nix for Tailscale Serve.
