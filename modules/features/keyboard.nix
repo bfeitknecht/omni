@@ -15,12 +15,14 @@
       ...
     }:
     let
-      hexSettings = pkgs.writeText "hex-shortcuts.json" (
+      hexSettings = pkgs.writeText "hex-settings.json" (
         builtins.toJSON {
           dictation_hotkey = "fn";
           shortcut_mode = "hold";
           double_tap_lock = false;
           double_tap_only = false;
+          # Open the microphone only while Fn is held: no orange dot when idle.
+          release_microphone_while_idle = true;
         }
       );
       deadKeys = [
@@ -172,7 +174,7 @@
       );
     in
     {
-      # Hex owns its settings file. Apply only the dictation shortcuts.
+      # Hex owns its settings file. Apply only these dictation settings.
       home.activation.hex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         hex=/Applications/Hex.app/Contents/MacOS/hex
         if [[ -x "$hex" ]]; then
