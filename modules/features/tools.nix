@@ -29,6 +29,7 @@
     # like cat and the pager (theme.nix: bat in ANSI colours).
     programs.yazi = {
       enable = true;
+      plugins.piper = pkgs.yaziPlugins.piper;
       enableZshIntegration = true;
       enableNushellIntegration = true;
       settings.plugin.prepend_previewers = [
