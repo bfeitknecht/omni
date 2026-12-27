@@ -47,11 +47,13 @@ in
       security.pki.certificateFiles = [ ../../certs/internal-ca.crt ];
 
       # Serve the ai user service on the tailnet port allowed for tag:devil.
-      # Retry at boot until tailscaled has an identity. Serve stores routes
-      # by hostname. After a rename, reset Serve and restart both Serve units.
+      # Wait for a tailnet address. Only one unit should update Serve at a time.
       systemd.services.tailscale-serve-opencode = {
         description = "Expose ai's opencode serve via Tailscale Serve on 443";
-        after = [ "tailscaled.service" ];
+        after = [
+          "tailscaled.service"
+          "rex-tailscale-serve.service"
+        ];
         wants = [ "tailscaled.service" ];
         wantedBy = [ "multi-user.target" ];
         startLimitIntervalSec = 0;
@@ -60,6 +62,7 @@ in
           RemainAfterExit = true;
           Restart = "on-failure";
           RestartSec = 5;
+          ExecStartPre = "${pkgs.tailscale}/bin/tailscale wait --timeout=30s";
           ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=443 http://127.0.0.1:49375";
         };
       };
