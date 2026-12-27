@@ -49,10 +49,9 @@ GitHub token limits `gh` API access only. `agent allow` is obsolete.
 
 ## Cluster access
 
-**The default `view` context can write.** The `ai-operate` role allows
-patches to workloads and Flux objects across namespaces. Kubernetes cannot
-limit those patches to restart and reconcile annotations. Keep this
-context out of unattended jobs.
+The default `view` context only reads the cluster and queries Prometheus.
+A restart, `flux reconcile` or any other change needs the `admin` context.
+Keep that context out of unattended jobs.
 
 - To revoke the default token, remove the `ai-token` Secret in the
   `devil` namespace in infra.
