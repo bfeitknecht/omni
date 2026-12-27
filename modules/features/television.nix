@@ -1,8 +1,19 @@
 {
   flake.modules.homeManager.default =
-    { lib, ... }:
+    { lib, pkgs, ... }:
     {
-      programs.television.enable = true;
+      programs.television = {
+        enable = true;
+        # nixpkgs looks for the man page in the wrong directory. Fixed in
+        # nixpkgs 269d1c39d: remove this when nixos-unstable has it.
+        package = pkgs.television.overrideAttrs (old: {
+          postInstall =
+            let
+              target = "target/${pkgs.stdenv.hostPlatform.rust.cargoShortTarget}";
+            in
+            lib.replaceStrings [ "${target}/assets/" ] [ "${target}/release/assets/" ] old.postInstall;
+        });
+      };
 
       # nix-search-tv: a prebuilt index over nixpkgs, home-manager, NixOS,
       # darwin and NUR; feeds television's `tv nix` channel
