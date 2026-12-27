@@ -140,6 +140,30 @@ in
     };
 
   flake.modules.homeManager.user.programs.nushell.extraConfig = ''
+    def "agent history" [] {
+      let history = (^sudo -iu ai nu -n ${./ai/history.nu} | from json)
+      # Atuin returns status 1 and [] when there are no matches.
+      let result = (^atuin search --filter-mode global --author opencode --style json -- "" | complete)
+      if $result.exit_code != 0 and ($result.stdout | str trim) != "[]" {
+        error make {msg: $result.stderr}
+      }
+      let saved = ($result.stdout | from json | each {|entry| $entry.command })
+      mut count = 0
+      for cmd in $history {
+        if ($cmd | describe) != "string" or ($cmd | is-empty) or $cmd in $saved { continue }
+        # Pass command text as data. Keep it out of the process arguments.
+        let id = (with-env { ATUIN_COMMAND_LINE: $cmd } {
+          ^atuin history start --author opencode --author-kind agent --command-from-env | str trim
+        })
+        if ($id | is-not-empty) {
+          ^atuin history end --exit 0 $id
+          $count += 1
+        }
+      }
+      print $"Imported ($count) OpenCode commands"
+      ^atuin sync
+    }
+
     def "agent pair" [] {
       let cmd = [opencode pair --url https://devil.tailac5960.ts.net]
       if ("/home/ai" | path exists) { ^sudo -iu ai ...$cmd } else { ^ssh ai@devil ...$cmd }

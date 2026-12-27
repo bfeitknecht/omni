@@ -13,6 +13,13 @@ they stay in a local database of `ai`, because `ai` has no key for the history
 of bf. Show them with
 `with-env { ATUIN_SESSION: (atuin uuid) } { atuin search --author opencode -- '' }`.
 
+Run `agent history` in Nushell as `bf@devil` to import commands from retained
+OpenCode sessions. This includes calls that Claude made through OpenCode.
+The command skips failed and background calls. It adds each new command once
+with the `opencode` author and applies the Atuin filters of `bf`. Atuin records
+the import time and directory. It then syncs the history of `bf`. Run the
+command again to import later sessions. `ai` has no access to that history.
+
 ## Access from anti
 
 Keep anti on the tailnet as a user device. Tagged devices do not supply
