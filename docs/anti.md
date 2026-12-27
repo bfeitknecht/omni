@@ -35,6 +35,7 @@ The native menu bar shows on the desktop and hides in full screen.
   stays free for dinky. The microphone opens only while you hold Fn, so
   wait a moment before you speak. Restart macOS after the first switch to disable
   the system Globe action.
+  Hex has no Dock or menu bar icon: open Hex from Spotlight for its settings.
 - JUMP: press ⌘⇧Space in the active window. Type a label to click or press
   Esc to cancel. Apps keep ⌘⇧F and ⌘⇧J. On macOS 26 or later, open JUMP
   once. If macOS blocks it, select Privacy & Security > Open Anyway.

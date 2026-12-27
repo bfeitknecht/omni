@@ -23,6 +23,9 @@
           double_tap_only = false;
           # Open the microphone only while Fn is held: no orange dot when idle.
           release_microphone_while_idle = true;
+          # Without a Dock icon, Hex also stays out of Cmd-Tab.
+          show_dock_icon = false;
+          "labs.hide_menu_bar_icon" = true;
         }
       );
       deadKeys = [
@@ -174,7 +177,7 @@
       );
     in
     {
-      # Hex owns its settings file. Apply only these dictation settings.
+      # Hex owns its settings file. Apply only these settings.
       home.activation.hex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         hex=/Applications/Hex.app/Contents/MacOS/hex
         if [[ -x "$hex" ]]; then
