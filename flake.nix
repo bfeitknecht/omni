@@ -41,10 +41,6 @@
       url = "github:saffsanity/homebrew-sill";
       flake = false;
     };
-    homebrew-raymarch = {
-      url = "github:SylvanFranklin/homebrew-raymarch";
-      flake = false;
-    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -244,22 +244,6 @@
         "type": "github"
       }
     },
-    "homebrew-raymarch": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1798235283,
-        "narHash": "sha256-wvGNYaUOIi0g72qAOlEenwqV7E4EVspzp7crLMBua7U=",
-        "owner": "SylvanFranklin",
-        "repo": "homebrew-raymarch",
-        "rev": "dfd911fc47cb7286955332ce310222599c8cafdc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "SylvanFranklin",
-        "repo": "homebrew-raymarch",
-        "type": "github"
-      }
-    },
     "homebrew-sill": {
       "flake": false,
       "locked": {
@@ -480,7 +464,6 @@
         "homebrew-core": "homebrew-core",
         "homebrew-dinky": "homebrew-dinky",
         "homebrew-jump": "homebrew-jump",
-        "homebrew-raymarch": "homebrew-raymarch",
         "homebrew-sill": "homebrew-sill",
         "import-tree": "import-tree",
         "microvm": "microvm",

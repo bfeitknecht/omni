@@ -21,7 +21,6 @@ in
           "alvaldes/homebrew-tap" = inputs.homebrew-jump;
           "mikker/homebrew-tap" = inputs.homebrew-dinky;
           "saffsanity/homebrew-sill" = inputs.homebrew-sill;
-          "sylvanfranklin/homebrew-raymarch" = inputs.homebrew-raymarch;
         };
       };
 

@@ -43,8 +43,8 @@ provider changes with `infra/ROADMAP.md` under **PQ rotation**.
       login only. Check each route and fallback before use.
 - [ ] Test one prompt from each client on anti and devil. Check gateway usage.
       Then retire the old provider keys and finish [rotation](secrets/README.md).
-- [ ] Check Raymarch support for the gateway. Compare the ChatGPT and Gemini
-      trials before renewal. Review classifier routing later.
+- [ ] Compare the ChatGPT and Gemini trials before renewal. Review classifier
+      routing later.
 - [ ] Revisit [Pots](docs/pots.md) after supervised trials. Start Home Assistant
       access with read permissions only.
 

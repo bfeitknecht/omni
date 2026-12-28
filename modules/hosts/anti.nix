@@ -44,7 +44,6 @@ in
       "signal"
       "discord"
       ## rice
-      "sylvanfranklin/raymarch/raymarch"
       "mikker/tap/dinky"
       "kindavim"
       "alvaldes/tap/jump"
