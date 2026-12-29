@@ -1,11 +1,12 @@
-# List commands.
+# The commands for this repository.
+
+# List the recipes
 default:
     @just --list
 
-# Format sources. Use --check to report differences.
-[positional-arguments]
+# Format every file (treefmt.toml). `just fmt --check` only reports.
 fmt *flags:
-    @if [ "$#" -eq 1 ] && [ "$1" = "--check" ]; then treefmt --ci; else treefmt "$@"; fi
+    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
 
 # Check shell scripts and unused Nix bindings.
 lint:
@@ -18,5 +19,5 @@ test:
     nix flake check --all-systems --no-build --no-write-lock-file
     nix eval --no-write-lock-file --raw .#darwinConfigurations.anti.system.drvPath >/dev/null
 
-# Run all local checks.
+# Everything: format check, lint, tests
 check: (fmt "--check") lint test
