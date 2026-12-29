@@ -32,3 +32,7 @@ manages the user accounts. Only the owner activates changes.
 | Update only bf's home           | `nh home switch`       |
 
 [Secret management](secrets/README.md) · [Open work](ROADMAP.md)
+
+## License
+
+[MIT](LICENSE).

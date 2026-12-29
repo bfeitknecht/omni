@@ -1,17 +1,13 @@
 # The commands for this repository.
 
-# List the recipes
+# List the commands
 default:
     @just --list
 
-# Format every file (treefmt.toml). `just fmt --check` only reports.
-fmt *flags:
-    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
-
-# Check shell scripts and unused Nix bindings.
-lint:
-    shellcheck install.sh
-    deadnix --fail flake.nix modules
+# Format every file (treefmt.toml). --check only reports.
+[arg("check", long, value="--ci")]
+fmt check="":
+    treefmt {{ check }}
 
 # Preview bootstrap and evaluate all platforms without activation.
 test:
@@ -19,5 +15,10 @@ test:
     nix flake check --all-systems --no-build --no-write-lock-file
     nix eval --no-write-lock-file --raw .#darwinConfigurations.anti.system.drvPath >/dev/null
 
-# Everything: format check, lint, tests
-check: (fmt "--check") lint test
+# Everything CI runs: format, lint, tests
+check: (fmt "--ci") _lint test
+
+# Check shell scripts and unused Nix bindings.
+_lint:
+    shellcheck install.sh
+    deadnix --fail flake.nix modules

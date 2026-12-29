@@ -2,15 +2,16 @@
   perSystem =
     { pkgs, ... }:
     let
-      # One formatter per file type (treefmt.toml). `nix fmt` and Zed's format
-      # on save both run this, so the output is the same.
+      # One formatter per file type (treefmt.toml). `nix fmt`, `just fmt`, CI
+      # and Zed's format on save all run this, so the output is the same.
       treefmt = pkgs.writeShellApplication {
         name = "treefmt";
         runtimeInputs = with pkgs; [
           nixfmt
           prettier
-          shfmt
+          taplo
           just
+          shfmt
         ];
         text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
       };

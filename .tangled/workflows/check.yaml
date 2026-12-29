@@ -1,3 +1,4 @@
+# The same gates as `just check`, with the tools of flake.lock.
 when:
   - event: push
     branch: "**"
