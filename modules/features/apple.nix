@@ -11,6 +11,10 @@ in
         reattach = true;
       };
 
+      system.activationScripts.preActivation.text = ''
+        /bin/mkdir -p /Library/Preferences/FeatureFlags/Domain
+      '';
+
       system.defaults = {
         # Hex uses Fn for dictation.
         hitoolbox.AppleFnUsageType = "Do Nothing";
@@ -53,6 +57,9 @@ in
         };
 
         CustomSystemPreferences."/Library/Preferences/com.apple.loginwindow".UsesLargeDateTime = false;
+        # Hide the floating Write with Siri button after restart (macOS 27).
+        CustomSystemPreferences."/Library/Preferences/FeatureFlags/Domain/WritingTools".LightweightUI_macOS.Enabled =
+          false;
 
         finder = {
           QuitMenuItem = true;
