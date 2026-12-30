@@ -52,11 +52,16 @@ in
     ];
   };
 
-  flake.modules.homeManager.anti.imports = with modules.homeManager; [
-    apple
-    ghostty
-    keyboard
-    opencode
-    vorssaint
-  ];
+  flake.modules.homeManager.anti = { pkgs, ... }: {
+    imports = with modules.homeManager; [
+      apple
+      ghostty
+      keyboard
+      opencode
+      vorssaint
+    ];
+
+    # client for the ETH VPN, used by the ethz-vpn script
+    home.packages = [ pkgs.openconnect ];
+  };
 }
