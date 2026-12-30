@@ -58,6 +58,10 @@
       url = "github:notashelf/nvf";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    opencode = {
+      url = "github:anomalyco/opencode/v2.7.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # apex brand/: the wallpapers (features/apple.nix)
     apex = {
       url = "github:bfeitknecht/apex";

@@ -1,10 +1,22 @@
-{ lib, ... }:
+{ inputs, lib, ... }:
 let
-  unfree.nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "claude-code";
+  packages.nixpkgs = {
+    config.allowUnfreePredicate = pkg: lib.getName pkg == "claude-code";
+    # Match the desktop app until nixpkgs has 2.7.0.
+    overlays = [
+      (final: prev: {
+        opencode =
+          if lib.versionAtLeast prev.opencode.version "2.7.0" then
+            prev.opencode
+          else
+            inputs.opencode.packages.${final.stdenv.hostPlatform.system}.opencode;
+      })
+    ];
+  };
 in
 {
-  flake.modules.nixos.default = unfree;
-  flake.modules.darwin.default = unfree;
+  flake.modules.nixos.default = packages;
+  flake.modules.darwin.default = packages;
 
   # Zed uses OpenCode over ACP. See agents.md for the project CLI rules.
   flake.modules.homeManager.opencode =
