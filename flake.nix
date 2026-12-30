@@ -30,7 +30,9 @@
       flake = false;
     };
     homebrew-dinky = {
-      url = "github:mikker/homebrew-tap";
+      # Pinned to dinky 0.34, the last release on native Spaces. 0.34 cannot
+      # move windows between Spaces on macOS 27.3 or later: stay below it.
+      url = "github:mikker/homebrew-tap/a92e4a0103e2f692286e615d640dc493dc0ffe16";
       flake = false;
     };
     homebrew-jump = {

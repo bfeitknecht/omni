@@ -215,16 +215,17 @@
     "homebrew-dinky": {
       "flake": false,
       "locked": {
-        "lastModified": 1798413456,
-        "narHash": "sha256-2urN9UHz0NsMe7RB9rvHDuccToPf+v0GencTd8zuRLk=",
+        "lastModified": 1798313681,
+        "narHash": "sha256-kTFzhV2ZJotOPveQKe76hugGxp4SCWp2C9/zGHHm3PI=",
         "owner": "mikker",
         "repo": "homebrew-tap",
-        "rev": "7e56fbf76a423b9fe8d2091d55debba143df5aea",
+        "rev": "a92e4a0103e2f692286e615d640dc493dc0ffe16",
         "type": "github"
       },
       "original": {
         "owner": "mikker",
         "repo": "homebrew-tap",
+        "rev": "a92e4a0103e2f692286e615d640dc493dc0ffe16",
         "type": "github"
       }
     },
