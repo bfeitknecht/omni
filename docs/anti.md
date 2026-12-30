@@ -31,7 +31,8 @@ The native menu bar shows on the desktop and hides in full screen.
   now.
 - The workspaces, gaps, rules and keys are in [apple.nix](../modules/features/apple.nix); dinky
   reloads the config when the switch retargets the link.
-- Hex: hold Fn (Globe) to dictate. Release it to paste. Right Option
+- Hex: hold Fn (Globe) to dictate. Hex shows a live preview as you speak.
+  Release Fn to paste the final text. Right Option
   stays free for dinky. The microphone opens only while you hold Fn, so
   wait a moment before you speak. Restart macOS after the first switch to disable
   the system Globe action.

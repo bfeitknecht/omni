@@ -19,6 +19,7 @@
         builtins.toJSON {
           dictation_hotkey = "fn";
           shortcut_mode = "hold";
+          "labs.live_text" = true;
           double_tap_lock = false;
           double_tap_only = false;
           # Open the microphone only while Fn is held: no orange dot when idle.
