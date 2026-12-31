@@ -133,6 +133,8 @@ in
         Service = {
           Type = "oneshot";
           RemainAfterExit = true;
+          # Tailscale Serve forwards to this port. Without it, OpenCode takes a random one.
+          ExecStartPre = "${lib.getExe pkgs.opencode} service set port 49375";
           ExecStart = "${lib.getExe pkgs.opencode} service start";
         };
         Install.WantedBy = [ "default.target" ];
