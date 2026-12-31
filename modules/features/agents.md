@@ -106,14 +106,16 @@ that exist.
   the cluster; my main dev box, reached as `ssh bf@devil` over Tailscale). My cluster is
   the `infra` repository.
 - Long-running processes (servers, watchers, builds that take minutes) go in Rex, not
-  in the background of your shell. Use the `rex` skill and the `rex` CLI.
-- Use the Rex session that the project already has. Find it with `rex ls`: work in
-  `~/Projects/asvz` goes in the session `asvz`. Open a window there:
-  `rex window new build -s asvz -c "$PWD" --focus=false --keep-open -- just build`.
-  Create a session, with the name of the project, only if none exists.
-- Always pass `-s`. Do not trust `REX_BLOCK`: OpenCode runs your commands in a shared
-  server, so it can name a wrong or closed pane. Do not rename my sessions. Close the
-  windows you opened when nobody needs their output.
+  in the background of your shell. Use the Rex session that has the name of the project.
+  Create it (`rex new asvz`) only if `rex ls` does not show it. Do not rename sessions.
+  - Start: `rex window new build -s asvz -c "$PWD" --focus=false --keep-open --json -- just build`.
+    It prints the block ID.
+  - Wait: `rex wait BLOCK --for 60s` returns the exit code of the command.
+  - Read: `rex capture -b BLOCK --trim | tail -n 50`.
+  - Close it when nobody needs the output: `rex block close BLOCK`.
+- Always pass `-s` or `-b`: `REX_BLOCK` can name a wrong or closed pane. These commands
+  are enough. For others use `rex COMMAND --help`. Do not load the `rex` skill or print
+  its guide: it is 35 kB.
 - On anti, Rex also reaches devil (`ssh://devil`): run, watch and type into sessions
   there as if they were local. Use it for remote work instead of one-shot `ssh`
   commands.
