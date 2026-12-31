@@ -13,6 +13,7 @@
         "clipboardHistory"
         "colorPicker"
         "finderCutPaste"
+        "keepAwake"
         "mediaTools"
         "micMute"
         "mixer"
@@ -46,7 +47,6 @@
         "finderRename"
         "focusFollowsMouse"
         "homebrew"
-        "keepAwake"
         "keyboardDebounce"
         "killProcess"
         "linearScroll"
@@ -116,8 +116,8 @@
         finderCutPasteShowHUD = false;
         hasOnboarded = true;
         hotkeyEnabled = false;
-        keepAwakeActiveIcon = "vorssaint";
-        keepAwakeIconTint = "orange";
+        keepAwakeActiveIcon = "coffee";
+        keepAwakeIconTint = "none";
         keepAwakeMouseJiggleIntervalMinutes = 5;
         launchAtLoginWanted = true;
         menuBarBattery = false;
