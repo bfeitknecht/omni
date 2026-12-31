@@ -1,7 +1,8 @@
 # Global agent instructions
 
 These rules apply to every agent session on my machines (OpenCode, Claude Code).
-A project's own `AGENTS.md` or `CLAUDE.md` adds to them and wins where it differs.
+A project's own `AGENTS.md` adds to them and wins where it differs. Do not create
+`CLAUDE.md` files or links: Claude Code reads `AGENTS.md`.
 There is one way to do each task. Use the tool this file names; do not pick another.
 
 ## How to talk to me
@@ -59,7 +60,7 @@ Long answers cost me effort. So:
   `.gitignore`d paths.
 - Add a dependency only when it earns its place. Prefer the standard library. Say why.
 - Clean up after yourself: delete your scratch directories, stop the processes and Rex
-  sessions you started, and delete your own branches after their merge. Ask before
+  windows you started, and delete your own branches after their merge. Ask before
   you delete anything that you did not make.
 - Languages, language servers, formatters and tasks that only one project uses go in
   that project: tools in its `flake.nix`, Zed settings in its `.zed/settings.json`.
@@ -104,8 +105,15 @@ that exist.
 - Machines: `anti` (MacBook, nix-darwin), `devil` (NixOS VM on VSOS at ETH, outside
   the cluster; my main dev box, reached as `ssh bf@devil` over Tailscale). My cluster is
   the `infra` repository.
-- Long-running processes (servers, watchers, builds that take minutes) go in a Rex
-  session, not in the background of your shell. Use the `rex` skill and the `rex` CLI.
+- Long-running processes (servers, watchers, builds that take minutes) go in Rex, not
+  in the background of your shell. Use the `rex` skill and the `rex` CLI.
+- Use the Rex session that the project already has. Find it with `rex ls`: work in
+  `~/Projects/asvz` goes in the session `asvz`. Open a window there:
+  `rex window new build -s asvz -c "$PWD" --focus=false --keep-open -- just build`.
+  Create a session, with the name of the project, only if none exists.
+- Always pass `-s`. Do not trust `REX_BLOCK`: OpenCode runs your commands in a shared
+  server, so it can name a wrong or closed pane. Do not rename my sessions. Close the
+  windows you opened when nobody needs their output.
 - On anti, Rex also reaches devil (`ssh://devil`): run, watch and type into sessions
   there as if they were local. Use it for remote work instead of one-shot `ssh`
   commands.
