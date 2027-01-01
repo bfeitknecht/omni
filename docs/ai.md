@@ -4,9 +4,10 @@ Use `ai@devil` for repository work. Each account has its own home, [secrets](../
 and Rex server. `ai` has no sudo access. It cannot read `/home/bf` or
 connect to anti. On anti, local agents use bf's credentials.
 
-The [agent module](../modules/features/agent.nix) limits all `ai` sessions
-together to 5 GiB. Run large builds and evaluations one at a time to keep
-SSH available. Only bf activates changes.
+The [agent module](../modules/features/agent.nix) runs `earlyoom`. When less
+than 10% of the memory is free, it stops the largest process. See
+`journalctl -u earlyoom`. Run large builds and evaluations one at a time.
+Only bf activates changes.
 
 OpenCode logs its commands in [atuin](../modules/features/atuin.nix). On devil
 they stay in a local database of `ai`, because `ai` has no key for the history

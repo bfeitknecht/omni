@@ -15,9 +15,14 @@ in
       shell = pkgs.zsh;
       linger = true;
     };
-    systemd.slices."user-${toString uid}" = {
-      overrideStrategy = "asDropin";
-      sliceConfig.MemoryMax = "5G";
+    # Stop the largest process before memory runs out. A MemoryMax limit for ai
+    # froze the account for hours: the kernel reloaded program code and killed nothing.
+    services.earlyoom = {
+      enable = true;
+      extraArgs = [
+        "--avoid"
+        "^(rex|tailscaled|\\.tailscaled-wra|\\.opencode-wrapp)$"
+      ];
     };
     home-manager.users.ai.imports = [
       modules.homeManager.default
