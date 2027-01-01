@@ -129,6 +129,7 @@ in
       launchd.user.envVariables = lib.getAttrs [
         "SHELL"
         "CARGO_HOME"
+        "GOPATH"
         "KUBECONFIG"
         "KUBECACHEDIR"
         "NPM_CONFIG_CACHE"
