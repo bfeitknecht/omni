@@ -3,6 +3,7 @@
   flake.modules.homeManager.default = { pkgs, ... }: {
     programs.git = {
       enable = true;
+      lfs.enable = true;
       settings = {
         # git 3.0 default branch. Objects stay SHA-1: Nix cannot read a
         # SHA-256 repo as a flake (NixOS/nix#9980, 2026-12-17).
