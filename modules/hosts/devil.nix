@@ -96,9 +96,10 @@ in
       boot.loader.efi.canTouchEfiVariables = true;
       services.qemuGuest.enable = true;
 
+      # The sdX names change between boots. The Proxmox drive numbers do not.
       disko.devices.disk = {
         main = {
-          device = "/dev/sda";
+          device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi0";
           type = "disk";
           content = {
             type = "gpt";
@@ -125,7 +126,7 @@ in
           };
         };
         swap = {
-          device = "/dev/sdb";
+          device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1";
           type = "disk";
           content = {
             type = "gpt";
@@ -136,6 +137,17 @@ in
           };
         };
       };
+
+      # The HDD for large, slow data. It is not in disko, so a reinstall keeps it.
+      fileSystems."/data" = {
+        device = "/dev/disk/by-partlabel/disk-data-data";
+        fsType = "ext4";
+        options = [ "nofail" ];
+      };
+      systemd.tmpfiles.rules = [
+        "d /data/${username} 0700 ${username} users -"
+        "d /data/ai 0700 ai users -"
+      ];
 
       # VSOS assigns static addresses. Router advertisements supply the IPv6 route.
       networking.useDHCP = false;
@@ -160,7 +172,7 @@ in
       services.openssh.enable = false;
       networking.firewall.enable = true;
 
-      # 64 GB holds /nix, /home and builds: keep the store small.
+      # 100 GB holds /nix, /home and builds: keep the store small.
       nix.gc = {
         automatic = true;
         dates = "weekly";

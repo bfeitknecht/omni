@@ -3,13 +3,14 @@
 If Tailscale fails, run `ssh devil@sshportal.sos.ethz.ch` on anti.
 Select **Attach**. Register the [VSOS key](../modules/features/ssh.nix) in vmwiz first.
 
-The VSOS VM at ETH has 4 vCPUs, 8 GiB of RAM, a 64 GB system disk and
-a 512 MB swap disk. See the [host module](../modules/hosts/devil.nix)
+The VSOS VM at ETH has 4 vCPUs, 16 GiB of RAM, a 100 GB system disk (SSD),
+a 100 GB data disk (HDD) and a 512 MB swap disk. Put large, slow data in `/data/bf` or
+`/data/ai`. It has no backup. See the [host module](../modules/hosts/devil.nix)
 for the UEFI disk layout and static addresses.
 
 ## Reinstall
 
-nixos-anywhere boots an installer over Debian (kexec), partitions both disks (wipes them),
+nixos-anywhere boots an installer over Debian (kexec), partitions the system and swap disks (wipes them, but not `/data`),
 installs `devil` and reboots. Run it from an x86_64 Nix machine that holds devil's age key
 (on the VM: `~/.config/sops/age/keys.txt` of bf). The VM needs the key for the bf password.
 
@@ -48,6 +49,17 @@ Open the printed link and approve. Disable key expiry for `devil`. Check from an
 
 Serve config is per hostname: after a rename, `sudo tailscale serve reset`, then restart
 `rex-tailscale-serve` and `tailscale-serve-opencode`.
+
+## Change the resources
+
+Request the change in vmwiz. After the approval, restart the VM in the SSH portal (option 3,
+then `g`). Rex restores its windows, but the programs in them stop. Then grow the root:
+
+```sh
+disk=$(readlink -f /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi0)
+sudo nix shell nixpkgs#cloud-utils.guest -c growpart "$disk" 2
+sudo resize2fs /dev/disk/by-partlabel/disk-main-root
+```
 
 ## Notes
 
