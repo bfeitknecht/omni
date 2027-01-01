@@ -40,6 +40,23 @@ in
     let
       home = config.home.homeDirectory;
       email = "io@0xbf.ch";
+      # bf approves a link in authentik. The token ends after 8 hours (deploy) or 1 hour (admin).
+      login = client: {
+        name = client;
+        user.exec = {
+          apiVersion = "client.authentication.k8s.io/v1";
+          command = lib.getExe pkgs.kubelogin-oidc;
+          args = [
+            "get-token"
+            "--grant-type=device-code"
+            "--skip-open-browser"
+            "--oidc-issuer-url=https://auth.0xbf.ch/application/o/${client}/"
+            "--oidc-client-id=${client}"
+            "--token-cache-dir=${config.xdg.cacheHome}/kube/login"
+          ];
+          interactiveMode = "Never";
+        };
+      };
     in
     {
       imports = [ modules.homeManager.opencode ];
@@ -84,7 +101,10 @@ in
         '';
       };
 
-      home.packages = [ pkgs.kubectl ];
+      home.packages = [
+        pkgs.kn
+        pkgs.kubectl
+      ];
       sops.templates.kubeconfig = {
         path = config.home.sessionVariables.KUBECONFIG;
         content = builtins.toJSON {
@@ -104,10 +124,8 @@ in
               name = "ai";
               user.token = config.sops.placeholder."kube/token";
             }
-            {
-              name = "ai-admin";
-              user.tokenFile = "${config.xdg.configHome}/kube/admin-token";
-            }
+            (login "kube-deploy")
+            (login "kube-admin")
           ];
           contexts = [
             {
@@ -118,10 +136,18 @@ in
               };
             }
             {
+              name = "deploy";
+              context = {
+                inherit (kube) cluster;
+                user = "kube-deploy";
+                namespace = "whimsy";
+              };
+            }
+            {
               name = "admin";
               context = {
                 inherit (kube) cluster;
-                user = "ai-admin";
+                user = "kube-admin";
               };
             }
           ];
@@ -174,19 +200,6 @@ in
     def "agent pair" [] {
       let cmd = [opencode pair --url https://devil.tailac5960.ts.net]
       if ("/home/ai" | path exists) { ^sudo -iu ai ...$cmd } else { ^ssh ai@devil ...$cmd }
-    }
-
-    def "agent kube admin" [] {
-      let infra = ($env.HOME | path join Projects infra)
-      let f = (mktemp)
-      try {
-        ^chmod 600 $f
-        ^direnv exec $infra kubectl --kubeconfig ($infra | path join kubeconfig) -n devil create token ai-admin --duration 8h
-          | save -f $f
-        ^rex -S ai cp $f :.config/kube/admin-token
-      } finally {
-        rm --permanent $f
-      }
     }
   '';
 }

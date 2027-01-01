@@ -63,12 +63,27 @@ GitHub token limits `gh` API access only. `agent allow` is obsolete.
 ## Cluster access
 
 The default `view` context only reads the cluster and queries Prometheus.
-A restart, `flux reconcile` or any other change needs the `admin` context.
-Keep that context out of unattended jobs.
+For a change, select a context. `kubectl` and `kn` print an authentik link.
+Open it in any browser, sign in as `bf` and approve. The link works for 10 minutes.
+
+| Context  | Rights                                   | Time    |
+| -------- | ---------------------------------------- | ------- |
+| `deploy` | read the cluster, create or update whims | 8 hours |
+| `admin`  | everything                               | 1 hour  |
+
+```sh
+kn --context deploy service update polyphony --image ghcr.io/bfeitknecht/polyphony:v0.1.0
+kubectl --context admin -n glob rollout restart deployment glob
+```
+
+Every process of `ai` can use an approved login until it expires.
+Approve only a link that you asked for. Keep both contexts out of unattended jobs.
+An agent starts the command in the background and gives bf the link.
 
 - To revoke the default token, remove the `ai-token` Secret in the
   `devil` namespace in infra.
-- For eight hours of admin access, bf runs `agent kube admin` on anti.
-  Then `ai` runs `kubectl --context admin ...` on devil.
+- To end a login early on devil, delete `~/.cache/kube/login` of `ai`.
+- If authentik is down, use the infra kubeconfig on anti.
+- After a rotation of the Kubernetes CA, replace `modules/features/ai/kube-ca.crt`.
 - The audit log identifies `system:serviceaccount:devil:ai` or
-  `system:serviceaccount:devil:ai-admin`.
+  `authentik:bf`.
